@@ -1,0 +1,79 @@
+{
+ "exported": "2026-12-10T12:50:15",
+ "agent": "all",
+ "sessions": [
+  {
+   "title": "Keys",
+   "user_id": "alice",
+   "agent_id": "default",
+   "updated": 1796932215.793897,
+   "messages": [
+    {
+     "role": "user",
+     "content": "my key is [REDACTED] and https://bob:[REDACTED]@example.com/x?token=[REDACTED] and password=[REDACTED]"
+    },
+    {
+     "role": "assistant",
+     "content": "[REDACTED] [REDACTED]"
+    }
+   ],
+   "id": "py-secret-1",
+   "created": 1796932215.793897,
+   "pinned": false,
+   "archived": false,
+   "folder": null,
+   "tags": [],
+   "keep": false
+  },
+  {
+   "title": "Chan",
+   "user_id": "alice",
+   "channel": "slack",
+   "end_user": "u1",
+   "messages": [],
+   "id": "py-chan-1",
+   "updated": 1796932215.793793,
+   "created": 1796932215.793793,
+   "pinned": false,
+   "archived": false,
+   "folder": null,
+   "tags": [],
+   "keep": false
+  },
+  {
+   "title": "Café ☃ \"q\"",
+   "agent_id": "default",
+   "model": "m",
+   "user_id": "alice",
+   "messages": [
+    {
+     "role": "user",
+     "content": "hello 😀 world"
+    },
+    {
+     "role": "assistant",
+     "content": "x",
+     "stats": {
+      "tps": 1.5
+     }
+    }
+   ],
+   "pinned": true,
+   "folder": "Work",
+   "tags": [
+    "red",
+    "blue"
+   ],
+   "keep": true,
+   "tree": {
+    "a": [
+     1
+    ]
+   },
+   "id": "py-chat-1",
+   "updated": 1796932215.793632,
+   "created": 1796932215.793632,
+   "archived": false
+  }
+ ]
+}

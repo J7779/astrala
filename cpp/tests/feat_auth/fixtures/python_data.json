@@ -1,0 +1,11 @@
+{
+ "admin_password": "admin passphrase from python 1",
+ "session": "xdyIp_Z8kjSPH7wC9c9uuSsl4QyGuR8rZi9VAClrMSU",
+ "csrf": "qmw1o1_8uFmr4epvr1nK-unlz1-fsegBrhvqc-9SlL4",
+ "revoked": "oORl12xj-rXjIsiUgKpB4BcKxbOy0Zk7_aIimXRiYUo",
+ "user_id": "u_0ea02f3023f205fd009c",
+ "totp_secret": "C236U5DG2YQHZ3GQBM357AE2YJFPSP6M",
+ "api_key": "ak_Ij1JCr2v1Id2fPu5POrra-caYM83yNaAJHb_X5BPhBY",
+ "api_key_id": "k_f563b19a63517e5a",
+ "made_at": 1796931678
+}

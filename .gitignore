@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+workspace/
+models/
+.DS_Store
+.backup/
+.scratch/
+.stable/
+.test-data/
+tests/artifacts/
+.pytest_cache/
+*.log
+dist/
+cpp/build*/
+licensing/build*/
+
+# local editor and tool settings
+.claude/

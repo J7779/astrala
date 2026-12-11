@@ -1,0 +1,77 @@
+# Astrala (C++ server) as a systemd service (server mode).
+#
+# NOTE: the C++ build currently targets macOS only (it links macOS system frameworks: Security, CoreFoundation,
+# ImageIO, ...). This unit describes how a Linux build of astrala-server is to be run once one exists; the macOS
+# deployment is deploy/com.astrala.server.plist. No Python is involved.
+#
+# Layout: /opt/astrala/bin/astrala-server (and astrala-engine), /opt/astrala/static, /opt/astrala/resources
+# (the program files; --root names the folder that holds static/ and resources/).
+#
+# Install (as root):
+#     useradd --system --home-dir /var/lib/astrala --shell /usr/sbin/nologin astrala
+#     install -d -o root -g root -m 0755 /opt/astrala /opt/astrala/bin
+#     install -m 0755 astrala-server astrala-engine /opt/astrala/bin/
+#     cp -r static resources /opt/astrala/
+#     install -d -o astrala -g astrala -m 0750 /var/lib/astrala /opt/astrala/workspace
+#     install -d -o root -g astrala -m 0750 /etc/astrala
+#     install -o root -g astrala -m 0640 deploy/astrala.server.example.toml /etc/astrala/astrala.toml
+#     install -o root -g astrala -m 0640 /dev/null /etc/astrala/secrets.env   # ASTRALA_ENTRA_SECRET=… lines
+#     cp deploy/astrala.service /etc/systemd/system/astrala.service
+#     systemctl daemon-reload
+#     sudo -u astrala ASTRALA_DATA=/var/lib/astrala/data \
+#         /opt/astrala/bin/astrala-server --root /opt/astrala --config /etc/astrala/astrala.toml \
+#         --create-admin you@example.com            # asks for the password
+#     systemctl enable --now astrala
+#     journalctl -u astrala -f
+#
+# Upgrades: copy the new programs and program files over /opt/astrala, `systemctl restart astrala`.
+
+[Unit]
+Description=Astrala local-AI harness (server mode)
+Documentation=file:///opt/astrala/docs/DEPLOYMENT.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=astrala
+Group=astrala
+WorkingDirectory=/opt/astrala
+ExecStart=/opt/astrala/bin/astrala-server --root /opt/astrala --config /etc/astrala/astrala.toml
+Environment=ASTRALA_DATA=/var/lib/astrala/data
+# Downloaded models live in <ASTRALA_DATA>/models (Hugging Face hub layout under models/hub).
+Environment=ASTRALA_ENGINES_DIR=/opt/astrala/bin
+# Client secrets named by client_secret_env (file: root-owned, group astrala, mode 0640).
+EnvironmentFile=-/etc/astrala/secrets.env
+
+Restart=on-failure
+RestartSec=5
+# SIGTERM, then the app drains in-flight requests for up to 20 s.
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+# ---- hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/astrala /opt/astrala/workspace
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+RestrictRealtime=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

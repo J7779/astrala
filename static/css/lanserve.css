@@ -1,0 +1,18 @@
+/* Settings → Agents on your network. */
+.lan-settings .lan-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.lan-settings .lan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.lan-settings .lan-grid input, .lan-settings .lan-grid select { width: 100%; max-width: 100%; box-sizing: border-box; }
+.lan-settings .row.end { justify-content: flex-end; }
+.lan-settings .lan-warn strong { color: var(--on-surface); }
+.lan-settings .lan-error .s { color: var(--error); }
+.lan-settings .lan-urls { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.lan-settings .lan-urls li, .lan-settings .lan-link { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lan-settings code { font-family: var(--font-mono, monospace); font-size: 13px; overflow-wrap: anywhere; min-width: 0; }
+.lan-settings .lan-agent { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-top: 1px solid var(--outline-variant); }
+.lan-settings .lan-agent .ms { color: var(--primary); }
+.lan-settings .lan-links { display: flex; flex-direction: column; gap: 4px; }
+.lan-settings .lan-link .lab { flex: none; width: 120px; color: var(--on-surface-variant); font-size: 13px; }
+@media (max-width: 480px) {
+  .lan-settings .lan-link { flex-wrap: wrap; }
+  .lan-settings .lan-link .lab { width: 100%; }
+}

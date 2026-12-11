@@ -1,0 +1,8 @@
+file org/gated 8084a75c64ede61d0fe07e5eb4fb05eb43024ca8 model.safetensors 50000 82211d9dc48873a85829f86862961a781f751a299caa239a749a67bd29ab2031
+file org/model f070b1c86ea0b2d762dd72484c49c818c6ccad90 config.json 22 0972e95c1405cc1507c19dcbe784f7a36c930907
+file org/model f070b1c86ea0b2d762dd72484c49c818c6ccad90 model.safetensors 300000 370a2c7658ae4596d9ccf9a4bfd71a9df46e151e46241738e463e1ad0c3f0c7f
+file org/model f070b1c86ea0b2d762dd72484c49c818c6ccad90 sub/dir/weights.gguf 150000 956fc460bc39abbd4935bf9ab5aefa0743c7ef3662aad82106300d4932693837
+repo model org/gated size=50000 files=1
+repo model org/model size=450022 files=3
+rev org/gated 8084a75c64ede61d0fe07e5eb4fb05eb43024ca8 refs=main size=50000 nfiles=1
+rev org/model f070b1c86ea0b2d762dd72484c49c818c6ccad90 refs=main size=450022 nfiles=3

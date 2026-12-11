@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+  <h1 class="page-title">{{ heading }}</h1>
+  {% if mode == "invite" %}
+  <p class="page-text">You have been invited to {{ app_name }}. Choose a password to finish setting up your account.</p>
+  {% elif mode == "reset" %}
+  <p class="page-text">Choose a new password for <strong>{{ email }}</strong>.</p>
+  {% else %}
+  <p class="page-text">Create your {{ app_name }} account.</p>
+  {% endif %}
+  {% if error %}
+  <p class="page-error" role="alert">{{ error }}</p>
+  {% endif %}
+
+  <form class="page-form" method="post" action="{{ action }}" autocomplete="on">
+    <input type="hidden" name="form_token" value="{{ form_token }}">
+    {% if mode != "reset" %}
+    <label class="field">
+      <span class="lab">Email</span>
+      {% if email_fixed %}
+      <input class="input" type="email" value="{{ email }}" autocomplete="username" readonly disabled>
+      {% else %}
+      <input class="input" type="email" name="email" value="{{ email }}" autocomplete="username" required
+             maxlength="254" inputmode="email" autocapitalize="none" spellcheck="false" autofocus>
+      {% endif %}
+    </label>
+    <label class="field">
+      <span class="lab">Name</span>
+      <input class="input" type="text" name="name" value="{{ name }}" autocomplete="name" maxlength="80">
+    </label>
+    {% endif %}
+    <label class="field">
+      <span class="lab">Password</span>
+      <input class="input" type="password" name="password" autocomplete="new-password" required
+             minlength="{{ min_length }}" maxlength="1024">
+      <span class="help">At least {{ min_length }} characters. A long phrase works well.</span>
+    </label>
+    <label class="field">
+      <span class="lab">Repeat password</span>
+      <input class="input" type="password" name="confirm" autocomplete="new-password" required
+             minlength="{{ min_length }}" maxlength="1024">
+    </label>
+    <button class="btn filled page-wide page-primary" type="submit">{{ submit }}</button>
+  </form>
+  <p class="page-foot"><a href="/login">Back to sign in</a></p>
+{% endblock %}

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#131318">
+<title>Astrala</title>
+<meta name="description" content="Local models, charted by starlight">
+<link rel="icon" href="/static/brand/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="preload" href="/static/vendor/fonts/material-symbols-rounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/static/vendor/fonts/roboto-flex.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/static/js/boot.js"></script>
+<script type="module" src="/static/js/appx-boot.js"></script>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/appx.css">
+</head>
+<body>
+<div id="splash" aria-hidden="true">
+  <div class="splash-fx"><i style="--a:0.0deg;--d:0ms"></i><i style="--a:22.5deg;--d:37ms"></i><i style="--a:45.0deg;--d:74ms"></i><i style="--a:67.5deg;--d:111ms"></i><i style="--a:90.0deg;--d:148ms"></i><i style="--a:112.5deg;--d:25ms"></i><i style="--a:135.0deg;--d:62ms"></i><i style="--a:157.5deg;--d:99ms"></i><i style="--a:180.0deg;--d:136ms"></i><i style="--a:202.5deg;--d:13ms"></i><i style="--a:225.0deg;--d:50ms"></i><i style="--a:247.5deg;--d:87ms"></i><i style="--a:270.0deg;--d:124ms"></i><i style="--a:292.5deg;--d:1ms"></i><i style="--a:315.0deg;--d:38ms"></i><i style="--a:337.5deg;--d:75ms"></i></div>
+  <svg class="splash-mark" viewBox="0 0 64 64">
+    <defs>
+      <radialGradient id="spl-g"><stop stop-color="#8f7dff" stop-opacity=".55"/><stop offset=".45" stop-color="#3fd0bd" stop-opacity=".16"/><stop offset="1" stop-color="#3fd0bd" stop-opacity="0"/></radialGradient>
+      <linearGradient id="spl-a" gradientUnits="userSpaceOnUse" x1="0" y1="5" x2="0" y2="62"><stop stop-color="#fff"/><stop offset="1" stop-color="#d9fbf4"/></linearGradient>
+      <linearGradient id="spl-b" gradientUnits="userSpaceOnUse" x1="0" y1="5" x2="0" y2="62"><stop stop-color="#c3b8ff"/><stop offset="1" stop-color="#74e4d2"/></linearGradient>
+    </defs>
+    <circle class="s-glow" cx="25.5" cy="29" r="44" fill="url(#spl-g)"/>
+    <g class="s-chart">
+      <path class="s-line l1" pathLength="1" d="M4.5 29L25.5 5L46.5 29"/>
+      <path class="s-line l2" pathLength="1" d="M46.5 29L25.5 62L4.5 29"/>
+      <path class="s-line l3" pathLength="1" d="M25.5 5L49.5 12"/>
+      <path class="s-line l4" pathLength="1" d="M46.5 29L50.5 45.5"/>
+      <circle class="s-node n1" cx="4.5" cy="29" r="1.5"/>
+      <circle class="s-node n2" cx="25.5" cy="5" r="1.5"/>
+      <circle class="s-node n3" cx="46.5" cy="29" r="1.5"/>
+      <circle class="s-node n4" cx="25.5" cy="62" r="1.5"/>
+      <circle class="s-node n5" cx="49.5" cy="12" r="1.5"/>
+      <circle class="s-node n6" cx="50.5" cy="45.5" r="1.2"/>
+    </g>
+    <g class="s-star">
+      <path fill="url(#spl-a)" d="M25.5 5Q29.9 24.6 46.5 29Q29.9 33.4 25.5 62Q21.1 33.4 4.5 29Q21.1 24.6 25.5 5Z"/>
+      <path fill="url(#spl-b)" d="M25.5 5Q29.9 24.6 46.5 29Q29.9 33.4 25.5 62Z"/>
+    </g>
+    <path class="s-comp" d="M49.5 2Q51.2 10.3 59.5 12Q51.2 13.7 49.5 22Q47.8 13.7 39.5 12Q47.8 10.3 49.5 2Z"/>
+    <circle class="s-dot" cx="50.5" cy="45.5" r="2.3"/>
+  </svg>
+  <svg class="splash-word" viewBox="-3 -3 146.2 26">
+    <path pathLength="1" d="M0 20L8.5 0L17 20"/>
+    <path pathLength="1" d="M35.6 3.6C34.5 1.3 32.5 0 29.9 0C26.5 0 24.1 2.1 24.1 5.1C24.1 8.2 26.6 9.3 30 10.1C33.6 10.9 36.1 12.1 36.1 15C36.1 18 33.5 20 30 20C27 20 24.8 18.6 23.5 16.2"/>
+    <path pathLength="1" d="M43.3 0H58.3M50.8 0V20"/>
+    <path pathLength="1" d="M65.3 20V0H72.3A5.5 5.5 0 0 1 72.3 11H65.3M71.9 11L78.3 20"/>
+    <path pathLength="1" d="M84.2 20L92.7 0L101.2 20"/>
+    <path pathLength="1" d="M107.9 0V20H118.9"/>
+    <path pathLength="1" d="M123.2 20L131.7 0L140.2 20"/>
+  </svg>
+  <div class="splash-tag">Local models, charted by starlight</div>
+</div>
+
+<div id="app">
+  <nav id="rail" aria-label="Main">
+    <a class="rail-logo" href="#/code" title="Astrala"><img src="/static/brand/icon.svg" alt="Astrala" width="40" height="40"></a>
+    <button class="fab" id="rail-new" title="New task (Ctrl/Cmd+Shift+O)" data-i18n-title="shell.new_chat_tip"><span class="ms">add</span></button>
+    <div class="rail-items">
+      <a class="rail-item" data-page="chat" href="#/code"><span class="ind"><span class="ms">code</span></span><span class="lbl" data-i18n="nav.chat">Code</span></a>
+      <a class="rail-item" data-page="agents" href="#/agents"><span class="ind"><span class="ms">smart_toy</span></span><span class="lbl" data-i18n="nav.agents">Agents</span></a>
+      <a class="rail-item" data-page="models" href="#/models"><span class="ind"><span class="ms">deployed_code</span><span class="badge" id="dl-badge" hidden></span></span><span class="lbl" data-i18n="nav.models">Models</span></a>
+      <a class="rail-item" data-page="analytics" href="#/analytics"><span class="ind"><span class="ms">monitoring</span></span><span class="lbl" data-i18n="nav.analytics">Analytics</span></a>
+      <a class="rail-item" data-page="sessions" href="#/sessions"><span class="ind"><span class="ms">history</span></span><span class="lbl" data-i18n="nav.sessions">Sessions</span></a>
+      <a class="rail-item" data-page="compare" href="#/compare"><span class="ind"><span class="ms">splitscreen</span></span><span class="lbl" data-i18n="nav.compare">Compare</span></a>
+      <a class="rail-item" data-page="api" href="#/api"><span class="ind"><span class="ms">key</span></span><span class="lbl" data-i18n="nav.api">API</span></a>
+      <a class="rail-item" data-page="create" href="#/create" hidden><span class="ind"><span class="ms">auto_awesome</span></span><span class="lbl" data-i18n="nav.create">Create</span></a>
+      <a class="rail-item" data-page="projects" href="#/projects"><span class="ind"><span class="ms">folder_special</span></span><span class="lbl" data-i18n="nav.projects">Projects</span></a>
+      <a class="rail-item" data-page="workbench" href="#/workbench" hidden><span class="ind"><span class="ms">terminal</span></span><span class="lbl" data-i18n="nav.workbench">Workbench</span></a>
+      <a class="rail-item" data-page="runs" href="#/runs" hidden><span class="ind"><span class="ms">schedule</span></span><span class="lbl" data-i18n="nav.runs">Runs</span></a>
+      <a class="rail-item" data-page="admin" href="#/admin" hidden><span class="ind"><span class="ms">verified_user</span></span><span class="lbl" data-i18n="nav.admin">Admin</span></a>
+      <button class="rail-item rail-more" id="rail-more" type="button" aria-haspopup="dialog" aria-expanded="false" hidden><span class="ind"><span class="ms">more_horiz</span><span class="badge" id="more-badge" hidden></span></span><span class="lbl" data-i18n="nav.more">More</span></button>
+    </div>
+    <div class="rail-end">
+      <button class="icon-btn" id="rail-palette" title="Command palette (Ctrl/Cmd+K)" data-i18n-title="shell.palette_tip"><span class="ms">keyboard_command_key</span></button>
+      <button class="icon-btn" id="rail-theme" title="Switch theme" data-i18n-title="shell.theme_tip"><span class="ms">dark_mode</span></button>
+      <button class="icon-btn" id="rail-settings" title="Settings (Ctrl/Cmd+,)" data-i18n-title="shell.settings_tip"><span class="ms">settings</span></button>
+    </div>
+  </nav>
+  <main id="pages">
+    <section class="page" id="page-chat" data-page="chat"></section>
+    <section class="page" id="page-agents" data-page="agents" hidden></section>
+    <section class="page" id="page-models" data-page="models" hidden></section>
+    <section class="page" id="page-analytics" data-page="analytics" hidden></section>
+    <section class="page" id="page-sessions" data-page="sessions" hidden></section>
+    <section class="page" id="page-compare" data-page="compare" hidden></section>
+    <section class="page" id="page-api" data-page="api" hidden></section>
+    <section class="page" id="page-admin" data-page="admin" hidden></section>
+    <section class="page" id="page-create" data-page="create" hidden></section>
+    <section class="page" id="page-projects" data-page="projects" hidden></section>
+    <section class="page" id="page-workbench" data-page="workbench" hidden></section>
+    <section class="page" id="page-runs" data-page="runs" hidden></section>
+  </main>
+</div>
+<div id="overlays"></div>
+<div id="snackbars" aria-live="polite"></div>
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+// The application manifest (astrala.manifest) as resource 1 of type RT_MANIFEST (24) in every Astrala executable.
+1 24 "astrala.manifest"

@@ -1,0 +1,72 @@
+WP-14 (feat_studiotest) requested changes to other packages, not applied (outside my edit area).
+Apply from the repository root: git apply cpp/docs/patches/wp14-tests.patch
+
+1. feat_agent (run_seams.hpp comment + loop.cpp allowed_output): let a RunFilter release "thinking" events.
+   Why: Python's OutputFilter (bf4da12) holds visible reasoning and releases it screened (masked) before the reply,
+   at the end of the generation. The seam lets a filter return only the input's type, guardrail, text, notice or
+   error, so reasoning released at "stats" (or in finish) is dropped. Nothing leaks, but the masked reasoning is
+   neither shown nor stored, where Python shows and stores it.
+   Test: guard_stored_reasoning_is_the_masked_text (cpp/tests/feat_studiotest/guard_test.cpp).
+
+2. feat_knowledge (search.cpp): the merged knowledge search reports each base's method, note and error ("bases").
+   Why: Python's trace records one knowledge search per base, with its method, note and error. The C++ agent searches
+   all bases in one KnowledgeStore::search call, and the merged result drops that per-base report.
+   feat_studiotest's search observer (guard.cpp on_search) already reads "bases".
+   Fixes tests/integration/test_studiotest_server.py::test_trace_records_knowledge_bases_files_and_citations
+   (method == "bm25").
+
+--- a/cpp/include/astrala/feat_agent/run_seams.hpp	2026-12-09 14:36:21
++++ b/cpp/include/astrala/feat_agent/run_seams.hpp	2026-12-09 14:36:21
+@@ -91,7 +91,7 @@
+     [[nodiscard]] virtual Result<Json> rewrite_sources(const Json& excerpts) { return excerpts; }
+     // a. Every event the run emits (subagent and nested events too, with "parent"), before it is recorded, stored or
+     // sent: returns the events to pass on instead (none = held or dropped). Returned events may be of the same type,
+-    // "guardrail", "text", "notice" or "error"; others are dropped. An Error or exception drops the event, emits
++    // "guardrail", "text", "thinking", "notice" or "error"; others are dropped. An Error or exception drops the event, emits
+     // {"type":"error","message":kGuardFailedText} and stops the run.
+     [[nodiscard]] virtual Result<std::vector<Json>> filter(Json event) { return std::vector<Json>{std::move(event)}; }
+     // a. End of the run (before "done", also when it was stopped): releases what filter() held back.
+--- a/cpp/src/feat_agent/loop.cpp	2026-12-09 14:36:21
++++ b/cpp/src/feat_agent/loop.cpp	2026-12-09 14:36:21
+@@ -1180,7 +1180,9 @@
+ bool allowed_output(const Json& in_type, const Json& out) {
+     if (!out.is_object() || !out["type"].is_string()) return false;
+     const Json& t = out["type"];
+-    return t == in_type || t == Json("guardrail") || t == Json("text") || t == Json("notice") || t == Json("error");
++    // "thinking": held reasoning is released screened at the end of its generation (studiotest OutputFilter, bf4da12)
++    return t == in_type || t == Json("guardrail") || t == Json("text") || t == Json("thinking") || t == Json("notice") ||
++           t == Json("error");
+ }
+ 
+ // Passes `events` (filter output) on through `inner`, in order; false = the client left (stop).
+--- a/cpp/src/feat_knowledge/search.cpp	2026-12-09 14:26:10
++++ b/cpp/src/feat_knowledge/search.cpp	2026-12-09 14:26:10
+@@ -323,7 +323,7 @@
+ 
+ Result<Json> KnowledgeStore::search(const Json& knowledge_defs, std::string_view query, std::int64_t /*top_k*/, std::string_view mode, std::stop_token stop) {
+     // agent._retrieve: every base with its own settings (the caller sorts by score and cuts to its limit)
+-    Json results = Json::array(), notices = Json::array();
++    Json results = Json::array(), notices = Json::array(), bases = Json::array();
+     for (const auto& kb : knowledge_defs.items()) {
+         if (!kb.is_object()) continue;
+         SearchRequest req;
+@@ -334,14 +334,18 @@
+         if (!r) {
+             notices.push_back("Knowledge search failed for " + (kb["name"].is_null() ? std::string("None") : py_str(kb["name"])) + ": " +
+                               detail::py_error_text(r.error()));
++            // the per-base report a run's trace records (studiotest's search observer; Python observes each base)
++            bases.push_back(Json::object({{"kb_id", kb["id"]}, {"kb", kb["name"]}, {"method", Json()}, {"note", Json()},
++                                          {"error", detail::py_error_text(r.error())}}));
+             continue;
+         }
++        bases.push_back(Json::object({{"kb_id", kb["id"]}, {"kb", kb["name"]}, {"method", (*r)["method"]}, {"note", (*r)["note"]}, {"error", Json()}}));
+         for (Json x : (*r)["results"].items()) {
+             x.set("kb", kb["name"]);
+             results.push_back(std::move(x));
+         }
+     }
+-    return Json::object({{"results", results}, {"notices", notices}});
++    return Json::object({{"results", results}, {"notices", notices}, {"bases", bases}});
+ }
+ 
+ Result<Json> KnowledgeStore::chat_file_search(std::string_view chat_id, std::string_view user, std::string_view query, std::int64_t top_k,

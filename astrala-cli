@@ -1,0 +1,10 @@
+#!/bin/sh
+# Command-line runner for a running Astrala: the C++ program `astrala` (cpp/src/tools/cli, ./astrala-cli --help).
+# Built in Release into cpp/build-release the first time.
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+BIN="$DIR/cpp/build-release/src/clitools/astrala"
+if [ ! -x "$BIN" ]; then
+  cmake -S "$DIR/cpp" -B "$DIR/cpp/build-release" -DCMAKE_BUILD_TYPE=Release >/dev/null &&
+    cmake --build "$DIR/cpp/build-release" -j 6 --target astrala >/dev/null || exit 1
+fi
+exec "$BIN" "$@"

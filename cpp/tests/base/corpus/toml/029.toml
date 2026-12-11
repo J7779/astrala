@@ -1,0 +1,6 @@
+[[fruits]]
+name = "apple"
+[[fruits.varieties]]
+name = "red delicious"
+[fruits.varieties]
+name = "granny smith"

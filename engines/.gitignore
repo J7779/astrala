@@ -1,0 +1,6 @@
+# engine binaries, venvs and weights are downloaded, never committed
+*
+!.gitignore
+# the from-source engine build recipe and its manifest are committed (sources in src/, outputs in build/ are not)
+!build.sh
+!MANIFEST.md

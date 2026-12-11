@@ -1,0 +1,23 @@
+i: 12
+neg0: 0
+f: 1.5
+big: 1e+16
+small: 1e-05
+e: 100.0
+t: True
+n: None
+s: line
+break é 😀
+nested.a[0]: 1
+dup: 2
+x: 123456789012345678901234567890
+fl: 0.1
+fl2: 100.0
+fl3: 1e-07
+fl4: 123456789.123
+fl5: 1000000000000000.0
+fl6: 2.5e-300
+huge: inf
+nan: nan
+inf: -inf
+neg: -0.0

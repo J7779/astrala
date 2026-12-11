@@ -1,0 +1,5 @@
+{"name": "Ada", "tags": ["x"]}
+
+{"name": "Bob"}
+not json
+[1, [2, {"k": "v"}]]

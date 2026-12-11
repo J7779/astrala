@@ -1,0 +1,98 @@
+/* Material Design 3 tokens for Astrala: colour roles, type scale, shape, elevation, motion. */
+
+@font-face { font-family: 'Roboto Flex'; font-style: normal; font-weight: 300 700; font-display: swap;
+  src: url('/static/vendor/fonts/roboto-flex.woff2') format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url('/static/vendor/fonts/space-grotesk.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400 600; font-display: swap;
+  src: url('/static/vendor/fonts/jetbrains-mono.woff2') format('woff2'); }
+@font-face { font-family: 'Material Symbols Rounded'; font-style: normal; font-weight: 400; font-display: block;
+  src: url('/static/vendor/fonts/material-symbols-rounded.woff2') format('woff2'); }
+
+:root {
+  --font: 'Roboto Flex', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Roboto Flex', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --shape-xs: 4px; --shape-s: 8px; --shape-m: 12px; --shape-l: 16px; --shape-xl: 28px; --shape-full: 999px;
+  --ease: cubic-bezier(.2, 0, 0, 1); --ease-out: cubic-bezier(.05, .7, .1, 1); --ease-in: cubic-bezier(.3, 0, .8, .15);
+  --dur-1: 100ms; --dur-2: 200ms; --dur-3: 320ms; --dur-4: 480ms;
+  --rail-w: 88px; --bar-h: 64px;
+
+  /* fixed brand colours: the night sky behind the mark, and starlight gold */
+  --night-0: #2e2675; --night-1: #15123a; --night-2: #0a0920; --starlight: #ffc35a;
+}
+
+/* ---------- light ---------- */
+:root, [data-theme='light'] {
+  color-scheme: light;
+  --primary: #5847c8; --on-primary: #ffffff; --primary-container: #e5dfff; --on-primary-container: #170065;
+  --secondary: #5d5c72; --on-secondary: #ffffff; --secondary-container: #e3e0f9; --on-secondary-container: #1a1a2c;
+  --tertiary: #7b5800; --on-tertiary: #ffffff; --tertiary-container: #ffdea5; --on-tertiary-container: #271900;
+  --error: #b3261e; --on-error: #ffffff; --error-container: #f9dedc; --on-error-container: #410e0b;
+  --success: #2a6b3c; --success-container: #b6f2be; --on-success-container: #00210b;
+  --warning: #8a5300; --warning-container: #ffddb5;
+  --surface: #fcf8ff; --surface-dim: #dcd8e2; --surface-bright: #fcf8ff;
+  --surface-lowest: #ffffff; --surface-low: #f6f2fb; --surface-container: #f0ecf5; --surface-high: #ebe6f0; --surface-highest: #e5e1ea;
+  --on-surface: #1c1b21; --on-surface-variant: #47464f; --outline: #787680; --outline-variant: #c9c5d1;
+  --inverse-surface: #313036; --inverse-on-surface: #f4eff8; --inverse-primary: #c7bfff;
+  --scrim: rgba(18, 14, 34, .42); --shadow-rgb: 40, 30, 80;
+  --code-bg: #f3f0f8; --code-fg: #2b2a33;
+  --diff-add: #d8f5dc; --diff-del: #fde1df; --diff-add-fg: #14532d; --diff-del-fg: #8c1d18;
+  --chart-1: #5847c8; --chart-2: #0f9d8c; --chart-3: #e0862b; --chart-4: #c2417c; --chart-5: #3d7fe0; --chart-6: #6d8f1f; --chart-7: #8c6ad9; --chart-8: #8a8794;
+  --grid: rgba(28, 27, 33, .09);
+}
+
+/* ---------- dark ---------- */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --primary: #c7bfff; --on-primary: #2a1395; --primary-container: #402dae; --on-primary-container: #e5dfff;
+  --secondary: #c7c4dd; --on-secondary: #2f2e42; --secondary-container: #454459; --on-secondary-container: #e3e0f9;
+  --tertiary: #f6be4b; --on-tertiary: #412d00; --tertiary-container: #5d4200; --on-tertiary-container: #ffdea5;
+  --error: #f2b8b5; --on-error: #601410; --error-container: #8c1d18; --on-error-container: #f9dedc;
+  --success: #9bd7a3; --success-container: #0f5227; --on-success-container: #b6f2be;
+  --warning: #ffb95c; --warning-container: #5f3b00;
+  --surface: #131318; --surface-dim: #131318; --surface-bright: #3a383f;
+  --surface-lowest: #0e0d13; --surface-low: #1b1b21; --surface-container: #201f25; --surface-high: #2a2930; --surface-highest: #35343b;
+  --on-surface: #e5e1ea; --on-surface-variant: #c9c5d1; --outline: #928f9b; --outline-variant: #47464f;
+  --inverse-surface: #e5e1ea; --inverse-on-surface: #313036; --inverse-primary: #5847c8;
+  --scrim: rgba(0, 0, 0, .58); --shadow-rgb: 0, 0, 0;
+  --code-bg: #0e0d13; --code-fg: #e3dfea;
+  --diff-add: #12351f; --diff-del: #47201d; --diff-add-fg: #a6e3ae; --diff-del-fg: #f5b5b0;
+  --chart-1: #b3a8ff; --chart-2: #4fd6c2; --chart-3: #f3b25e; --chart-4: #ef8fb9; --chart-5: #8ab8ff; --chart-6: #b6d46a; --chart-7: #d0b3ff; --chart-8: #a3a0ad;
+  --grid: rgba(229, 225, 234, .1);
+}
+
+/* ---------- accents (Settings > Appearance) ----------
+   One night-sky family. The accent sets the sky colour (primary + secondary roles); starlight gold stays the tertiary in all of them.
+   aurora (the default: the indigo-violet roles above) · nebula (teal) · ember (warm red-orange). */
+[data-accent='nebula'][data-theme='light'] { --primary: #006b61; --on-primary: #ffffff; --primary-container: #9ef2e4; --on-primary-container: #00201c;
+  --secondary: #4a635f; --on-secondary: #ffffff; --secondary-container: #cce8e2; --on-secondary-container: #05201c; --inverse-primary: #82d5c8; --chart-1: #00796d; --chart-2: #5847c8; }
+[data-accent='nebula'][data-theme='dark'] { --primary: #82d5c8; --on-primary: #003731; --primary-container: #005048; --on-primary-container: #9ef2e4;
+  --secondary: #b1ccc6; --on-secondary: #1c3531; --secondary-container: #334b47; --on-secondary-container: #cce8e2; --inverse-primary: #006b61; --chart-1: #6fdccd; --chart-2: #b3a8ff; }
+[data-accent='ember'][data-theme='light'] { --primary: #9c4323; --on-primary: #ffffff; --primary-container: #ffdbcf; --on-primary-container: #390c00;
+  --secondary: #77574c; --on-secondary: #ffffff; --secondary-container: #ffdbcf; --on-secondary-container: #2c160d; --inverse-primary: #ffb59b; --chart-1: #b24a25; --chart-3: #5847c8; }
+[data-accent='ember'][data-theme='dark'] { --primary: #ffb59b; --on-primary: #5c1a00; --primary-container: #7d2d0e; --on-primary-container: #ffdbcf;
+  --secondary: #e7bdb0; --on-secondary: #442a21; --secondary-container: #5d4036; --on-secondary-container: #ffdbcf; --inverse-primary: #9c4323; --chart-1: #ffa685; --chart-3: #b3a8ff; }
+
+:root {
+  --elev-1: 0 1px 2px rgba(var(--shadow-rgb), .18), 0 1px 3px 1px rgba(var(--shadow-rgb), .08);
+  --elev-2: 0 1px 2px rgba(var(--shadow-rgb), .2), 0 2px 6px 2px rgba(var(--shadow-rgb), .1);
+  --elev-3: 0 4px 8px 3px rgba(var(--shadow-rgb), .1), 0 1px 3px rgba(var(--shadow-rgb), .2);
+  --elev-4: 0 6px 14px 4px rgba(var(--shadow-rgb), .12), 0 2px 4px rgba(var(--shadow-rgb), .2);
+}
+
+/* type scale */
+.display { font: 500 2.6rem/1.15 var(--font-display); letter-spacing: -.02em; }
+.headline { font: 500 1.75rem/1.25 var(--font-display); letter-spacing: -.01em; }
+.title-l { font: 500 1.375rem/1.3 var(--font-display); }
+.title-m { font: 600 1rem/1.5 var(--font); letter-spacing: .01em; }
+.title-s { font: 600 .875rem/1.43 var(--font); letter-spacing: .01em; }
+.body-l { font: 400 1rem/1.5 var(--font); }
+.body-m { font: 400 .875rem/1.43 var(--font); }
+.body-s { font: 400 .75rem/1.33 var(--font); }
+.label-l { font: 600 .875rem/1.43 var(--font); letter-spacing: .01em; }
+.label-m { font: 600 .75rem/1.33 var(--font); letter-spacing: .04em; }
+.label-s { font: 600 .6875rem/1.45 var(--font); letter-spacing: .05em; }
+.mono { font-family: var(--font-mono); font-variant-ligatures: none; }
+.muted { color: var(--on-surface-variant); }

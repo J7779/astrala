@@ -1,0 +1,5016 @@
+{
+ "classify": [
+  {
+   "files": [
+    "x.gguf"
+   ],
+   "meta": {},
+   "out": null,
+   "repo": "someone/chroma-radiance-gguf"
+  },
+  {
+   "files": [
+    "hidream-q4.gguf"
+   ],
+   "meta": {},
+   "out": {
+    "audio": false,
+    "edit": false,
+    "embedding": false,
+    "engine": "sdcpp",
+    "reason": "HiDream diffusion weights: stable-diffusion.cpp can run this family, but Astrala has no tested setup (text encoder, VAE, defaults) for it yet.",
+    "runnable": false,
+    "task": "image",
+    "type": "unsupported",
+    "vision": false
+   },
+   "repo": "someone/hidream-image-gguf"
+  },
+  {
+   "files": [
+    "model_index.json",
+    "a.safetensors"
+   ],
+   "meta": {},
+   "out": {
+    "audio": false,
+    "embedding": false,
+    "engine": "sdcpp",
+    "reason": "Recognised: Wan 2.x (14B / I2V / FLF2V / VACE / S2V) video model, not tested here: a Diffusers / PyTorch layout. Tested video models: Wan 2.2 TI2V 5B, Wan 2.1 T2V 1.3B, Wan 2.2 I2V A14B, Wan 2.2 T2V A14B, Wan 2.1 I2V 14B, Wan 2.1 T2V 14B, LTX-2.5 (with sound).",
+    "runnable": false,
+    "task": "video",
+    "type": "unsupported",
+    "vision": false
+   },
+   "repo": "x/Wan2.2-I2V-A14B"
+  },
+  {
+   "files": [
+    "umt5.gguf"
+   ],
+   "meta": {},
+   "out": {
+    "audio": false,
+    "component": true,
+    "embedding": false,
+    "reason": "UMT5-XXL text encoder: a companion file for the Wan video models (Create → Video).",
+    "runnable": false,
+    "task": "video",
+    "type": "unsupported",
+    "vision": false
+   },
+   "repo": "x/umt5-thing"
+  },
+  {
+   "files": [
+    "ltx.ckpt"
+   ],
+   "meta": {},
+   "out": {
+    "audio": false,
+    "embedding": false,
+    "engine": "sdcpp",
+    "reason": "Recognised: LTX-Video / LTX-2.x video model, not tested here: only pickle weights, which Astrala never loads. Tested video models: Wan 2.2 TI2V 5B, Wan 2.1 T2V 1.3B, Wan 2.2 I2V A14B, Wan 2.2 T2V A14B, Wan 2.1 I2V 14B, Wan 2.1 T2V 14B, LTX-2.5 (with sound).",
+    "runnable": false,
+    "task": "video",
+    "type": "unsupported",
+    "vision": false
+   },
+   "repo": "x/ltx-video-2b"
+  },
+  {
+   "files": [
+    "README.md"
+   ],
+   "meta": {
+    "pipeline": "text-to-image"
+   },
+   "out": {
+    "audio": false,
+    "edit": false,
+    "embedding": false,
+    "reason": "Image-generation model without weights Astrala can run.",
+    "runnable": false,
+    "task": "image",
+    "type": "unsupported",
+    "vision": false
+   },
+   "repo": "y/plain"
+  },
+  {
+   "files": [
+    "model.gguf"
+   ],
+   "meta": {},
+   "out": null,
+   "repo": "y/qwen-image-pe"
+  },
+  {
+   "files": [
+    "rerank.gguf"
+   ],
+   "meta": {},
+   "out": {
+    "audio": false,
+    "embedding": false,
+    "engine": "llama.cpp",
+    "reason": "GGUF reranker: serves /v1/rerank through llama.cpp (started on demand, stopped when idle).",
+    "runnable": true,
+    "task": "reranker",
+    "type": "reranker",
+    "vision": false
+   },
+   "repo": "z/rerank-q8"
+  },
+  {
+   "files": [
+    "a.safetensors"
+   ],
+   "meta": {},
+   "out": {
+    "audio": false,
+    "embedding": false,
+    "reason": "Recognised: Music / audio generation model. Not runnable here: Music/sound generation engines (PyTorch) are not installed; only speech (TTS) runs locally.",
+    "runnable": false,
+    "task": "music",
+    "type": "unsupported",
+    "vision": false
+   },
+   "repo": "t/musicgen-small"
+  },
+  {
+   "files": [
+    "a.safetensors"
+   ],
+   "meta": {
+    "pipeline": "image-to-text"
+   },
+   "out": {
+    "audio": false,
+    "embedding": false,
+    "reason": "Recognised: OCR model. Not runnable here: Dedicated OCR models need PyTorch. Vision chat models (GGUF/MLX with an mmproj) can read text in images instead.",
+    "runnable": false,
+    "task": "ocr",
+    "type": "unsupported",
+    "vision": false
+   },
+   "repo": "t/florence-2"
+  }
+ ],
+ "engine_failure": [
+  {
+   "line": "error: out of memory",
+   "out": "The image engine stopped with code 3. The machine ran out of memory.",
+   "rc": 3
+  },
+  {
+   "line": "cannot open /secret/m.gguf",
+   "out": "The image engine stopped with code 1. A model file could not be opened.",
+   "rc": 1
+  },
+  {
+   "line": "",
+   "out": "The image engine stopped with code -9.",
+   "rc": -9
+  },
+  {
+   "line": "weird",
+   "out": "The image engine stopped.",
+   "rc": 0
+  },
+  {
+   "line": "failed to load model",
+   "out": "The image engine stopped with code 2. A model file could not be opened.",
+   "rc": 2
+  }
+ ],
+ "image_args": [
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--unsloth--Qwen-Image-2.1-Turbo-GGUF/snapshots/abc/qwen-image-2.1-turbo-Q8_0.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--Qwen-Image-2.1/snapshots/abc/vae/qwen_image_2.1_vae_bf16.safetensors",
+    "--llm",
+    "{ROOT}/img/models--Qwen--Qwen3-VL-8B-Instruct-GGUF/snapshots/abc/Qwen3VL-8B-Instruct-Q8_0.gguf",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "8",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--sigmas",
+    "qwen-image-2.1-turbo",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "a cat"
+   },
+   "model": "local::unsloth/Qwen-Image-2.1-Turbo-GGUF:qwen-image-2.1-turbo-Q8_0.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--unsloth--Qwen-Image-2.1-Turbo-GGUF/snapshots/abc/qwen-image-2.1-turbo-Q8_0.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--Qwen-Image-2.1/snapshots/abc/vae/qwen_image_2.1_vae_bf16.safetensors",
+    "--llm",
+    "{ROOT}/img/models--Qwen--Qwen3-VL-8B-Instruct-GGUF/snapshots/abc/Qwen3VL-8B-Instruct-Q8_0.gguf",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "8",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--sigmas",
+    "qwen-image-2.1-turbo",
+    "--llm_vision",
+    "{ROOT}/img/models--Qwen--Qwen3-VL-8B-Instruct-GGUF/snapshots/abc/mmproj-Qwen3VL-8B-Instruct-F16.gguf",
+    "-r",
+    "/t/ref.png",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "negative_prompt": "blurry",
+    "prompt": "a cat",
+    "strength": 0.4
+   },
+   "model": "local::unsloth/Qwen-Image-2.1-Turbo-GGUF:qwen-image-2.1-turbo-Q8_0.gguf",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--unsloth--Qwen-Image-2.1-Turbo-GGUF/snapshots/abc/qwen-image-2.1-turbo-Q8_0.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--Qwen-Image-2.1/snapshots/abc/vae/qwen_image_2.1_vae_bf16.safetensors",
+    "--llm",
+    "{ROOT}/img/models--Qwen--Qwen3-VL-8B-Instruct-GGUF/snapshots/abc/Qwen3VL-8B-Instruct-Q8_0.gguf",
+    "-p",
+    "a cat",
+    "-W",
+    "512",
+    "-H",
+    "512",
+    "--steps",
+    "8",
+    "--cfg-scale",
+    "3.5",
+    "--sampling-method",
+    "euler",
+    "-s",
+    "7",
+    "-b",
+    "2",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--sigmas",
+    "qwen-image-2.1-turbo",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 3.5,
+    "n": 2,
+    "prompt": "a cat",
+    "size": "512x512",
+    "steps": 30
+   },
+   "model": "local::unsloth/Qwen-Image-2.1-Turbo-GGUF:qwen-image-2.1-turbo-Q8_0.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--unsloth--Qwen-Image-2.1-Turbo-GGUF/snapshots/abc/qwen-image-2.1-turbo-Q8_0.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--Qwen-Image-2.1/snapshots/abc/vae/qwen_image_2.1_vae_bf16.safetensors",
+    "--llm",
+    "{ROOT}/img/models--Qwen--Qwen3-VL-8B-Instruct-GGUF/snapshots/abc/Qwen3VL-8B-Instruct-Q8_0.gguf",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "8",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--sigmas",
+    "qwen-image-2.1-turbo",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 1,
+    "negative_prompt": "x",
+    "prompt": "a cat"
+   },
+   "model": "local::unsloth/Qwen-Image-2.1-Turbo-GGUF:qwen-image-2.1-turbo-Q8_0.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--unsloth--Qwen-Image-2.1-Turbo-GGUF/snapshots/abc/qwen-image-2.1-turbo-Q8_0.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--Qwen-Image-2.1/snapshots/abc/vae/qwen_image_2.1_vae_bf16.safetensors",
+    "--llm",
+    "{ROOT}/img/models--Qwen--Qwen3-VL-8B-Instruct-GGUF/snapshots/abc/Qwen3VL-8B-Instruct-Q8_0.gguf",
+    "-p",
+    "make it red",
+    "-W",
+    "512",
+    "-H",
+    "768",
+    "--steps",
+    "8",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--sigmas",
+    "qwen-image-2.1-turbo",
+    "--llm_vision",
+    "{ROOT}/img/models--Qwen--Qwen3-VL-8B-Instruct-GGUF/snapshots/abc/mmproj-Qwen3VL-8B-Instruct-F16.gguf",
+    "-r",
+    "/t/ref.png",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "make it red",
+    "size": "512x768"
+   },
+   "model": "local::unsloth/Qwen-Image-2.1-Turbo-GGUF:qwen-image-2.1-turbo-Q8_0.gguf",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--leejet--FLUX.2-klein-4B-GGUF/snapshots/abc/flux-2-klein-4b-Q4_0.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--flux2-klein-4B/snapshots/abc/split_files/vae/flux2-vae.safetensors",
+    "--llm",
+    "{ROOT}/img/models--unsloth--Qwen3-4B-GGUF/snapshots/abc/Qwen3-4B-Q4_K_M.gguf",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "4",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux2",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "a cat"
+   },
+   "model": "local::leejet/FLUX.2-klein-4B-GGUF:flux-2-klein-4b-Q4_0.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--leejet--FLUX.2-klein-4B-GGUF/snapshots/abc/flux-2-klein-4b-Q4_0.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--flux2-klein-4B/snapshots/abc/split_files/vae/flux2-vae.safetensors",
+    "--llm",
+    "{ROOT}/img/models--unsloth--Qwen3-4B-GGUF/snapshots/abc/Qwen3-4B-Q4_K_M.gguf",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "4",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux2",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "-r",
+    "/t/ref.png",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "negative_prompt": "blurry",
+    "prompt": "a cat",
+    "strength": 0.4
+   },
+   "model": "local::leejet/FLUX.2-klein-4B-GGUF:flux-2-klein-4b-Q4_0.gguf",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--leejet--FLUX.2-klein-4B-GGUF/snapshots/abc/flux-2-klein-4b-Q4_0.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--flux2-klein-4B/snapshots/abc/split_files/vae/flux2-vae.safetensors",
+    "--llm",
+    "{ROOT}/img/models--unsloth--Qwen3-4B-GGUF/snapshots/abc/Qwen3-4B-Q4_K_M.gguf",
+    "-p",
+    "a cat",
+    "-W",
+    "512",
+    "-H",
+    "512",
+    "--steps",
+    "30",
+    "--cfg-scale",
+    "3.5",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux2",
+    "-s",
+    "7",
+    "-b",
+    "2",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 3.5,
+    "n": 2,
+    "prompt": "a cat",
+    "size": "512x512",
+    "steps": 30
+   },
+   "model": "local::leejet/FLUX.2-klein-4B-GGUF:flux-2-klein-4b-Q4_0.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--leejet--FLUX.2-klein-4B-GGUF/snapshots/abc/flux-2-klein-4b-Q4_0.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--flux2-klein-4B/snapshots/abc/split_files/vae/flux2-vae.safetensors",
+    "--llm",
+    "{ROOT}/img/models--unsloth--Qwen3-4B-GGUF/snapshots/abc/Qwen3-4B-Q4_K_M.gguf",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "4",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux2",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 1,
+    "negative_prompt": "x",
+    "prompt": "a cat"
+   },
+   "model": "local::leejet/FLUX.2-klein-4B-GGUF:flux-2-klein-4b-Q4_0.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--leejet--FLUX.2-klein-4B-GGUF/snapshots/abc/flux-2-klein-4b-Q4_0.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--flux2-klein-4B/snapshots/abc/split_files/vae/flux2-vae.safetensors",
+    "--llm",
+    "{ROOT}/img/models--unsloth--Qwen3-4B-GGUF/snapshots/abc/Qwen3-4B-Q4_K_M.gguf",
+    "-p",
+    "make it red",
+    "-W",
+    "512",
+    "-H",
+    "768",
+    "--steps",
+    "4",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux2",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "-r",
+    "/t/ref.png",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "make it red",
+    "size": "512x768"
+   },
+   "model": "local::leejet/FLUX.2-klein-4B-GGUF:flux-2-klein-4b-Q4_0.gguf",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--QuantStack--FLUX.1-Kontext-dev-GGUF/snapshots/abc/flux1-kontext-dev-Q4_K_M.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--clip_l",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "a cat"
+   },
+   "model": "local::QuantStack/FLUX.1-Kontext-dev-GGUF:flux1-kontext-dev-Q4_K_M.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--QuantStack--FLUX.1-Kontext-dev-GGUF/snapshots/abc/flux1-kontext-dev-Q4_K_M.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--clip_l",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "-r",
+    "/t/ref.png",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "negative_prompt": "blurry",
+    "prompt": "a cat",
+    "strength": 0.4
+   },
+   "model": "local::QuantStack/FLUX.1-Kontext-dev-GGUF:flux1-kontext-dev-Q4_K_M.gguf",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--QuantStack--FLUX.1-Kontext-dev-GGUF/snapshots/abc/flux1-kontext-dev-Q4_K_M.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--clip_l",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "512",
+    "-H",
+    "512",
+    "--steps",
+    "30",
+    "--cfg-scale",
+    "3.5",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux",
+    "-s",
+    "7",
+    "-b",
+    "2",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 3.5,
+    "n": 2,
+    "prompt": "a cat",
+    "size": "512x512",
+    "steps": 30
+   },
+   "model": "local::QuantStack/FLUX.1-Kontext-dev-GGUF:flux1-kontext-dev-Q4_K_M.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--QuantStack--FLUX.1-Kontext-dev-GGUF/snapshots/abc/flux1-kontext-dev-Q4_K_M.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--clip_l",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 1,
+    "negative_prompt": "x",
+    "prompt": "a cat"
+   },
+   "model": "local::QuantStack/FLUX.1-Kontext-dev-GGUF:flux1-kontext-dev-Q4_K_M.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--QuantStack--FLUX.1-Kontext-dev-GGUF/snapshots/abc/flux1-kontext-dev-Q4_K_M.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--clip_l",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "make it red",
+    "-W",
+    "512",
+    "-H",
+    "768",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "-r",
+    "/t/ref.png",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "make it red",
+    "size": "512x768"
+   },
+   "model": "local::QuantStack/FLUX.1-Kontext-dev-GGUF:flux1-kontext-dev-Q4_K_M.gguf",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--leejet--FLUX.1-schnell-gguf/snapshots/abc/flux1-schnell-q4_k.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--clip_l",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "4",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "a cat"
+   },
+   "model": "local::leejet/FLUX.1-schnell-gguf:flux1-schnell-q4_k.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--leejet--FLUX.1-schnell-gguf/snapshots/abc/flux1-schnell-q4_k.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--clip_l",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "4",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "-i",
+    "/t/ref.png",
+    "--strength",
+    "0.4",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "negative_prompt": "blurry",
+    "prompt": "a cat",
+    "strength": 0.4
+   },
+   "model": "local::leejet/FLUX.1-schnell-gguf:flux1-schnell-q4_k.gguf",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--leejet--FLUX.1-schnell-gguf/snapshots/abc/flux1-schnell-q4_k.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--clip_l",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "512",
+    "-H",
+    "512",
+    "--steps",
+    "30",
+    "--cfg-scale",
+    "3.5",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux",
+    "-s",
+    "7",
+    "-b",
+    "2",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 3.5,
+    "n": 2,
+    "prompt": "a cat",
+    "size": "512x512",
+    "steps": 30
+   },
+   "model": "local::leejet/FLUX.1-schnell-gguf:flux1-schnell-q4_k.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--leejet--FLUX.1-schnell-gguf/snapshots/abc/flux1-schnell-q4_k.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--clip_l",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "4",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 1,
+    "negative_prompt": "x",
+    "prompt": "a cat"
+   },
+   "model": "local::leejet/FLUX.1-schnell-gguf:flux1-schnell-q4_k.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--leejet--FLUX.1-schnell-gguf/snapshots/abc/flux1-schnell-q4_k.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--clip_l",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "make it red",
+    "-W",
+    "512",
+    "-H",
+    "768",
+    "--steps",
+    "4",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "-i",
+    "/t/ref.png",
+    "--strength",
+    "0.6",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "make it red",
+    "size": "512x768"
+   },
+   "model": "local::leejet/FLUX.1-schnell-gguf:flux1-schnell-q4_k.gguf",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--silveroxides--Chroma-GGUF/snapshots/abc/chroma-unlocked-v40/chroma-unlocked-v40-Q4_K_M.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "4",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--model-args",
+    "chroma_use_dit_mask=false",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "a cat"
+   },
+   "model": "local::silveroxides/Chroma-GGUF:chroma-unlocked-v40/chroma-unlocked-v40-Q4_K_M.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--silveroxides--Chroma-GGUF/snapshots/abc/chroma-unlocked-v40/chroma-unlocked-v40-Q4_K_M.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "4",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--model-args",
+    "chroma_use_dit_mask=false",
+    "-n",
+    "blurry",
+    "-i",
+    "/t/ref.png",
+    "--strength",
+    "0.4",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "negative_prompt": "blurry",
+    "prompt": "a cat",
+    "strength": 0.4
+   },
+   "model": "local::silveroxides/Chroma-GGUF:chroma-unlocked-v40/chroma-unlocked-v40-Q4_K_M.gguf",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--silveroxides--Chroma-GGUF/snapshots/abc/chroma-unlocked-v40/chroma-unlocked-v40-Q4_K_M.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "512",
+    "-H",
+    "512",
+    "--steps",
+    "30",
+    "--cfg-scale",
+    "3.5",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux",
+    "-s",
+    "7",
+    "-b",
+    "2",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--model-args",
+    "chroma_use_dit_mask=false",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 3.5,
+    "n": 2,
+    "prompt": "a cat",
+    "size": "512x512",
+    "steps": 30
+   },
+   "model": "local::silveroxides/Chroma-GGUF:chroma-unlocked-v40/chroma-unlocked-v40-Q4_K_M.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--silveroxides--Chroma-GGUF/snapshots/abc/chroma-unlocked-v40/chroma-unlocked-v40-Q4_K_M.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--model-args",
+    "chroma_use_dit_mask=false",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 1,
+    "negative_prompt": "x",
+    "prompt": "a cat"
+   },
+   "model": "local::silveroxides/Chroma-GGUF:chroma-unlocked-v40/chroma-unlocked-v40-Q4_K_M.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--silveroxides--Chroma-GGUF/snapshots/abc/chroma-unlocked-v40/chroma-unlocked-v40-Q4_K_M.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "make it red",
+    "-W",
+    "512",
+    "-H",
+    "768",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "4",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "flux",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--model-args",
+    "chroma_use_dit_mask=false",
+    "-i",
+    "/t/ref.png",
+    "--strength",
+    "0.6",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "make it red",
+    "size": "512x768"
+   },
+   "model": "local::silveroxides/Chroma-GGUF:chroma-unlocked-v40/chroma-unlocked-v40-Q4_K_M.gguf",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--leejet--Z-Image-Turbo-GGUF/snapshots/abc/z_image_turbo-Q3_K.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--llm",
+    "{ROOT}/img/models--unsloth--Qwen3-4B-GGUF/snapshots/abc/Qwen3-4B-Q4_K_M.gguf",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "8",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "a cat"
+   },
+   "model": "local::leejet/Z-Image-Turbo-GGUF:z_image_turbo-Q3_K.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--leejet--Z-Image-Turbo-GGUF/snapshots/abc/z_image_turbo-Q3_K.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--llm",
+    "{ROOT}/img/models--unsloth--Qwen3-4B-GGUF/snapshots/abc/Qwen3-4B-Q4_K_M.gguf",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "8",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "-i",
+    "/t/ref.png",
+    "--strength",
+    "0.4",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "negative_prompt": "blurry",
+    "prompt": "a cat",
+    "strength": 0.4
+   },
+   "model": "local::leejet/Z-Image-Turbo-GGUF:z_image_turbo-Q3_K.gguf",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--leejet--Z-Image-Turbo-GGUF/snapshots/abc/z_image_turbo-Q3_K.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--llm",
+    "{ROOT}/img/models--unsloth--Qwen3-4B-GGUF/snapshots/abc/Qwen3-4B-Q4_K_M.gguf",
+    "-p",
+    "a cat",
+    "-W",
+    "512",
+    "-H",
+    "512",
+    "--steps",
+    "30",
+    "--cfg-scale",
+    "3.5",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "2",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 3.5,
+    "n": 2,
+    "prompt": "a cat",
+    "size": "512x512",
+    "steps": 30
+   },
+   "model": "local::leejet/Z-Image-Turbo-GGUF:z_image_turbo-Q3_K.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--leejet--Z-Image-Turbo-GGUF/snapshots/abc/z_image_turbo-Q3_K.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--llm",
+    "{ROOT}/img/models--unsloth--Qwen3-4B-GGUF/snapshots/abc/Qwen3-4B-Q4_K_M.gguf",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "8",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 1,
+    "negative_prompt": "x",
+    "prompt": "a cat"
+   },
+   "model": "local::leejet/Z-Image-Turbo-GGUF:z_image_turbo-Q3_K.gguf",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "--diffusion-model",
+    "{ROOT}/img/models--leejet--Z-Image-Turbo-GGUF/snapshots/abc/z_image_turbo-Q3_K.gguf",
+    "--vae",
+    "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors",
+    "--llm",
+    "{ROOT}/img/models--unsloth--Qwen3-4B-GGUF/snapshots/abc/Qwen3-4B-Q4_K_M.gguf",
+    "-p",
+    "make it red",
+    "-W",
+    "512",
+    "-H",
+    "768",
+    "--steps",
+    "8",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "-i",
+    "/t/ref.png",
+    "--strength",
+    "0.6",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "make it red",
+    "size": "512x768"
+   },
+   "model": "local::leejet/Z-Image-Turbo-GGUF:z_image_turbo-Q3_K.gguf",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-3.5-medium/snapshots/abc/sd3.5_medium.safetensors",
+    "--clip_l",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "--clip_g",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-3.5-medium/snapshots/abc/text_encoders/clip_g.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "4.5",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "a cat"
+   },
+   "model": "local::stabilityai/stable-diffusion-3.5-medium:sd3.5_medium.safetensors",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-3.5-medium/snapshots/abc/sd3.5_medium.safetensors",
+    "--clip_l",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "--clip_g",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-3.5-medium/snapshots/abc/text_encoders/clip_g.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "4.5",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "-n",
+    "blurry",
+    "-i",
+    "/t/ref.png",
+    "--strength",
+    "0.4",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "negative_prompt": "blurry",
+    "prompt": "a cat",
+    "strength": 0.4
+   },
+   "model": "local::stabilityai/stable-diffusion-3.5-medium:sd3.5_medium.safetensors",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-3.5-medium/snapshots/abc/sd3.5_medium.safetensors",
+    "--clip_l",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "--clip_g",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-3.5-medium/snapshots/abc/text_encoders/clip_g.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "512",
+    "-H",
+    "512",
+    "--steps",
+    "30",
+    "--cfg-scale",
+    "3.5",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "2",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 3.5,
+    "n": 2,
+    "prompt": "a cat",
+    "size": "512x512",
+    "steps": 30
+   },
+   "model": "local::stabilityai/stable-diffusion-3.5-medium:sd3.5_medium.safetensors",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-3.5-medium/snapshots/abc/sd3.5_medium.safetensors",
+    "--clip_l",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "--clip_g",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-3.5-medium/snapshots/abc/text_encoders/clip_g.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 1,
+    "negative_prompt": "x",
+    "prompt": "a cat"
+   },
+   "model": "local::stabilityai/stable-diffusion-3.5-medium:sd3.5_medium.safetensors",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-3.5-medium/snapshots/abc/sd3.5_medium.safetensors",
+    "--clip_l",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "--clip_g",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-3.5-medium/snapshots/abc/text_encoders/clip_g.safetensors",
+    "--t5xxl",
+    "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "-p",
+    "make it red",
+    "-W",
+    "512",
+    "-H",
+    "768",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "4.5",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "-i",
+    "/t/ref.png",
+    "--strength",
+    "0.6",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "make it red",
+    "size": "512x768"
+   },
+   "model": "local::stabilityai/stable-diffusion-3.5-medium:sd3.5_medium.safetensors",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-xl-base-1.0/snapshots/abc/sd_xl_base_1.0.safetensors",
+    "--vae",
+    "{ROOT}/img/models--madebyollin--sdxl-vae-fp16-fix/snapshots/abc/sdxl_vae.safetensors",
+    "-p",
+    "a cat <lora:sdxl_lightning_4step_lora:1>",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "4",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "sgm_uniform",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--lora-model-dir",
+    "{ROOT}/img/models--ByteDance--SDXL-Lightning/snapshots/abc",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "a cat"
+   },
+   "model": "local::stabilityai/stable-diffusion-xl-base-1.0:sd_xl_base_1.0.safetensors#lightning-4step",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-xl-base-1.0/snapshots/abc/sd_xl_base_1.0.safetensors",
+    "--vae",
+    "{ROOT}/img/models--madebyollin--sdxl-vae-fp16-fix/snapshots/abc/sdxl_vae.safetensors",
+    "-p",
+    "a cat <lora:sdxl_lightning_4step_lora:1>",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "4",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "sgm_uniform",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--lora-model-dir",
+    "{ROOT}/img/models--ByteDance--SDXL-Lightning/snapshots/abc",
+    "-i",
+    "/t/ref.png",
+    "--strength",
+    "0.4",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "negative_prompt": "blurry",
+    "prompt": "a cat",
+    "strength": 0.4
+   },
+   "model": "local::stabilityai/stable-diffusion-xl-base-1.0:sd_xl_base_1.0.safetensors#lightning-4step",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-xl-base-1.0/snapshots/abc/sd_xl_base_1.0.safetensors",
+    "--vae",
+    "{ROOT}/img/models--madebyollin--sdxl-vae-fp16-fix/snapshots/abc/sdxl_vae.safetensors",
+    "-p",
+    "a cat <lora:sdxl_lightning_4step_lora:1>",
+    "-W",
+    "512",
+    "-H",
+    "512",
+    "--steps",
+    "4",
+    "--cfg-scale",
+    "3.5",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "sgm_uniform",
+    "-s",
+    "7",
+    "-b",
+    "2",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--lora-model-dir",
+    "{ROOT}/img/models--ByteDance--SDXL-Lightning/snapshots/abc",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 3.5,
+    "n": 2,
+    "prompt": "a cat",
+    "size": "512x512",
+    "steps": 30
+   },
+   "model": "local::stabilityai/stable-diffusion-xl-base-1.0:sd_xl_base_1.0.safetensors#lightning-4step",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-xl-base-1.0/snapshots/abc/sd_xl_base_1.0.safetensors",
+    "--vae",
+    "{ROOT}/img/models--madebyollin--sdxl-vae-fp16-fix/snapshots/abc/sdxl_vae.safetensors",
+    "-p",
+    "a cat <lora:sdxl_lightning_4step_lora:1>",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "4",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "sgm_uniform",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--lora-model-dir",
+    "{ROOT}/img/models--ByteDance--SDXL-Lightning/snapshots/abc",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 1,
+    "negative_prompt": "x",
+    "prompt": "a cat"
+   },
+   "model": "local::stabilityai/stable-diffusion-xl-base-1.0:sd_xl_base_1.0.safetensors#lightning-4step",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-xl-base-1.0/snapshots/abc/sd_xl_base_1.0.safetensors",
+    "--vae",
+    "{ROOT}/img/models--madebyollin--sdxl-vae-fp16-fix/snapshots/abc/sdxl_vae.safetensors",
+    "-p",
+    "make it red <lora:sdxl_lightning_4step_lora:1>",
+    "-W",
+    "512",
+    "-H",
+    "768",
+    "--steps",
+    "4",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler",
+    "--scheduler",
+    "sgm_uniform",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--lora-model-dir",
+    "{ROOT}/img/models--ByteDance--SDXL-Lightning/snapshots/abc",
+    "-i",
+    "/t/ref.png",
+    "--strength",
+    "0.6",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "make it red",
+    "size": "512x768"
+   },
+   "model": "local::stabilityai/stable-diffusion-xl-base-1.0:sd_xl_base_1.0.safetensors#lightning-4step",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-xl-base-1.0/snapshots/abc/sd_xl_base_1.0.safetensors",
+    "--vae",
+    "{ROOT}/img/models--madebyollin--sdxl-vae-fp16-fix/snapshots/abc/sdxl_vae.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "7",
+    "--sampling-method",
+    "euler_a",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "a cat"
+   },
+   "model": "local::stabilityai/stable-diffusion-xl-base-1.0:sd_xl_base_1.0.safetensors",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-xl-base-1.0/snapshots/abc/sd_xl_base_1.0.safetensors",
+    "--vae",
+    "{ROOT}/img/models--madebyollin--sdxl-vae-fp16-fix/snapshots/abc/sdxl_vae.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "7",
+    "--sampling-method",
+    "euler_a",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "-n",
+    "blurry",
+    "-i",
+    "/t/ref.png",
+    "--strength",
+    "0.4",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "negative_prompt": "blurry",
+    "prompt": "a cat",
+    "strength": 0.4
+   },
+   "model": "local::stabilityai/stable-diffusion-xl-base-1.0:sd_xl_base_1.0.safetensors",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-xl-base-1.0/snapshots/abc/sd_xl_base_1.0.safetensors",
+    "--vae",
+    "{ROOT}/img/models--madebyollin--sdxl-vae-fp16-fix/snapshots/abc/sdxl_vae.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "512",
+    "-H",
+    "512",
+    "--steps",
+    "30",
+    "--cfg-scale",
+    "3.5",
+    "--sampling-method",
+    "euler_a",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "2",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 3.5,
+    "n": 2,
+    "prompt": "a cat",
+    "size": "512x512",
+    "steps": 30
+   },
+   "model": "local::stabilityai/stable-diffusion-xl-base-1.0:sd_xl_base_1.0.safetensors",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-xl-base-1.0/snapshots/abc/sd_xl_base_1.0.safetensors",
+    "--vae",
+    "{ROOT}/img/models--madebyollin--sdxl-vae-fp16-fix/snapshots/abc/sdxl_vae.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler_a",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 1,
+    "negative_prompt": "x",
+    "prompt": "a cat"
+   },
+   "model": "local::stabilityai/stable-diffusion-xl-base-1.0:sd_xl_base_1.0.safetensors",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stabilityai--stable-diffusion-xl-base-1.0/snapshots/abc/sd_xl_base_1.0.safetensors",
+    "--vae",
+    "{ROOT}/img/models--madebyollin--sdxl-vae-fp16-fix/snapshots/abc/sdxl_vae.safetensors",
+    "-p",
+    "make it red",
+    "-W",
+    "512",
+    "-H",
+    "768",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "7",
+    "--sampling-method",
+    "euler_a",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "-i",
+    "/t/ref.png",
+    "--strength",
+    "0.6",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "make it red",
+    "size": "512x768"
+   },
+   "model": "local::stabilityai/stable-diffusion-xl-base-1.0:sd_xl_base_1.0.safetensors",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stable-diffusion-v1-5--stable-diffusion-v1-5/snapshots/abc/v1-5-pruned-emaonly.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "7",
+    "--sampling-method",
+    "euler_a",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "a cat"
+   },
+   "model": "local::stable-diffusion-v1-5/stable-diffusion-v1-5:v1-5-pruned-emaonly.safetensors",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stable-diffusion-v1-5--stable-diffusion-v1-5/snapshots/abc/v1-5-pruned-emaonly.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "7",
+    "--sampling-method",
+    "euler_a",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "-n",
+    "blurry",
+    "-i",
+    "/t/ref.png",
+    "--strength",
+    "0.4",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "negative_prompt": "blurry",
+    "prompt": "a cat",
+    "strength": 0.4
+   },
+   "model": "local::stable-diffusion-v1-5/stable-diffusion-v1-5:v1-5-pruned-emaonly.safetensors",
+   "ref": true
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stable-diffusion-v1-5--stable-diffusion-v1-5/snapshots/abc/v1-5-pruned-emaonly.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "512",
+    "-H",
+    "512",
+    "--steps",
+    "30",
+    "--cfg-scale",
+    "3.5",
+    "--sampling-method",
+    "euler_a",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "2",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 3.5,
+    "n": 2,
+    "prompt": "a cat",
+    "size": "512x512",
+    "steps": 30
+   },
+   "model": "local::stable-diffusion-v1-5/stable-diffusion-v1-5:v1-5-pruned-emaonly.safetensors",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stable-diffusion-v1-5--stable-diffusion-v1-5/snapshots/abc/v1-5-pruned-emaonly.safetensors",
+    "-p",
+    "a cat",
+    "-W",
+    "1024",
+    "-H",
+    "1024",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "1",
+    "--sampling-method",
+    "euler_a",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "cfg_scale": 1,
+    "negative_prompt": "x",
+    "prompt": "a cat"
+   },
+   "model": "local::stable-diffusion-v1-5/stable-diffusion-v1-5:v1-5-pruned-emaonly.safetensors",
+   "ref": false
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-m",
+    "{ROOT}/img/models--stable-diffusion-v1-5--stable-diffusion-v1-5/snapshots/abc/v1-5-pruned-emaonly.safetensors",
+    "-p",
+    "make it red",
+    "-W",
+    "512",
+    "-H",
+    "768",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "7",
+    "--sampling-method",
+    "euler_a",
+    "--scheduler",
+    "discrete",
+    "-s",
+    "7",
+    "-b",
+    "1",
+    "-o",
+    "/t/out_%02d.png",
+    "-v",
+    "-i",
+    "/t/ref.png",
+    "--strength",
+    "0.6",
+    "--preview",
+    "proj",
+    "--preview-path",
+    "/t/preview.png",
+    "--preview-interval",
+    "1"
+   ],
+   "body": {
+    "prompt": "make it red",
+    "size": "512x768"
+   },
+   "model": "local::stable-diffusion-v1-5/stable-diffusion-v1-5:v1-5-pruned-emaonly.safetensors",
+   "ref": true
+  }
+ ],
+ "image_bundle_families": [
+  {
+   "edit_mode": "ref",
+   "id": "qwen-image-2.1",
+   "label": "Qwen-Image 2.1",
+   "size": 18190000000,
+   "tested": true
+  },
+  {
+   "edit_mode": "ref",
+   "id": "flux2-klein",
+   "label": "FLUX.2 klein",
+   "size": 5293000000,
+   "tested": true
+  },
+  {
+   "edit_mode": "img2img",
+   "id": "flux1-schnell",
+   "label": "FLUX.1 schnell",
+   "size": 12360000000,
+   "tested": true
+  },
+  {
+   "edit_mode": "img2img",
+   "id": "z-image",
+   "label": "Z-Image",
+   "size": 5976000000,
+   "tested": true
+  },
+  {
+   "edit_mode": "img2img",
+   "id": "sdxl",
+   "label": "SDXL",
+   "size": 7667000000,
+   "tested": true
+  },
+  {
+   "edit_mode": "img2img",
+   "id": "sd1",
+   "label": "Stable Diffusion 1.5",
+   "size": 4265000000,
+   "tested": false
+  }
+ ],
+ "image_bundle_status": [
+  {
+   "family": "qwen-image-2.1",
+   "family_label": "Qwen-Image 2.1",
+   "installed": true,
+   "path": "qwen-image-2.1-turbo-Q8_0.gguf",
+   "repo": "unsloth/Qwen-Image-2.1-Turbo-GGUF",
+   "revision": "bd53e520a64472adaff780da0b2f2d7eb1605e30",
+   "role": "diffusion model",
+   "size": 7640000000,
+   "tested": true
+  },
+  {
+   "family": "qwen-image-2.1",
+   "family_label": "Qwen-Image 2.1",
+   "installed": true,
+   "path": "vae/qwen_image_2.1_vae_bf16.safetensors",
+   "repo": "Comfy-Org/Qwen-Image-2.1",
+   "revision": "aacf31a6d48e707f352ecba714cee0680da3479b",
+   "role": "VAE",
+   "size": 680000000,
+   "tested": true
+  },
+  {
+   "family": "qwen-image-2.1",
+   "family_label": "Qwen-Image 2.1",
+   "installed": true,
+   "path": "Qwen3VL-8B-Instruct-Q8_0.gguf",
+   "repo": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+   "revision": "f982a07559d4a2f6c8744d840bf6fccab30eea96",
+   "role": "text encoder",
+   "size": 8710000000,
+   "tested": true
+  },
+  {
+   "family": "qwen-image-2.1",
+   "family_label": "Qwen-Image 2.1",
+   "installed": true,
+   "path": "mmproj-Qwen3VL-8B-Instruct-F16.gguf",
+   "repo": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+   "revision": "f982a07559d4a2f6c8744d840bf6fccab30eea96",
+   "role": "vision encoder (editing)",
+   "size": 1160000000,
+   "tested": true
+  },
+  {
+   "family": "flux2-klein",
+   "family_label": "FLUX.2 klein",
+   "installed": true,
+   "path": "flux-2-klein-4b-Q4_0.gguf",
+   "repo": "leejet/FLUX.2-klein-4B-GGUF",
+   "revision": "3b1f5a9dc3abb32238b053aeb3d823c30afdacbd",
+   "role": "diffusion model (4B, 4 steps)",
+   "size": 2460000000,
+   "tested": true
+  },
+  {
+   "family": "flux2-klein",
+   "family_label": "FLUX.2 klein",
+   "installed": true,
+   "path": "Qwen3-4B-Q4_K_M.gguf",
+   "repo": "unsloth/Qwen3-4B-GGUF",
+   "revision": "22c9fc8a8c7700b76a1789366280a6a5a1ad1120",
+   "role": "text encoder (Qwen3 4B, shared with Z-Image)",
+   "size": 2497000000,
+   "tested": true
+  },
+  {
+   "family": "flux2-klein",
+   "family_label": "FLUX.2 klein",
+   "installed": true,
+   "path": "split_files/vae/flux2-vae.safetensors",
+   "repo": "Comfy-Org/flux2-klein-4B",
+   "revision": "5b3abca5c0dc1ecd4eaf3340868d09063fc1c965",
+   "role": "VAE",
+   "size": 336000000,
+   "tested": true
+  },
+  {
+   "family": "flux1-schnell",
+   "family_label": "FLUX.1 schnell",
+   "installed": true,
+   "path": "flux1-schnell-q4_k.gguf",
+   "repo": "leejet/FLUX.1-schnell-gguf",
+   "revision": "6aed6e76e52ba97c0050cbb5b595bfb779a19545",
+   "role": "diffusion model (4 steps)",
+   "size": 6885000000,
+   "tested": true
+  },
+  {
+   "family": "flux1-schnell",
+   "family_label": "FLUX.1 schnell",
+   "installed": true,
+   "path": "t5xxl_fp8_e4m3fn.safetensors",
+   "repo": "comfyanonymous/flux_text_encoders",
+   "revision": "6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5",
+   "role": "text encoder (T5-XXL, shared with Chroma)",
+   "size": 4894000000,
+   "tested": true
+  },
+  {
+   "family": "flux1-schnell",
+   "family_label": "FLUX.1 schnell",
+   "installed": true,
+   "path": "clip_l.safetensors",
+   "repo": "comfyanonymous/flux_text_encoders",
+   "revision": "6af2a98e3f615bdfa612fbd85da93d1ed5f69ef5",
+   "role": "text encoder (CLIP-L)",
+   "size": 246000000,
+   "tested": true
+  },
+  {
+   "family": "flux1-schnell",
+   "family_label": "FLUX.1 schnell",
+   "installed": true,
+   "path": "split_files/vae/ae.safetensors",
+   "repo": "Comfy-Org/z_image_turbo",
+   "revision": "6fc90a3b1b653e935a0d175e260736de25b84df5",
+   "role": "VAE (FLUX ae, shared with Z-Image)",
+   "size": 335000000,
+   "tested": true
+  },
+  {
+   "family": "z-image",
+   "family_label": "Z-Image",
+   "installed": true,
+   "path": "z_image_turbo-Q3_K.gguf",
+   "repo": "leejet/Z-Image-Turbo-GGUF",
+   "revision": "c61c0e422dc8b541b7548cf33a4ef8302b0f8085",
+   "role": "diffusion model (Turbo, 8 steps)",
+   "size": 3144000000,
+   "tested": true
+  },
+  {
+   "family": "z-image",
+   "family_label": "Z-Image",
+   "installed": true,
+   "path": "Qwen3-4B-Q4_K_M.gguf",
+   "repo": "unsloth/Qwen3-4B-GGUF",
+   "revision": "22c9fc8a8c7700b76a1789366280a6a5a1ad1120",
+   "role": "text encoder (Qwen3 4B, shared with FLUX.2 klein)",
+   "size": 2497000000,
+   "tested": true
+  },
+  {
+   "family": "z-image",
+   "family_label": "Z-Image",
+   "installed": true,
+   "path": "split_files/vae/ae.safetensors",
+   "repo": "Comfy-Org/z_image_turbo",
+   "revision": "6fc90a3b1b653e935a0d175e260736de25b84df5",
+   "role": "VAE (FLUX ae)",
+   "size": 335000000,
+   "tested": true
+  },
+  {
+   "family": "sdxl",
+   "family_label": "SDXL",
+   "installed": true,
+   "path": "sd_xl_base_1.0.safetensors",
+   "repo": "stabilityai/stable-diffusion-xl-base-1.0",
+   "revision": "462165984030d82259a11f4367a4eed129e94a7b",
+   "role": "checkpoint (SDXL base 1.0)",
+   "size": 6938000000,
+   "tested": true
+  },
+  {
+   "family": "sdxl",
+   "family_label": "SDXL",
+   "installed": true,
+   "path": "sdxl_vae.safetensors",
+   "repo": "madebyollin/sdxl-vae-fp16-fix",
+   "revision": "207b116dae70ace3637169f1ddd2434b91b3a8cd",
+   "role": "VAE (fp16 fix)",
+   "size": 335000000,
+   "tested": true
+  },
+  {
+   "family": "sdxl",
+   "family_label": "SDXL",
+   "installed": true,
+   "path": "sdxl_lightning_4step_lora.safetensors",
+   "repo": "ByteDance/SDXL-Lightning",
+   "revision": "c9a24f48e1c025556787b0c58dd67a091ece2e44",
+   "role": "LoRA (Lightning, 4 steps)",
+   "size": 394000000,
+   "tested": true
+  },
+  {
+   "family": "sd1",
+   "family_label": "Stable Diffusion 1.5",
+   "installed": true,
+   "path": "v1-5-pruned-emaonly.safetensors",
+   "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+   "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+   "role": "checkpoint (SD 1.5)",
+   "size": 4265000000,
+   "tested": false
+  }
+ ],
+ "image_items": [
+  {
+   "repo": "leejet/Z-Image-Turbo-GGUF",
+   "snapshot": "{ROOT}/img/models--leejet--Z-Image-Turbo-GGUF/snapshots/abc",
+   "task": "image",
+   "type": "image"
+  },
+  {
+   "repo": "unsloth/Qwen3-4B-GGUF",
+   "snapshot": "{ROOT}/img/models--unsloth--Qwen3-4B-GGUF/snapshots/abc",
+   "task": "chat",
+   "type": "gguf"
+  },
+  {
+   "repo": "Comfy-Org/z_image_turbo",
+   "snapshot": "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc",
+   "task": "image",
+   "type": "unsupported"
+  },
+  {
+   "repo": "leejet/FLUX.1-schnell-gguf",
+   "snapshot": "{ROOT}/img/models--leejet--FLUX.1-schnell-gguf/snapshots/abc",
+   "task": "image",
+   "type": "image"
+  },
+  {
+   "repo": "comfyanonymous/flux_text_encoders",
+   "snapshot": "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc",
+   "task": "image",
+   "type": "unsupported"
+  },
+  {
+   "repo": "leejet/FLUX.2-klein-4B-GGUF",
+   "snapshot": "{ROOT}/img/models--leejet--FLUX.2-klein-4B-GGUF/snapshots/abc",
+   "task": "image",
+   "type": "image"
+  },
+  {
+   "repo": "Comfy-Org/flux2-klein-4B",
+   "snapshot": "{ROOT}/img/models--Comfy-Org--flux2-klein-4B/snapshots/abc",
+   "task": "image",
+   "type": "unsupported"
+  },
+  {
+   "repo": "stabilityai/stable-diffusion-xl-base-1.0",
+   "snapshot": "{ROOT}/img/models--stabilityai--stable-diffusion-xl-base-1.0/snapshots/abc",
+   "task": "image",
+   "type": "image"
+  },
+  {
+   "repo": "madebyollin/sdxl-vae-fp16-fix",
+   "snapshot": "{ROOT}/img/models--madebyollin--sdxl-vae-fp16-fix/snapshots/abc",
+   "task": "image",
+   "type": "unsupported"
+  },
+  {
+   "repo": "ByteDance/SDXL-Lightning",
+   "snapshot": "{ROOT}/img/models--ByteDance--SDXL-Lightning/snapshots/abc",
+   "task": "image",
+   "type": "unsupported"
+  },
+  {
+   "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+   "snapshot": "{ROOT}/img/models--stable-diffusion-v1-5--stable-diffusion-v1-5/snapshots/abc",
+   "task": "image",
+   "type": "image"
+  },
+  {
+   "repo": "QuantStack/FLUX.1-Kontext-dev-GGUF",
+   "snapshot": "{ROOT}/img/models--QuantStack--FLUX.1-Kontext-dev-GGUF/snapshots/abc",
+   "task": "image",
+   "type": "image"
+  },
+  {
+   "repo": "silveroxides/Chroma-GGUF",
+   "snapshot": "{ROOT}/img/models--silveroxides--Chroma-GGUF/snapshots/abc",
+   "task": "image",
+   "type": "image"
+  },
+  {
+   "repo": "stabilityai/stable-diffusion-3.5-medium",
+   "snapshot": "{ROOT}/img/models--stabilityai--stable-diffusion-3.5-medium/snapshots/abc",
+   "task": "image",
+   "type": "image"
+  },
+  {
+   "repo": "unsloth/Qwen-Image-2.1-Turbo-GGUF",
+   "snapshot": "{ROOT}/img/models--unsloth--Qwen-Image-2.1-Turbo-GGUF/snapshots/abc",
+   "task": "image",
+   "type": "image"
+  },
+  {
+   "repo": "Comfy-Org/Qwen-Image-2.1",
+   "snapshot": "{ROOT}/img/models--Comfy-Org--Qwen-Image-2.1/snapshots/abc",
+   "task": "image",
+   "type": "unsupported"
+  },
+  {
+   "repo": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+   "snapshot": "{ROOT}/img/models--Qwen--Qwen3-VL-8B-Instruct-GGUF/snapshots/abc",
+   "task": "chat",
+   "type": "gguf"
+  }
+ ],
+ "image_library": {
+  "ByteDance/SDXL-Lightning": [
+   "sdxl_lightning_4step_lora.safetensors"
+  ],
+  "Comfy-Org/Qwen-Image-2.1": [
+   "vae/qwen_image_2.1_vae_bf16.safetensors"
+  ],
+  "Comfy-Org/flux2-klein-4B": [
+   "split_files/vae/flux2-vae.safetensors"
+  ],
+  "Comfy-Org/z_image_turbo": [
+   "split_files/vae/ae.safetensors"
+  ],
+  "QuantStack/FLUX.1-Kontext-dev-GGUF": [
+   "flux1-kontext-dev-Q4_K_M.gguf"
+  ],
+  "Qwen/Qwen3-VL-8B-Instruct-GGUF": [
+   "Qwen3VL-8B-Instruct-Q8_0.gguf",
+   "mmproj-Qwen3VL-8B-Instruct-F16.gguf"
+  ],
+  "comfyanonymous/flux_text_encoders": [
+   "clip_l.safetensors",
+   "t5xxl_fp8_e4m3fn.safetensors",
+   "t5xxl_fp8_e4m3fn_scaled.safetensors"
+  ],
+  "leejet/FLUX.1-schnell-gguf": [
+   "flux1-schnell-q4_k.gguf"
+  ],
+  "leejet/FLUX.2-klein-4B-GGUF": [
+   "flux-2-klein-4b-Q4_0.gguf"
+  ],
+  "leejet/Z-Image-Turbo-GGUF": [
+   "z_image_turbo-Q3_K.gguf"
+  ],
+  "madebyollin/sdxl-vae-fp16-fix": [
+   "sdxl_vae.safetensors"
+  ],
+  "silveroxides/Chroma-GGUF": [
+   "chroma-unlocked-v40/chroma-unlocked-v40-Q4_K_M.gguf"
+  ],
+  "stabilityai/stable-diffusion-3.5-medium": [
+   "sd3.5_medium.safetensors",
+   "text_encoders/clip_g.safetensors"
+  ],
+  "stabilityai/stable-diffusion-xl-base-1.0": [
+   "sd_xl_base_1.0.safetensors"
+  ],
+  "stable-diffusion-v1-5/stable-diffusion-v1-5": [
+   "v1-5-pruned-emaonly.safetensors"
+  ],
+  "unsloth/Qwen-Image-2.1-Turbo-GGUF": [
+   "qwen-image-2.1-turbo-Q8_0.gguf"
+  ],
+  "unsloth/Qwen3-4B-GGUF": [
+   "Qwen3-4B-Q4_K_M.gguf"
+  ]
+ },
+ "image_models": [
+  {
+   "defaults": {
+    "cfg": 1.0,
+    "fixed_steps": true,
+    "height": 1024,
+    "sampler": "euler",
+    "steps": 8,
+    "width": 1024
+   },
+   "edit": true,
+   "edit_mode": "ref",
+   "edit_only": false,
+   "family": "qwen-image-2.1",
+   "family_label": "Qwen-Image 2.1",
+   "file": "qwen-image-2.1-turbo-Q8_0.gguf",
+   "id": "local::unsloth/Qwen-Image-2.1-Turbo-GGUF:qwen-image-2.1-turbo-Q8_0.gguf",
+   "label": "Qwen-Image 2.1 Turbo · Q8_0",
+   "llm": "{ROOT}/img/models--Qwen--Qwen3-VL-8B-Instruct-GGUF/snapshots/abc/Qwen3VL-8B-Instruct-Q8_0.gguf",
+   "llm_vision": "{ROOT}/img/models--Qwen--Qwen3-VL-8B-Instruct-GGUF/snapshots/abc/mmproj-Qwen3VL-8B-Instruct-F16.gguf",
+   "missing": [],
+   "parts": {
+    "llm": "{ROOT}/img/models--Qwen--Qwen3-VL-8B-Instruct-GGUF/snapshots/abc/Qwen3VL-8B-Instruct-Q8_0.gguf",
+    "llm_vision": "{ROOT}/img/models--Qwen--Qwen3-VL-8B-Instruct-GGUF/snapshots/abc/mmproj-Qwen3VL-8B-Instruct-F16.gguf",
+    "vae": "{ROOT}/img/models--Comfy-Org--Qwen-Image-2.1/snapshots/abc/vae/qwen_image_2.1_vae_bf16.safetensors"
+   },
+   "path": "{ROOT}/img/models--unsloth--Qwen-Image-2.1-Turbo-GGUF/snapshots/abc/qwen-image-2.1-turbo-Q8_0.gguf",
+   "ready": true,
+   "repo": "unsloth/Qwen-Image-2.1-Turbo-GGUF",
+   "size": 1,
+   "sizes": [
+    "1024x1024",
+    "1152x896",
+    "896x1152",
+    "1216x832",
+    "832x1216",
+    "1344x768",
+    "768x1344",
+    "2048x2048"
+   ],
+   "tested": true,
+   "turbo": true,
+   "vae": "{ROOT}/img/models--Comfy-Org--Qwen-Image-2.1/snapshots/abc/vae/qwen_image_2.1_vae_bf16.safetensors"
+  },
+  {
+   "defaults": {
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "flux2",
+    "steps": 4
+   },
+   "edit": true,
+   "edit_mode": "ref",
+   "edit_only": false,
+   "family": "flux2-klein",
+   "family_label": "FLUX.2 klein",
+   "file": "flux-2-klein-4b-Q4_0.gguf",
+   "id": "local::leejet/FLUX.2-klein-4B-GGUF:flux-2-klein-4b-Q4_0.gguf",
+   "label": "FLUX.2 klein · Q4_0",
+   "llm": "{ROOT}/img/models--unsloth--Qwen3-4B-GGUF/snapshots/abc/Qwen3-4B-Q4_K_M.gguf",
+   "llm_vision": null,
+   "missing": [],
+   "parts": {
+    "llm": "{ROOT}/img/models--unsloth--Qwen3-4B-GGUF/snapshots/abc/Qwen3-4B-Q4_K_M.gguf",
+    "vae": "{ROOT}/img/models--Comfy-Org--flux2-klein-4B/snapshots/abc/split_files/vae/flux2-vae.safetensors"
+   },
+   "path": "{ROOT}/img/models--leejet--FLUX.2-klein-4B-GGUF/snapshots/abc/flux-2-klein-4b-Q4_0.gguf",
+   "ready": true,
+   "repo": "leejet/FLUX.2-klein-4B-GGUF",
+   "size": 1,
+   "sizes": [
+    "1024x1024",
+    "1152x896",
+    "896x1152",
+    "1216x832",
+    "832x1216",
+    "1344x768",
+    "768x1344",
+    "512x512"
+   ],
+   "tested": true,
+   "turbo": false,
+   "vae": "{ROOT}/img/models--Comfy-Org--flux2-klein-4B/snapshots/abc/split_files/vae/flux2-vae.safetensors"
+  },
+  {
+   "defaults": {
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "flux",
+    "steps": 20
+   },
+   "edit": true,
+   "edit_mode": "ref",
+   "edit_only": true,
+   "family": "flux-kontext",
+   "family_label": "FLUX.1 Kontext",
+   "file": "flux1-kontext-dev-Q4_K_M.gguf",
+   "id": "local::QuantStack/FLUX.1-Kontext-dev-GGUF:flux1-kontext-dev-Q4_K_M.gguf",
+   "label": "FLUX.1 Kontext · Q4_K_M",
+   "llm": null,
+   "llm_vision": null,
+   "missing": [],
+   "parts": {
+    "clip_l": "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "t5xxl": "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "vae": "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors"
+   },
+   "path": "{ROOT}/img/models--QuantStack--FLUX.1-Kontext-dev-GGUF/snapshots/abc/flux1-kontext-dev-Q4_K_M.gguf",
+   "ready": true,
+   "repo": "QuantStack/FLUX.1-Kontext-dev-GGUF",
+   "size": 1,
+   "sizes": [
+    "1024x1024",
+    "1152x896",
+    "896x1152",
+    "1216x832",
+    "832x1216",
+    "1344x768",
+    "768x1344",
+    "512x512"
+   ],
+   "tested": false,
+   "turbo": false,
+   "vae": "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors"
+  },
+  {
+   "defaults": {
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "flux",
+    "steps": 4
+   },
+   "edit": true,
+   "edit_mode": "img2img",
+   "edit_only": false,
+   "family": "flux1-schnell",
+   "family_label": "FLUX.1 schnell",
+   "file": "flux1-schnell-q4_k.gguf",
+   "id": "local::leejet/FLUX.1-schnell-gguf:flux1-schnell-q4_k.gguf",
+   "label": "FLUX.1 schnell · q4_k",
+   "llm": null,
+   "llm_vision": null,
+   "missing": [],
+   "parts": {
+    "clip_l": "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "t5xxl": "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "vae": "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors"
+   },
+   "path": "{ROOT}/img/models--leejet--FLUX.1-schnell-gguf/snapshots/abc/flux1-schnell-q4_k.gguf",
+   "ready": true,
+   "repo": "leejet/FLUX.1-schnell-gguf",
+   "size": 1,
+   "sizes": [
+    "1024x1024",
+    "1152x896",
+    "896x1152",
+    "1216x832",
+    "832x1216",
+    "1344x768",
+    "768x1344",
+    "512x512"
+   ],
+   "tested": true,
+   "turbo": false,
+   "vae": "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors"
+  },
+  {
+   "defaults": {
+    "cfg": 4.0,
+    "model_args": "chroma_use_dit_mask=false",
+    "sampler": "euler",
+    "scheduler": "flux",
+    "steps": 20
+   },
+   "edit": true,
+   "edit_mode": "img2img",
+   "edit_only": false,
+   "family": "chroma",
+   "family_label": "Chroma",
+   "file": "chroma-unlocked-v40/chroma-unlocked-v40-Q4_K_M.gguf",
+   "id": "local::silveroxides/Chroma-GGUF:chroma-unlocked-v40/chroma-unlocked-v40-Q4_K_M.gguf",
+   "label": "Chroma · Q4_K_M",
+   "llm": null,
+   "llm_vision": null,
+   "missing": [],
+   "parts": {
+    "t5xxl": "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors",
+    "vae": "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors"
+   },
+   "path": "{ROOT}/img/models--silveroxides--Chroma-GGUF/snapshots/abc/chroma-unlocked-v40/chroma-unlocked-v40-Q4_K_M.gguf",
+   "ready": true,
+   "repo": "silveroxides/Chroma-GGUF",
+   "size": 1,
+   "sizes": [
+    "1024x1024",
+    "1152x896",
+    "896x1152",
+    "1216x832",
+    "832x1216",
+    "1344x768",
+    "768x1344",
+    "512x512"
+   ],
+   "tested": false,
+   "turbo": false,
+   "vae": "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors"
+  },
+  {
+   "defaults": {
+    "cfg": 1.0,
+    "sampler": "euler",
+    "scheduler": "discrete",
+    "steps": 8
+   },
+   "edit": true,
+   "edit_mode": "img2img",
+   "edit_only": false,
+   "family": "z-image",
+   "family_label": "Z-Image",
+   "file": "z_image_turbo-Q3_K.gguf",
+   "id": "local::leejet/Z-Image-Turbo-GGUF:z_image_turbo-Q3_K.gguf",
+   "label": "Z-Image Turbo · Q3_K",
+   "llm": "{ROOT}/img/models--unsloth--Qwen3-4B-GGUF/snapshots/abc/Qwen3-4B-Q4_K_M.gguf",
+   "llm_vision": null,
+   "missing": [],
+   "parts": {
+    "llm": "{ROOT}/img/models--unsloth--Qwen3-4B-GGUF/snapshots/abc/Qwen3-4B-Q4_K_M.gguf",
+    "vae": "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors"
+   },
+   "path": "{ROOT}/img/models--leejet--Z-Image-Turbo-GGUF/snapshots/abc/z_image_turbo-Q3_K.gguf",
+   "ready": true,
+   "repo": "leejet/Z-Image-Turbo-GGUF",
+   "size": 1,
+   "sizes": [
+    "1024x1024",
+    "1152x896",
+    "896x1152",
+    "1216x832",
+    "832x1216",
+    "1344x768",
+    "768x1344",
+    "512x512"
+   ],
+   "tested": true,
+   "turbo": true,
+   "vae": "{ROOT}/img/models--Comfy-Org--z_image_turbo/snapshots/abc/split_files/vae/ae.safetensors"
+  },
+  {
+   "defaults": {
+    "cfg": 4.5,
+    "sampler": "euler",
+    "scheduler": "discrete",
+    "steps": 20
+   },
+   "edit": true,
+   "edit_mode": "img2img",
+   "edit_only": false,
+   "family": "sd3",
+   "family_label": "Stable Diffusion 3.5",
+   "file": "sd3.5_medium.safetensors",
+   "id": "local::stabilityai/stable-diffusion-3.5-medium:sd3.5_medium.safetensors",
+   "label": "Stable Diffusion 3.5 · sd3.5_medium",
+   "llm": null,
+   "llm_vision": null,
+   "missing": [],
+   "parts": {
+    "clip_g": "{ROOT}/img/models--stabilityai--stable-diffusion-3.5-medium/snapshots/abc/text_encoders/clip_g.safetensors",
+    "clip_l": "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/clip_l.safetensors",
+    "t5xxl": "{ROOT}/img/models--comfyanonymous--flux_text_encoders/snapshots/abc/t5xxl_fp8_e4m3fn.safetensors"
+   },
+   "path": "{ROOT}/img/models--stabilityai--stable-diffusion-3.5-medium/snapshots/abc/sd3.5_medium.safetensors",
+   "ready": true,
+   "repo": "stabilityai/stable-diffusion-3.5-medium",
+   "size": 1,
+   "sizes": [
+    "1024x1024",
+    "1152x896",
+    "896x1152",
+    "1216x832",
+    "832x1216",
+    "1344x768",
+    "768x1344",
+    "512x512"
+   ],
+   "tested": false,
+   "turbo": false,
+   "vae": null
+  },
+  {
+   "defaults": {
+    "cfg": 1.0,
+    "fixed_steps": true,
+    "sampler": "euler",
+    "scheduler": "sgm_uniform",
+    "steps": 4
+   },
+   "edit": true,
+   "edit_mode": "img2img",
+   "edit_only": false,
+   "family": "sdxl",
+   "family_label": "SDXL",
+   "file": "sd_xl_base_1.0.safetensors",
+   "id": "local::stabilityai/stable-diffusion-xl-base-1.0:sd_xl_base_1.0.safetensors#lightning-4step",
+   "label": "SDXL Lightning 4-step · sd_xl_base_1.0",
+   "llm": null,
+   "llm_vision": null,
+   "lora": "{ROOT}/img/models--ByteDance--SDXL-Lightning/snapshots/abc/sdxl_lightning_4step_lora.safetensors",
+   "missing": [],
+   "parts": {
+    "vae": "{ROOT}/img/models--madebyollin--sdxl-vae-fp16-fix/snapshots/abc/sdxl_vae.safetensors"
+   },
+   "path": "{ROOT}/img/models--stabilityai--stable-diffusion-xl-base-1.0/snapshots/abc/sd_xl_base_1.0.safetensors",
+   "ready": true,
+   "repo": "stabilityai/stable-diffusion-xl-base-1.0",
+   "size": 1,
+   "sizes": [
+    "1024x1024",
+    "1152x896",
+    "896x1152",
+    "1216x832",
+    "832x1216",
+    "1344x768",
+    "768x1344",
+    "512x512"
+   ],
+   "tested": true,
+   "turbo": true,
+   "vae": "{ROOT}/img/models--madebyollin--sdxl-vae-fp16-fix/snapshots/abc/sdxl_vae.safetensors",
+   "variant": "lightning-4step"
+  },
+  {
+   "defaults": {
+    "cfg": 7.0,
+    "sampler": "euler_a",
+    "scheduler": "discrete",
+    "steps": 20
+   },
+   "edit": true,
+   "edit_mode": "img2img",
+   "edit_only": false,
+   "family": "sdxl",
+   "family_label": "SDXL",
+   "file": "sd_xl_base_1.0.safetensors",
+   "id": "local::stabilityai/stable-diffusion-xl-base-1.0:sd_xl_base_1.0.safetensors",
+   "label": "SDXL · sd_xl_base_1.0",
+   "llm": null,
+   "llm_vision": null,
+   "missing": [],
+   "parts": {
+    "vae": "{ROOT}/img/models--madebyollin--sdxl-vae-fp16-fix/snapshots/abc/sdxl_vae.safetensors"
+   },
+   "path": "{ROOT}/img/models--stabilityai--stable-diffusion-xl-base-1.0/snapshots/abc/sd_xl_base_1.0.safetensors",
+   "ready": true,
+   "repo": "stabilityai/stable-diffusion-xl-base-1.0",
+   "size": 1,
+   "sizes": [
+    "1024x1024",
+    "1152x896",
+    "896x1152",
+    "1216x832",
+    "832x1216",
+    "1344x768",
+    "768x1344",
+    "512x512"
+   ],
+   "tested": true,
+   "turbo": false,
+   "vae": "{ROOT}/img/models--madebyollin--sdxl-vae-fp16-fix/snapshots/abc/sdxl_vae.safetensors"
+  },
+  {
+   "defaults": {
+    "cfg": 7.0,
+    "height": 512,
+    "sampler": "euler_a",
+    "scheduler": "discrete",
+    "steps": 20,
+    "width": 512
+   },
+   "edit": true,
+   "edit_mode": "img2img",
+   "edit_only": false,
+   "family": "sd1",
+   "family_label": "Stable Diffusion 1.5",
+   "file": "v1-5-pruned-emaonly.safetensors",
+   "id": "local::stable-diffusion-v1-5/stable-diffusion-v1-5:v1-5-pruned-emaonly.safetensors",
+   "label": "Stable Diffusion 1.5 · v1-5-pruned-emaonly",
+   "llm": null,
+   "llm_vision": null,
+   "missing": [],
+   "parts": {},
+   "path": "{ROOT}/img/models--stable-diffusion-v1-5--stable-diffusion-v1-5/snapshots/abc/v1-5-pruned-emaonly.safetensors",
+   "ready": true,
+   "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+   "size": 1,
+   "sizes": [
+    "512x512",
+    "512x768",
+    "768x512",
+    "640x640",
+    "768x768"
+   ],
+   "tested": false,
+   "turbo": false,
+   "vae": null
+  }
+ ],
+ "image_parse": [
+  {
+   "body": {
+    "prompt": "x",
+    "size": "1000x777"
+   },
+   "ok": {
+    "cfg": null,
+    "height": 768,
+    "model": "",
+    "n": 1,
+    "negative": "",
+    "prompt": "x",
+    "seed": -1,
+    "size_given": true,
+    "steps": null,
+    "strength": null,
+    "width": 992
+   }
+  },
+  {
+   "body": {
+    "height": "400",
+    "prompt": " a  ",
+    "width": 300
+   },
+   "ok": {
+    "cfg": null,
+    "height": 384,
+    "model": "",
+    "n": 1,
+    "negative": "",
+    "prompt": "a",
+    "seed": -1,
+    "size_given": true,
+    "steps": null,
+    "strength": null,
+    "width": 288
+   }
+  },
+  {
+   "body": {
+    "cfg_scale": "7.5",
+    "n": "3",
+    "prompt": "x",
+    "seed": "42",
+    "steps": "12"
+   },
+   "ok": {
+    "cfg": 7.5,
+    "height": 1024,
+    "model": "",
+    "n": 3,
+    "negative": "",
+    "prompt": "x",
+    "seed": 42,
+    "size_given": false,
+    "steps": 12,
+    "strength": null,
+    "width": 1024
+   }
+  },
+  {
+   "body": {
+    "guidance": 3,
+    "prompt": "x"
+   },
+   "ok": {
+    "cfg": 3.0,
+    "height": 1024,
+    "model": "",
+    "n": 1,
+    "negative": "",
+    "prompt": "x",
+    "seed": -1,
+    "size_given": false,
+    "steps": null,
+    "strength": null,
+    "width": 1024
+   }
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "seed": 2147483648
+   },
+   "error": "seed must be between 0 and 2147483647 (or -1 for random).",
+   "status": 400
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "seed": -1
+   },
+   "ok": {
+    "cfg": null,
+    "height": 1024,
+    "model": "",
+    "n": 1,
+    "negative": "",
+    "prompt": "x",
+    "seed": -1,
+    "size_given": false,
+    "steps": null,
+    "strength": null,
+    "width": 1024
+   }
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "size": "auto"
+   },
+   "ok": {
+    "cfg": null,
+    "height": 1024,
+    "model": "",
+    "n": 1,
+    "negative": "",
+    "prompt": "x",
+    "seed": -1,
+    "size_given": false,
+    "steps": null,
+    "strength": null,
+    "width": 1024
+   }
+  },
+  {
+   "body": {
+    "prompt": "a <LoRa : x>"
+   },
+   "error": "Prompts cannot contain <lora:...> tags.",
+   "status": 400
+  },
+  {
+   "body": {
+    "negative": "<lora:/etc/x:1>",
+    "prompt": "x"
+   },
+   "error": "Prompts cannot contain <lora:...> tags.",
+   "status": 400
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "strength": 0.05
+   },
+   "ok": {
+    "cfg": null,
+    "height": 1024,
+    "model": "",
+    "n": 1,
+    "negative": "",
+    "prompt": "x",
+    "seed": -1,
+    "size_given": false,
+    "steps": null,
+    "strength": 0.05,
+    "width": 1024
+   }
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "strength": "1.5"
+   },
+   "error": "strength must be between 0.05 and 1.",
+   "status": 400
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "steps": 0
+   },
+   "error": "steps must be between 1 and 100.",
+   "status": 400
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "steps": 100
+   },
+   "ok": {
+    "cfg": null,
+    "height": 1024,
+    "model": "",
+    "n": 1,
+    "negative": "",
+    "prompt": "x",
+    "seed": -1,
+    "size_given": false,
+    "steps": 100,
+    "strength": null,
+    "width": 1024
+   }
+  },
+  {
+   "body": {
+    "cfg_scale": 30.5,
+    "prompt": "x"
+   },
+   "error": "cfg_scale must be between 0 and 30.",
+   "status": 400
+  },
+  {
+   "body": {
+    "n": 0,
+    "prompt": "x"
+   },
+   "ok": {
+    "cfg": null,
+    "height": 1024,
+    "model": "",
+    "n": 1,
+    "negative": "",
+    "prompt": "x",
+    "seed": -1,
+    "size_given": false,
+    "steps": null,
+    "strength": null,
+    "width": 1024
+   }
+  },
+  {
+   "body": {
+    "height": 255,
+    "prompt": "x",
+    "width": 2048
+   },
+   "error": "width and height must be between 256 and 2048.",
+   "status": 400
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "width": 1.5
+   },
+   "error": "width and height must be between 256 and 2048.",
+   "status": 400
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "steps": true
+   },
+   "ok": {
+    "cfg": null,
+    "height": 1024,
+    "model": "",
+    "n": 1,
+    "negative": "",
+    "prompt": "x",
+    "seed": -1,
+    "size_given": false,
+    "steps": 1,
+    "strength": null,
+    "width": 1024
+   }
+  },
+  {
+   "body": {
+    "prompt": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   },
+   "ok": {
+    "cfg": null,
+    "height": 1024,
+    "model": "",
+    "n": 1,
+    "negative": "",
+    "prompt": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+    "seed": -1,
+    "size_given": false,
+    "steps": null,
+    "strength": null,
+    "width": 1024
+   }
+  },
+  {
+   "body": {
+    "prompt": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+   },
+   "error": "prompt is longer than 4000 characters.",
+   "status": 400
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "size": "12x12"
+   },
+   "error": "width and height must be between 256 and 2048.",
+   "status": 400
+  }
+ ],
+ "progress": {
+  "image_n1": {
+   "final": [
+    "sampling",
+    3,
+    8,
+    0
+   ],
+   "sec_per_step": null,
+   "states": [
+    [
+     "loading",
+     0,
+     0,
+     0
+    ],
+    [
+     "encoding",
+     0,
+     0,
+     0
+    ],
+    [
+     "sampling",
+     0,
+     0,
+     0
+    ],
+    [
+     "sampling",
+     0,
+     0,
+     0
+    ],
+    [
+     "sampling",
+     0,
+     0,
+     0
+    ],
+    [
+     "sampling",
+     1,
+     4,
+     0
+    ],
+    [
+     "sampling",
+     2,
+     4,
+     0
+    ],
+    [
+     "sampling",
+     4,
+     4,
+     0
+    ],
+    [
+     "decoding",
+     4,
+     4,
+     0
+    ],
+    [
+     "decoding",
+     4,
+     4,
+     0
+    ],
+    [
+     "sampling",
+     3,
+     8,
+     0
+    ]
+   ]
+  },
+  "image_n2": {
+   "final": [
+    "sampling",
+    3,
+    8,
+    1
+   ],
+   "sec_per_step": null,
+   "states": [
+    [
+     "loading",
+     0,
+     0,
+     0
+    ],
+    [
+     "encoding",
+     0,
+     0,
+     0
+    ],
+    [
+     "sampling",
+     0,
+     0,
+     0
+    ],
+    [
+     "sampling",
+     0,
+     0,
+     0
+    ],
+    [
+     "sampling",
+     0,
+     0,
+     0
+    ],
+    [
+     "sampling",
+     1,
+     4,
+     0
+    ],
+    [
+     "sampling",
+     2,
+     4,
+     0
+    ],
+    [
+     "sampling",
+     4,
+     4,
+     1
+    ],
+    [
+     "decoding",
+     4,
+     4,
+     1
+    ],
+    [
+     "decoding",
+     4,
+     4,
+     1
+    ],
+    [
+     "sampling",
+     3,
+     8,
+     1
+    ]
+   ]
+  },
+  "lines": [
+   "loading model from 'x'",
+   "get_learned_condition completed",
+   "sampling started: method=euler, steps=4",
+   "  |#####   | 17/265 - 347.41MB/s",
+   "  |########| 265/265 - 1.39GB/s",
+   "  |=====>     | 1/4 - 0.50s/it",
+   "  |=====>     | 2/4 - 2.00it/s",
+   "  |==========| 4/4 - 0.40s/it",
+   "decode_first_stage completed",
+   "vae_decode",
+   "\u001b[K  |=> | 3/8 - 1.0s/it\u001b[0m"
+  ],
+  "video": {
+   "final": [
+    "sampling",
+    3,
+    8,
+    0
+   ],
+   "sec_per_step": 0.4,
+   "states": []
+  }
+ },
+ "timeout_message": [
+  "The job took longer than the limit of 30 min and was stopped.",
+  "The job took longer than the limit of 120 min and was stopped.",
+  "The job took longer than the limit of 0 min and was stopped.",
+  "The job took longer than the limit of 2 min and was stopped."
+ ],
+ "video_args": [
+  {
+   "args": [
+    "/x/sd-cli",
+    "-M",
+    "vid_gen",
+    "--diffusion-model",
+    "{ROOT}/vid/models--QuantStack--Wan2.2-TI2V-5B-GGUF/snapshots/abc/Wan2.2-TI2V-5B-Q8_0.gguf",
+    "--vae",
+    "{ROOT}/vid/models--Comfy-Org--Wan-2.2/snapshots/abc/split_files/vae/wan2.2_vae.safetensors",
+    "--t5xxl",
+    "{ROOT}/vid/models--city96--umt5-xxl-encoder-gguf/snapshots/abc/umt5-xxl-encoder-Q8_0.gguf",
+    "-p",
+    "a boat",
+    "-n",
+    "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走",
+    "-W",
+    "832",
+    "-H",
+    "480",
+    "--video-frames",
+    "49",
+    "--fps",
+    "24",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "5",
+    "--sampling-method",
+    "euler",
+    "-s",
+    "5",
+    "--vae-tiling",
+    "-o",
+    "/t/clip.webm",
+    "-v",
+    "--flow-shift",
+    "3"
+   ],
+   "body": {
+    "prompt": "a boat"
+   },
+   "init": false,
+   "model": "local::QuantStack/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q8_0.gguf",
+   "settings": {
+    "cfg": 5.0,
+    "flow_shift": 3.0,
+    "fps": 24,
+    "frames": 49,
+    "height": 480,
+    "steps": 20,
+    "width": 832
+   }
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-M",
+    "vid_gen",
+    "--diffusion-model",
+    "{ROOT}/vid/models--QuantStack--Wan2.2-TI2V-5B-GGUF/snapshots/abc/Wan2.2-TI2V-5B-Q8_0.gguf",
+    "--vae",
+    "{ROOT}/vid/models--Comfy-Org--Wan-2.2/snapshots/abc/split_files/vae/wan2.2_vae.safetensors",
+    "--t5xxl",
+    "{ROOT}/vid/models--city96--umt5-xxl-encoder-gguf/snapshots/abc/umt5-xxl-encoder-Q8_0.gguf",
+    "-p",
+    "a boat",
+    "-n",
+    "rain",
+    "-W",
+    "480",
+    "-H",
+    "832",
+    "--video-frames",
+    "29",
+    "--fps",
+    "24",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "4",
+    "--sampling-method",
+    "euler",
+    "-s",
+    "5",
+    "--vae-tiling",
+    "-o",
+    "/t/clip.webm",
+    "-v",
+    "--flow-shift",
+    "2.5",
+    "-i",
+    "/t/first.png"
+   ],
+   "body": {
+    "cfg_scale": 4,
+    "flow_shift": 2.5,
+    "frames": 30,
+    "negative_prompt": "rain",
+    "prompt": "a boat",
+    "size": "480x832"
+   },
+   "init": true,
+   "model": "local::QuantStack/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q8_0.gguf",
+   "settings": {
+    "cfg": 4.0,
+    "flow_shift": 2.5,
+    "fps": 24,
+    "frames": 29,
+    "height": 832,
+    "steps": 20,
+    "width": 480
+   }
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-M",
+    "vid_gen",
+    "--diffusion-model",
+    "{ROOT}/vid/models--Comfy-Org--Wan-2.1/snapshots/abc/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+    "--vae",
+    "{ROOT}/vid/models--Comfy-Org--Wan-2.1/snapshots/abc/split_files/vae/wan_2.1_vae.safetensors",
+    "--t5xxl",
+    "{ROOT}/vid/models--city96--umt5-xxl-encoder-gguf/snapshots/abc/umt5-xxl-encoder-Q8_0.gguf",
+    "-p",
+    "a boat",
+    "-n",
+    "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走",
+    "-W",
+    "832",
+    "-H",
+    "480",
+    "--video-frames",
+    "33",
+    "--fps",
+    "16",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "6",
+    "--sampling-method",
+    "euler",
+    "-s",
+    "5",
+    "--vae-tiling",
+    "-o",
+    "/t/clip.webm",
+    "-v",
+    "--flow-shift",
+    "3"
+   ],
+   "body": {
+    "prompt": "a boat"
+   },
+   "init": false,
+   "model": "local::Comfy-Org/Wan-2.1:split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+   "settings": {
+    "cfg": 6.0,
+    "flow_shift": 3.0,
+    "fps": 16,
+    "frames": 33,
+    "height": 480,
+    "steps": 20,
+    "width": 832
+   }
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-M",
+    "vid_gen",
+    "--diffusion-model",
+    "{ROOT}/vid/models--Comfy-Org--Wan-2.1/snapshots/abc/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+    "--vae",
+    "{ROOT}/vid/models--Comfy-Org--Wan-2.1/snapshots/abc/split_files/vae/wan_2.1_vae.safetensors",
+    "--t5xxl",
+    "{ROOT}/vid/models--city96--umt5-xxl-encoder-gguf/snapshots/abc/umt5-xxl-encoder-Q8_0.gguf",
+    "-p",
+    "a boat",
+    "-n",
+    "rain",
+    "-W",
+    "480",
+    "-H",
+    "832",
+    "--video-frames",
+    "29",
+    "--fps",
+    "16",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "4",
+    "--sampling-method",
+    "euler",
+    "-s",
+    "5",
+    "--vae-tiling",
+    "-o",
+    "/t/clip.webm",
+    "-v",
+    "--flow-shift",
+    "2.5",
+    "-i",
+    "/t/first.png"
+   ],
+   "body": {
+    "cfg_scale": 4,
+    "flow_shift": 2.5,
+    "frames": 30,
+    "negative_prompt": "rain",
+    "prompt": "a boat",
+    "size": "480x832"
+   },
+   "init": true,
+   "model": "local::Comfy-Org/Wan-2.1:split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+   "settings": {
+    "cfg": 4.0,
+    "flow_shift": 2.5,
+    "fps": 16,
+    "frames": 29,
+    "height": 832,
+    "steps": 20,
+    "width": 480
+   }
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-M",
+    "vid_gen",
+    "--diffusion-model",
+    "{ROOT}/vid/models--unsloth--LTX-2.5-GGUF/snapshots/abc/ltx-2.5-22b-dev-Q4_K_M.gguf",
+    "--vae",
+    "{ROOT}/vid/models--unsloth--LTX-2.5-GGUF/snapshots/abc/vae/ltx-2.5-video-vae-conv-bf16.safetensors",
+    "--llm",
+    "{ROOT}/vid/models--unsloth--LTX-2.5-GGUF/snapshots/abc/text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors",
+    "-p",
+    "a boat",
+    "-n",
+    "worst quality, low quality, blurry, distorted, artifacts",
+    "-W",
+    "768",
+    "-H",
+    "512",
+    "--video-frames",
+    "49",
+    "--fps",
+    "24",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "3",
+    "--sampling-method",
+    "euler",
+    "-s",
+    "5",
+    "--vae-tiling",
+    "-o",
+    "/t/clip.avi",
+    "-v",
+    "--audio-vae",
+    "{ROOT}/vid/models--unsloth--LTX-2.5-GGUF/snapshots/abc/vae/ltx-2.5-audio-vae-bf16.safetensors",
+    "--offload-to-cpu"
+   ],
+   "body": {
+    "prompt": "a boat"
+   },
+   "init": false,
+   "model": "local::unsloth/LTX-2.5-GGUF:ltx-2.5-22b-dev-Q4_K_M.gguf",
+   "settings": {
+    "cfg": 3.0,
+    "flow_shift": null,
+    "fps": 24,
+    "frames": 49,
+    "height": 512,
+    "steps": 20,
+    "width": 768
+   }
+  },
+  {
+   "args": [
+    "/x/sd-cli",
+    "-M",
+    "vid_gen",
+    "--diffusion-model",
+    "{ROOT}/vid/models--unsloth--LTX-2.5-GGUF/snapshots/abc/ltx-2.5-22b-dev-Q4_K_M.gguf",
+    "--vae",
+    "{ROOT}/vid/models--unsloth--LTX-2.5-GGUF/snapshots/abc/vae/ltx-2.5-video-vae-conv-bf16.safetensors",
+    "--llm",
+    "{ROOT}/vid/models--unsloth--LTX-2.5-GGUF/snapshots/abc/text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors",
+    "-p",
+    "a boat",
+    "-n",
+    "rain",
+    "-W",
+    "480",
+    "-H",
+    "832",
+    "--video-frames",
+    "25",
+    "--fps",
+    "24",
+    "--steps",
+    "20",
+    "--cfg-scale",
+    "4",
+    "--sampling-method",
+    "euler",
+    "-s",
+    "5",
+    "--vae-tiling",
+    "-o",
+    "/t/clip.avi",
+    "-v",
+    "--flow-shift",
+    "2.5",
+    "--audio-vae",
+    "{ROOT}/vid/models--unsloth--LTX-2.5-GGUF/snapshots/abc/vae/ltx-2.5-audio-vae-bf16.safetensors",
+    "--offload-to-cpu",
+    "-i",
+    "/t/first.png"
+   ],
+   "body": {
+    "cfg_scale": 4,
+    "flow_shift": 2.5,
+    "frames": 30,
+    "negative_prompt": "rain",
+    "prompt": "a boat",
+    "size": "480x832"
+   },
+   "init": true,
+   "model": "local::unsloth/LTX-2.5-GGUF:ltx-2.5-22b-dev-Q4_K_M.gguf",
+   "settings": {
+    "cfg": 4.0,
+    "flow_shift": 2.5,
+    "fps": 24,
+    "frames": 25,
+    "height": 832,
+    "steps": 20,
+    "width": 480
+   }
+  }
+ ],
+ "video_bundle_status": [
+  {
+   "family": "wan-2.2-ti2v-5b",
+   "installed": true,
+   "path": "Wan2.2-TI2V-5B-Q8_0.gguf",
+   "repo": "QuantStack/Wan2.2-TI2V-5B-GGUF",
+   "revision": "57437632ddd08bdcbd1508c866aa22e126ed51d2",
+   "role": "video model",
+   "size": 5400179040
+  },
+  {
+   "family": "wan-2.2-ti2v-5b",
+   "installed": true,
+   "path": "split_files/vae/wan2.2_vae.safetensors",
+   "repo": "Comfy-Org/Wan-2.2",
+   "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+   "role": "Wan 2.2 VAE",
+   "size": 1409400000
+  },
+  {
+   "family": "wan-2.2-ti2v-5b",
+   "installed": true,
+   "path": "umt5-xxl-encoder-Q8_0.gguf",
+   "repo": "city96/umt5-xxl-encoder-gguf",
+   "revision": "b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7",
+   "role": "text encoder",
+   "size": 6043068256
+  },
+  {
+   "family": "wan-2.1-t2v-1.3b",
+   "installed": true,
+   "path": "split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+   "repo": "Comfy-Org/Wan-2.1",
+   "revision": "d6258323e18f14c60d37899da97ca555f3118259",
+   "role": "video model",
+   "size": 2838000000
+  },
+  {
+   "family": "wan-2.1-t2v-1.3b",
+   "installed": true,
+   "path": "split_files/vae/wan_2.1_vae.safetensors",
+   "repo": "Comfy-Org/Wan-2.1",
+   "revision": "d6258323e18f14c60d37899da97ca555f3118259",
+   "role": "Wan 2.1 VAE",
+   "size": 253800000
+  },
+  {
+   "family": "wan-2.1-t2v-1.3b",
+   "installed": true,
+   "path": "umt5-xxl-encoder-Q8_0.gguf",
+   "repo": "city96/umt5-xxl-encoder-gguf",
+   "revision": "b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7",
+   "role": "text encoder",
+   "size": 6043068256
+  },
+  {
+   "family": "wan-2.2-i2v-a14b",
+   "installed": false,
+   "path": "LowNoise/Wan2.2-I2V-A14B-LowNoise-Q4_K_M.gguf",
+   "repo": "QuantStack/Wan2.2-I2V-A14B-GGUF",
+   "revision": "6c6717459277b9cd1f72579d78a0fd62a79e57dc",
+   "role": "video model (low noise)",
+   "size": 9651728896
+  },
+  {
+   "family": "wan-2.2-i2v-a14b",
+   "installed": false,
+   "path": "HighNoise/Wan2.2-I2V-A14B-HighNoise-Q4_K_M.gguf",
+   "repo": "QuantStack/Wan2.2-I2V-A14B-GGUF",
+   "revision": "6c6717459277b9cd1f72579d78a0fd62a79e57dc",
+   "role": "video model (high noise)",
+   "size": 9651728896
+  },
+  {
+   "family": "wan-2.2-i2v-a14b",
+   "installed": true,
+   "path": "split_files/vae/wan_2.1_vae.safetensors",
+   "repo": "Comfy-Org/Wan-2.1",
+   "revision": "d6258323e18f14c60d37899da97ca555f3118259",
+   "role": "Wan 2.1 VAE",
+   "size": 253815318
+  },
+  {
+   "family": "wan-2.2-i2v-a14b",
+   "installed": true,
+   "path": "umt5-xxl-encoder-Q8_0.gguf",
+   "repo": "city96/umt5-xxl-encoder-gguf",
+   "revision": "b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7",
+   "role": "text encoder",
+   "size": 6043068256
+  },
+  {
+   "family": "wan-2.2-t2v-a14b",
+   "installed": false,
+   "path": "LowNoise/Wan2.2-T2V-A14B-LowNoise-Q4_K_M.gguf",
+   "repo": "QuantStack/Wan2.2-T2V-A14B-GGUF",
+   "revision": "73eafba53a1a8f29254e4c77f92e74ea27d7cd6f",
+   "role": "video model (low noise)",
+   "size": 9650090496
+  },
+  {
+   "family": "wan-2.2-t2v-a14b",
+   "installed": false,
+   "path": "HighNoise/Wan2.2-T2V-A14B-HighNoise-Q4_K_M.gguf",
+   "repo": "QuantStack/Wan2.2-T2V-A14B-GGUF",
+   "revision": "73eafba53a1a8f29254e4c77f92e74ea27d7cd6f",
+   "role": "video model (high noise)",
+   "size": 9650090496
+  },
+  {
+   "family": "wan-2.2-t2v-a14b",
+   "installed": true,
+   "path": "split_files/vae/wan_2.1_vae.safetensors",
+   "repo": "Comfy-Org/Wan-2.1",
+   "revision": "d6258323e18f14c60d37899da97ca555f3118259",
+   "role": "Wan 2.1 VAE",
+   "size": 253815318
+  },
+  {
+   "family": "wan-2.2-t2v-a14b",
+   "installed": true,
+   "path": "umt5-xxl-encoder-Q8_0.gguf",
+   "repo": "city96/umt5-xxl-encoder-gguf",
+   "revision": "b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7",
+   "role": "text encoder",
+   "size": 6043068256
+  },
+  {
+   "family": "wan-2.1-i2v-14b",
+   "installed": false,
+   "path": "wan2.1-i2v-14b-480p-Q4_K_M.gguf",
+   "repo": "city96/Wan2.1-I2V-14B-480P-gguf",
+   "revision": "b4b6b3b3f0f64975fb33b1d5d1a46ca24e065f03",
+   "role": "video model",
+   "size": 11341184384
+  },
+  {
+   "family": "wan-2.1-i2v-14b",
+   "installed": true,
+   "path": "split_files/vae/wan_2.1_vae.safetensors",
+   "repo": "Comfy-Org/Wan-2.1",
+   "revision": "d6258323e18f14c60d37899da97ca555f3118259",
+   "role": "Wan 2.1 VAE",
+   "size": 253815318
+  },
+  {
+   "family": "wan-2.1-i2v-14b",
+   "installed": false,
+   "path": "split_files/clip_vision/clip_vision_h.safetensors",
+   "repo": "Comfy-Org/Wan-2.1",
+   "revision": "d6258323e18f14c60d37899da97ca555f3118259",
+   "role": "CLIP vision (H)",
+   "size": 1264219396
+  },
+  {
+   "family": "wan-2.1-i2v-14b",
+   "installed": true,
+   "path": "umt5-xxl-encoder-Q8_0.gguf",
+   "repo": "city96/umt5-xxl-encoder-gguf",
+   "revision": "b535255bee98c2b0a59ea7c0ae2dcd0c6657b3b7",
+   "role": "text encoder",
+   "size": 6043068256
+  },
+  {
+   "family": "ltx-2.5",
+   "installed": true,
+   "path": "ltx-2.5-22b-dev-Q4_K_M.gguf",
+   "repo": "unsloth/LTX-2.5-GGUF",
+   "revision": "ac3c540c6025903784336e99b2dc179385c4c3b7",
+   "role": "video model (Q4_K_M)",
+   "size": 13584703872
+  },
+  {
+   "family": "ltx-2.5",
+   "installed": true,
+   "path": "vae/ltx-2.5-video-vae-conv-bf16.safetensors",
+   "repo": "unsloth/LTX-2.5-GGUF",
+   "revision": "ac3c540c6025903784336e99b2dc179385c4c3b7",
+   "role": "video VAE (conv)",
+   "size": 1452269922
+  },
+  {
+   "family": "ltx-2.5",
+   "installed": true,
+   "path": "vae/ltx-2.5-audio-vae-bf16.safetensors",
+   "repo": "unsloth/LTX-2.5-GGUF",
+   "revision": "ac3c540c6025903784336e99b2dc179385c4c3b7",
+   "role": "audio VAE",
+   "size": 364866540
+  },
+  {
+   "family": "ltx-2.5",
+   "installed": true,
+   "path": "text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors",
+   "repo": "unsloth/LTX-2.5-GGUF",
+   "revision": "ac3c540c6025903784336e99b2dc179385c4c3b7",
+   "role": "text encoder (LTX Gemma 4 12B)",
+   "size": 26263858182
+  }
+ ],
+ "video_items": [
+  {
+   "repo": "QuantStack/Wan2.2-TI2V-5B-GGUF",
+   "snapshot": "{ROOT}/vid/models--QuantStack--Wan2.2-TI2V-5B-GGUF/snapshots/abc",
+   "task": "video",
+   "type": "video"
+  },
+  {
+   "repo": "Comfy-Org/Wan-2.1",
+   "snapshot": "{ROOT}/vid/models--Comfy-Org--Wan-2.1/snapshots/abc",
+   "task": "video",
+   "type": "video"
+  },
+  {
+   "repo": "Comfy-Org/Wan-2.2",
+   "snapshot": "{ROOT}/vid/models--Comfy-Org--Wan-2.2/snapshots/abc",
+   "task": "video",
+   "type": "unsupported"
+  },
+  {
+   "repo": "city96/umt5-xxl-encoder-gguf",
+   "snapshot": "{ROOT}/vid/models--city96--umt5-xxl-encoder-gguf/snapshots/abc",
+   "task": "video",
+   "type": "unsupported"
+  },
+  {
+   "repo": "unsloth/LTX-2.5-GGUF",
+   "snapshot": "{ROOT}/vid/models--unsloth--LTX-2.5-GGUF/snapshots/abc",
+   "task": "video",
+   "type": "video"
+  }
+ ],
+ "video_library": {
+  "Comfy-Org/Wan-2.1": [
+   "split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+   "split_files/vae/wan_2.1_vae.safetensors"
+  ],
+  "Comfy-Org/Wan-2.2": [
+   "split_files/vae/wan2.2_vae.safetensors"
+  ],
+  "QuantStack/Wan2.2-TI2V-5B-GGUF": [
+   "Wan2.2-TI2V-5B-Q8_0.gguf"
+  ],
+  "city96/umt5-xxl-encoder-gguf": [
+   "umt5-xxl-encoder-Q8_0.gguf"
+  ],
+  "unsloth/LTX-2.5-GGUF": [
+   "ltx-2.5-22b-dev-Q4_K_M.gguf",
+   "vae/ltx-2.5-video-vae-conv-bf16.safetensors",
+   "vae/ltx-2.5-audio-vae-bf16.safetensors",
+   "text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors"
+  ]
+ },
+ "video_models": [
+  {
+   "audio": false,
+   "audio_vae": null,
+   "clip_vision": null,
+   "defaults": {
+    "cfg": 5.0,
+    "flow_shift": 3.0,
+    "fps": 24,
+    "frames": 49,
+    "height": 480,
+    "steps": 20,
+    "width": 832
+   },
+   "family": "wan-2.2-ti2v-5b",
+   "file": "Wan2.2-TI2V-5B-Q8_0.gguf",
+   "frame_step": 4,
+   "high_noise": null,
+   "i2v": true,
+   "id": "local::QuantStack/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q8_0.gguf",
+   "label": "Wan 2.2 TI2V 5B · Q8_0",
+   "missing": [],
+   "path": "{ROOT}/vid/models--QuantStack--Wan2.2-TI2V-5B-GGUF/snapshots/abc/Wan2.2-TI2V-5B-Q8_0.gguf",
+   "ready": true,
+   "repo": "QuantStack/Wan2.2-TI2V-5B-GGUF",
+   "size": 1,
+   "sizes": [
+    "832x480",
+    "480x832",
+    "640x640",
+    "1280x704",
+    "704x1280"
+   ],
+   "t5": "{ROOT}/vid/models--city96--umt5-xxl-encoder-gguf/snapshots/abc/umt5-xxl-encoder-Q8_0.gguf",
+   "vae": "{ROOT}/vid/models--Comfy-Org--Wan-2.2/snapshots/abc/split_files/vae/wan2.2_vae.safetensors"
+  },
+  {
+   "audio": false,
+   "audio_vae": null,
+   "clip_vision": null,
+   "defaults": {
+    "cfg": 6.0,
+    "flow_shift": 3.0,
+    "fps": 16,
+    "frames": 33,
+    "height": 480,
+    "steps": 20,
+    "width": 832
+   },
+   "family": "wan-2.1-t2v-1.3b",
+   "file": "split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+   "frame_step": 4,
+   "high_noise": null,
+   "i2v": false,
+   "id": "local::Comfy-Org/Wan-2.1:split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+   "label": "Wan 2.1 T2V 1.3B · fp16",
+   "missing": [],
+   "path": "{ROOT}/vid/models--Comfy-Org--Wan-2.1/snapshots/abc/split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+   "ready": true,
+   "repo": "Comfy-Org/Wan-2.1",
+   "size": 1,
+   "sizes": [
+    "832x480",
+    "480x832",
+    "640x640"
+   ],
+   "t5": "{ROOT}/vid/models--city96--umt5-xxl-encoder-gguf/snapshots/abc/umt5-xxl-encoder-Q8_0.gguf",
+   "vae": "{ROOT}/vid/models--Comfy-Org--Wan-2.1/snapshots/abc/split_files/vae/wan_2.1_vae.safetensors"
+  },
+  {
+   "audio": true,
+   "audio_vae": "{ROOT}/vid/models--unsloth--LTX-2.5-GGUF/snapshots/abc/vae/ltx-2.5-audio-vae-bf16.safetensors",
+   "clip_vision": null,
+   "defaults": {
+    "cfg": 3.0,
+    "flow_shift": null,
+    "fps": 24,
+    "frames": 49,
+    "height": 512,
+    "steps": 20,
+    "width": 768
+   },
+   "family": "ltx-2.5",
+   "file": "ltx-2.5-22b-dev-Q4_K_M.gguf",
+   "frame_step": 8,
+   "high_noise": null,
+   "i2v": true,
+   "id": "local::unsloth/LTX-2.5-GGUF:ltx-2.5-22b-dev-Q4_K_M.gguf",
+   "label": "LTX-2.5 (with sound) · Q4_K_M",
+   "missing": [],
+   "path": "{ROOT}/vid/models--unsloth--LTX-2.5-GGUF/snapshots/abc/ltx-2.5-22b-dev-Q4_K_M.gguf",
+   "ready": true,
+   "repo": "unsloth/LTX-2.5-GGUF",
+   "size": 1,
+   "sizes": [
+    "768x512",
+    "512x768",
+    "832x480",
+    "1280x704"
+   ],
+   "t5": "{ROOT}/vid/models--unsloth--LTX-2.5-GGUF/snapshots/abc/text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors",
+   "vae": "{ROOT}/vid/models--unsloth--LTX-2.5-GGUF/snapshots/abc/vae/ltx-2.5-video-vae-conv-bf16.safetensors"
+  }
+ ],
+ "video_parse": [
+  {
+   "body": {
+    "prompt": "x",
+    "size": "832x480"
+   },
+   "ok": {
+    "cfg": null,
+    "flow_shift": null,
+    "fps": null,
+    "frames": null,
+    "height": 480,
+    "model": "",
+    "negative": "",
+    "prompt": "x",
+    "seed": -1,
+    "source_id": null,
+    "steps": null,
+    "width": 832
+   }
+  },
+  {
+   "body": {
+    "height": 720,
+    "prompt": "x",
+    "width": 1280
+   },
+   "ok": {
+    "cfg": null,
+    "flow_shift": null,
+    "fps": null,
+    "frames": null,
+    "height": 704,
+    "model": "",
+    "negative": "",
+    "prompt": "x",
+    "seed": -1,
+    "source_id": null,
+    "steps": null,
+    "width": 1280
+   }
+  },
+  {
+   "body": {
+    "fps": 24,
+    "prompt": "x",
+    "seconds": 2
+   },
+   "ok": {
+    "cfg": null,
+    "flow_shift": null,
+    "fps": 24,
+    "frames": 49,
+    "height": null,
+    "model": "",
+    "negative": "",
+    "prompt": "x",
+    "seed": -1,
+    "source_id": null,
+    "steps": null,
+    "width": null
+   }
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "seconds": "1.5"
+   },
+   "ok": {
+    "cfg": null,
+    "flow_shift": null,
+    "fps": null,
+    "frames": 25,
+    "height": null,
+    "model": "",
+    "negative": "",
+    "prompt": "x",
+    "seed": -1,
+    "source_id": null,
+    "steps": null,
+    "width": null
+   }
+  },
+  {
+   "body": {
+    "frames": 4,
+    "prompt": "x"
+   },
+   "error": "frames must be between 5 and 121.",
+   "status": 400
+  },
+  {
+   "body": {
+    "frames": 122,
+    "prompt": "x"
+   },
+   "error": "frames must be between 5 and 121.",
+   "status": 400
+  },
+  {
+   "body": {
+    "fps": 31,
+    "prompt": "x"
+   },
+   "error": "fps must be between 4 and 30.",
+   "status": 400
+  },
+  {
+   "body": {
+    "flow_shift": 0,
+    "prompt": "x"
+   },
+   "error": "flow_shift must be between 0 and 20.",
+   "status": 400
+  },
+  {
+   "body": {
+    "cfg_scale": 20,
+    "prompt": "x"
+   },
+   "ok": {
+    "cfg": 20.0,
+    "flow_shift": null,
+    "fps": null,
+    "frames": null,
+    "height": null,
+    "model": "",
+    "negative": "",
+    "prompt": "x",
+    "seed": -1,
+    "source_id": null,
+    "steps": null,
+    "width": null
+   }
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "width": 500
+   },
+   "error": "Give both width and height, or neither.",
+   "status": 400
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "size": "99x99"
+   },
+   "error": "size must look like 832x480.",
+   "status": 400
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "steps": 61
+   },
+   "error": "steps must be between 1 and 60.",
+   "status": 400
+  },
+  {
+   "body": {
+    "prompt": "a <lora:z:1>"
+   },
+   "error": "Prompts cannot contain <lora:...> tags.",
+   "status": 400
+  },
+  {
+   "body": {
+    "prompt": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+   },
+   "error": "prompt is longer than 2000 characters.",
+   "status": 400
+  },
+  {
+   "body": {
+    "cfg_scale": 2.5,
+    "flow_shift": 5,
+    "frames": 50,
+    "prompt": "x",
+    "seed": 9,
+    "steps": 7
+   },
+   "ok": {
+    "cfg": 2.5,
+    "flow_shift": 5.0,
+    "fps": null,
+    "frames": 50,
+    "height": null,
+    "model": "",
+    "negative": "",
+    "prompt": "x",
+    "seed": 9,
+    "source_id": null,
+    "steps": 7,
+    "width": null
+   }
+  }
+ ],
+ "video_resolved": [
+  {
+   "body": {
+    "prompt": "x",
+    "size": "832x480"
+   },
+   "model": "local::QuantStack/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q8_0.gguf",
+   "settings": {
+    "cfg": 5.0,
+    "flow_shift": 3.0,
+    "fps": 24,
+    "frames": 49,
+    "height": 480,
+    "steps": 20,
+    "width": 832
+   }
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "size": "832x480"
+   },
+   "model": "local::Comfy-Org/Wan-2.1:split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+   "settings": {
+    "cfg": 6.0,
+    "flow_shift": 3.0,
+    "fps": 16,
+    "frames": 33,
+    "height": 480,
+    "steps": 20,
+    "width": 832
+   }
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "size": "832x480"
+   },
+   "model": "local::unsloth/LTX-2.5-GGUF:ltx-2.5-22b-dev-Q4_K_M.gguf",
+   "settings": {
+    "cfg": 3.0,
+    "flow_shift": null,
+    "fps": 24,
+    "frames": 49,
+    "height": 480,
+    "steps": 20,
+    "width": 832
+   }
+  },
+  {
+   "body": {
+    "height": 720,
+    "prompt": "x",
+    "width": 1280
+   },
+   "model": "local::QuantStack/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q8_0.gguf",
+   "settings": {
+    "cfg": 5.0,
+    "flow_shift": 3.0,
+    "fps": 24,
+    "frames": 49,
+    "height": 704,
+    "steps": 20,
+    "width": 1280
+   }
+  },
+  {
+   "body": {
+    "height": 720,
+    "prompt": "x",
+    "width": 1280
+   },
+   "model": "local::Comfy-Org/Wan-2.1:split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+   "settings": {
+    "cfg": 6.0,
+    "flow_shift": 3.0,
+    "fps": 16,
+    "frames": 33,
+    "height": 704,
+    "steps": 20,
+    "width": 1280
+   }
+  },
+  {
+   "body": {
+    "height": 720,
+    "prompt": "x",
+    "width": 1280
+   },
+   "model": "local::unsloth/LTX-2.5-GGUF:ltx-2.5-22b-dev-Q4_K_M.gguf",
+   "settings": {
+    "cfg": 3.0,
+    "flow_shift": null,
+    "fps": 24,
+    "frames": 49,
+    "height": 704,
+    "steps": 20,
+    "width": 1280
+   }
+  },
+  {
+   "body": {
+    "fps": 24,
+    "prompt": "x",
+    "seconds": 2
+   },
+   "model": "local::QuantStack/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q8_0.gguf",
+   "settings": {
+    "cfg": 5.0,
+    "flow_shift": 3.0,
+    "fps": 24,
+    "frames": 49,
+    "height": 480,
+    "steps": 20,
+    "width": 832
+   }
+  },
+  {
+   "body": {
+    "fps": 24,
+    "prompt": "x",
+    "seconds": 2
+   },
+   "model": "local::Comfy-Org/Wan-2.1:split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+   "settings": {
+    "cfg": 6.0,
+    "flow_shift": 3.0,
+    "fps": 24,
+    "frames": 49,
+    "height": 480,
+    "steps": 20,
+    "width": 832
+   }
+  },
+  {
+   "body": {
+    "fps": 24,
+    "prompt": "x",
+    "seconds": 2
+   },
+   "model": "local::unsloth/LTX-2.5-GGUF:ltx-2.5-22b-dev-Q4_K_M.gguf",
+   "settings": {
+    "cfg": 3.0,
+    "flow_shift": null,
+    "fps": 24,
+    "frames": 49,
+    "height": 512,
+    "steps": 20,
+    "width": 768
+   }
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "seconds": "1.5"
+   },
+   "model": "local::QuantStack/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q8_0.gguf",
+   "settings": {
+    "cfg": 5.0,
+    "flow_shift": 3.0,
+    "fps": 24,
+    "frames": 25,
+    "height": 480,
+    "steps": 20,
+    "width": 832
+   }
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "seconds": "1.5"
+   },
+   "model": "local::Comfy-Org/Wan-2.1:split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+   "settings": {
+    "cfg": 6.0,
+    "flow_shift": 3.0,
+    "fps": 16,
+    "frames": 25,
+    "height": 480,
+    "steps": 20,
+    "width": 832
+   }
+  },
+  {
+   "body": {
+    "prompt": "x",
+    "seconds": "1.5"
+   },
+   "model": "local::unsloth/LTX-2.5-GGUF:ltx-2.5-22b-dev-Q4_K_M.gguf",
+   "settings": {
+    "cfg": 3.0,
+    "flow_shift": null,
+    "fps": 24,
+    "frames": 25,
+    "height": 512,
+    "steps": 20,
+    "width": 768
+   }
+  },
+  {
+   "body": {
+    "cfg_scale": 20,
+    "prompt": "x"
+   },
+   "model": "local::QuantStack/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q8_0.gguf",
+   "settings": {
+    "cfg": 20.0,
+    "flow_shift": 3.0,
+    "fps": 24,
+    "frames": 49,
+    "height": 480,
+    "steps": 20,
+    "width": 832
+   }
+  },
+  {
+   "body": {
+    "cfg_scale": 20,
+    "prompt": "x"
+   },
+   "model": "local::Comfy-Org/Wan-2.1:split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+   "settings": {
+    "cfg": 20.0,
+    "flow_shift": 3.0,
+    "fps": 16,
+    "frames": 33,
+    "height": 480,
+    "steps": 20,
+    "width": 832
+   }
+  },
+  {
+   "body": {
+    "cfg_scale": 20,
+    "prompt": "x"
+   },
+   "model": "local::unsloth/LTX-2.5-GGUF:ltx-2.5-22b-dev-Q4_K_M.gguf",
+   "settings": {
+    "cfg": 20.0,
+    "flow_shift": null,
+    "fps": 24,
+    "frames": 49,
+    "height": 512,
+    "steps": 20,
+    "width": 768
+   }
+  },
+  {
+   "body": {
+    "cfg_scale": 2.5,
+    "flow_shift": 5,
+    "frames": 50,
+    "prompt": "x",
+    "seed": 9,
+    "steps": 7
+   },
+   "model": "local::QuantStack/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q8_0.gguf",
+   "settings": {
+    "cfg": 2.5,
+    "flow_shift": 5.0,
+    "fps": 24,
+    "frames": 49,
+    "height": 480,
+    "steps": 7,
+    "width": 832
+   }
+  },
+  {
+   "body": {
+    "cfg_scale": 2.5,
+    "flow_shift": 5,
+    "frames": 50,
+    "prompt": "x",
+    "seed": 9,
+    "steps": 7
+   },
+   "model": "local::Comfy-Org/Wan-2.1:split_files/diffusion_models/wan2.1_t2v_1.3B_fp16.safetensors",
+   "settings": {
+    "cfg": 2.5,
+    "flow_shift": 5.0,
+    "fps": 16,
+    "frames": 49,
+    "height": 480,
+    "steps": 7,
+    "width": 832
+   }
+  },
+  {
+   "body": {
+    "cfg_scale": 2.5,
+    "flow_shift": 5,
+    "frames": 50,
+    "prompt": "x",
+    "seed": 9,
+    "steps": 7
+   },
+   "model": "local::unsloth/LTX-2.5-GGUF:ltx-2.5-22b-dev-Q4_K_M.gguf",
+   "settings": {
+    "cfg": 2.5,
+    "flow_shift": 5.0,
+    "fps": 24,
+    "frames": 49,
+    "height": 512,
+    "steps": 7,
+    "width": 768
+   }
+  }
+ ]
+}

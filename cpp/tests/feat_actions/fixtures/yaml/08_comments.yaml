@@ -1,0 +1,9 @@
+# leading comment
+%YAML 1.1
+---
+a: 1 # trailing
+# between
+b:   # value on next line
+  c: 2
+url: http://x.example/a#b
+...

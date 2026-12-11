@@ -1,0 +1,40 @@
+/* Settings → Backup & restore (static/js/settings/dataops.js) */
+.dops .dops-card { gap: 10px; }
+.dops .dops-card > .row { align-items: flex-start; gap: 12px; }
+.dops .grow { flex: 1 1 auto; min-width: 0; }
+.dops .dops-pw { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px 12px; }
+.dops .dops-pw input { width: 100%; box-sizing: border-box; }
+.dops .dops-note { padding: 8px 12px; border-radius: var(--shape-s, 8px); background: var(--warning-container, rgba(240, 180, 40, .15));
+  color: var(--on-surface, inherit); }
+.dops-banner { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: var(--shape-m, 12px); }
+.dops-banner.warn { background: var(--warning-container, rgba(240, 180, 40, .18)); color: var(--on-surface, inherit); }
+.dops-banner.error { background: var(--error-container, rgba(220, 50, 50, .15)); color: var(--on-error-container, inherit); }
+.dops-banner .ms { flex: none; margin-top: 2px; }
+.dops .dops-progress, .dops .dops-upload { display: flex; flex-direction: column; gap: 6px; }
+.dops .dops-progress[hidden], .dops .dops-upload[hidden], .dops .dops-note[hidden] { display: none; }
+.dops .dops-sched { align-items: center; gap: 12px; }
+.dops .dops-keep-l { align-items: center; gap: 8px; }
+.dops .dops-keep { width: 72px; }
+.dops .dops-check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; padding: 4px 8px 4px 0; cursor: pointer; }
+.dops .dops-list { gap: 6px; max-height: 420px; overflow-y: auto; }
+.dops .dops-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--shape-s, 8px);
+  background: var(--surface-container, rgba(127, 127, 127, .08)); }
+.dops .dops-meta { display: flex; flex-direction: column; gap: 4px; }
+.dops .dops-name { font-family: var(--font-mono, monospace); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dops .dops-tags { gap: 6px; align-items: center; }
+.dops .dops-actions { flex: none; gap: 2px; }
+.dops-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; padding: 1px 8px; border-radius: var(--shape-full, 999px);
+  background: var(--secondary-container, rgba(127, 127, 127, .15)); color: var(--on-secondary-container, inherit); }
+.dops-chip.safety { background: var(--tertiary-container, rgba(120, 80, 200, .15)); color: var(--on-tertiary-container, inherit); }
+.dops-chip.secret { background: var(--warning-container, rgba(240, 180, 40, .18)); color: var(--on-surface, inherit); }
+.dops-chip .ms.s16 { font-size: 16px; }
+.dops-preview .dops-table-wrap { overflow-x: auto; max-height: 50vh; }
+.dops-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.dops-table th { text-align: left; font-weight: 600; padding: 4px 8px; border-bottom: 1px solid var(--outline-variant, rgba(127, 127, 127, .3)); }
+.dops-table td { padding: 4px 8px; border-bottom: 1px solid var(--outline-variant, rgba(127, 127, 127, .15)); }
+.dops-table td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) {
+  .dops .dops-row { flex-wrap: wrap; }
+  .dops .dops-actions { margin-left: auto; }
+  .dops .dops-card > .row > .ms { display: none; }
+}

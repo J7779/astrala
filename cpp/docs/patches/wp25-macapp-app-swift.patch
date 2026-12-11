@@ -1,0 +1,12 @@
+--- a/macapp/Sources/App.swift
++++ b/macapp/Sources/App.swift
+@@ -164,8 +164,7 @@
+             state = .portBusy
+             return
+         }
+-        guard FileManager.default.isExecutableFile(atPath: paths.python.path),
+-              FileManager.default.fileExists(atPath: paths.serverScript.path) else {
++        guard paths.serverPresent else {
+             appLog.line(L.missingRuntime)
+             state = .failed
+             return

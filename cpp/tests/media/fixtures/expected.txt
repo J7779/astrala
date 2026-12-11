@@ -1,0 +1,62 @@
+webm.fake V_VP8 32 16 5 None 0 None 100
+webm.opus A_OPUS None None 51 A_OPUS 0 None 252
+webm.file wan21-t2v-1.3b.webm V_VP8 832 480 33 None 0 None 64924
+webm.file wan22-ti2v-5b-i2v.webm V_VP8 640 384 25 None 0 None 41652
+sniff anim.gif gif None None 0 None
+sniff anim.png png png None 0 PNG
+sniff anim.webp webp webp None 1 WEBP
+sniff bomb.png png png None 0 PNG
+sniff cmyk.jpg jpeg jpg None 0 JPEG
+sniff doc.pdf None None None 0 None
+sniff fake.webm None None webm 1 None
+sniff fake_poster.webp webp webp None 1 WEBP
+sniff gray.jpg jpeg jpg None 0 JPEG
+sniff gray16.png png png None 0 PNG
+sniff huge_exif.jpg jpeg jpg None 0 JPEG
+sniff interlaced.png png png None 0 PNG
+sniff lossless_alpha.webp webp webp None 1 WEBP
+sniff lossy.webp webp webp None 1 WEBP
+sniff lying.png png png None 0 PNG
+sniff opus.ogg None None ogg 1 None
+sniff opus.webm None None webm 1 None
+sniff orient6_gps.jpg jpeg jpg None 0 JPEG
+sniff page.html None None None 0 None
+sniff palette.png png png None 0 PNG
+sniff photo.jpg jpeg jpg None 0 JPEG
+sniff polyglot.png png png None 0 PNG
+sniff progressive.jpg jpeg jpg None 0 JPEG
+sniff rgb.png png png None 0 PNG
+sniff rgba.png png png None 0 PNG
+sniff still.gif gif None None 0 None
+sniff svg_named.png None None None 0 SVG
+sniff tiny.avif None None m4a 1 None
+sniff tiny.bmp None None None 0 None
+sniff tiny.heic None None m4a 1 None
+sniff tiny.tiff None None None 0 None
+sniff tone.aiff None None aiff 1 None
+sniff tone.caf None None caf 1 None
+sniff tone.flac None None flac 1 None
+sniff tone.m4a None None m4a 1 None
+sniff tone16k_f32.wav None None wav 1 None
+sniff tone22_16.wav None None wav 1 None
+sniff tone22_24.wav None None wav 1 None
+sniff tone44_stereo16.wav None None wav 1 None
+sniff tone_odd8.wav None None wav 1 None
+audio tone8 24000 240000 10.0 -18.0 -10.5 199200 -17.2 0.000000
+audio tone8q 24000 240000 10.0 -55.6 -48.0 194880 -54.7 0.000000
+audio tone8loud 24000 240000 10.0 -2.9 -0.0 199200 -2.1 0.456386
+audio file:clone_chatterbox-turbo.wav 24000 127620 5.317 -27.9 -7.1 127380 -27.9 0.000000
+audio file:clone_chatterbox.wav 24000 192900 8.037 -25.6 -3.5 192660 -25.6 0.000000
+audio file:clone_chatterbox_cached.wav 24000 52740 2.197 -27.2 -5.4 47760 -26.8 0.000000
+audio file:clone_pocket-tts.wav 24000 117120 4.88 -21.3 -2.4 116880 -21.3 0.000000
+audio file:clone_pocket.wav 24000 115200 4.8 -32.2 -11.0 114480 -32.2 0.000000
+audio file:clone_qwen3-tts-0.6b.wav 24000 120960 5.04 -22.5 -3.1 113520 -22.3 0.000000
+audio file:guard_chatterbox_clone.wav 24000 70980 2.958 -30.0 -9.0 69360 -29.9 0.000000
+audio file:guard_pocket.wav 24000 86400 3.6 -18.7 -3.0 86400 -18.7 0.000000
+audio file:guard_stable_audio.wav 44100 441000 10.0 -28.2 -10.5 376173 -27.5 0.000000
+audio file:long_pocket_jean.wav 24000 745440 31.06 -28.3 -11.7 745440 -28.3 0.000000
+audio file:music_stable_audio_20s.wav 44100 882000 20.0 -16.6 -0.0 809235 -16.3 0.000891
+audio file:other_pocket_alba.wav 24000 172800 7.2 -19.6 -3.0 167280 -19.5 0.000000
+audio file:ref_pocket_marius.wav 24000 188160 7.84 -25.6 -5.5 187440 -25.6 0.000000
+wavbytes 524946463000000057415645666d74201000000001000100401f0000803e000002001000646174610c000000ff3f01c0ff7f0180cd0f2280
+afconvert_m4a 6024

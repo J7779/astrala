@@ -1,0 +1,27 @@
+/* Create page: Video tab (static/js/pages/create/video.js). Shares the form / progress / setup look of create.css. */
+.create-video { display: flex; flex-direction: column; gap: 16px; }
+.vid-first .chip-row { display: flex; align-items: center; gap: 8px; }
+.vid-first img { object-fit: cover; border-radius: var(--shape-s, 8px); background: var(--surface-high); }
+.vid-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.vid-tile { margin: 0; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.vid-tile figcaption { color: var(--on-surface-variant); }
+.vid-thumb { position: relative; padding: 0; border: 0; background: var(--surface-high); color: var(--on-surface-variant);
+  border-radius: var(--shape-m); overflow: hidden; cursor: pointer; aspect-ratio: 16 / 9; display: grid; place-items: center;
+  transition: transform .15s ease; }
+.vid-thumb:hover { transform: scale(1.015); }
+.vid-thumb:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.vid-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.vid-badge { position: absolute; right: 6px; bottom: 6px; padding: 1px 6px; border-radius: 6px; font-size: .75rem;
+  background: rgb(0 0 0 / .62); color: #fff; }
+.vid-view { display: flex; flex-direction: column; gap: 8px; }
+.vid-view video { width: 100%; max-height: 62vh; border-radius: var(--shape-m); background: #000; }
+.vid-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-height: 60vh; overflow: auto; }
+.vid-pick-item { padding: 0; border: 0; border-radius: var(--shape-s, 8px); overflow: hidden; cursor: pointer; aspect-ratio: 1; background: var(--surface-high); }
+.vid-pick-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vid-pick-item:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.vid-family { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--outline-variant); }
+.vid-family .btn { align-self: flex-start; }
+.vid-job-label { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .vid-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}

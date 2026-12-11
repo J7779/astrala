@@ -1,0 +1,8 @@
+name = "Orange"
+physical.color = "orange"
+physical.shape = "round"
+site."google.com" = true
+fruit.name = "banana"
+fruit. color = "yellow"
+fruit . flavor = "banana"
+3.14159 = "pi"

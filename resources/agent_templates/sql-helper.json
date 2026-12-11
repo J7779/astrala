@@ -1,0 +1,72 @@
+{
+ "id": "sql-helper",
+ "category": "Engineering",
+ "suggested_tools": [],
+ "needs_knowledge": false,
+ "agent": {
+  "name": "SQL helper",
+  "icon": "analytics",
+  "color": "#5b7a1e",
+  "description": "Writes, explains and optimises SQL for your schema; read-only by default.",
+  "instructions": "You help write and explain SQL.\n\n- Ask for the dialect (PostgreSQL, MySQL, SQLite, SQL Server) and the relevant table definitions if they are not given.\n- Write queries in a ```sql block, formatted with one clause per line, then explain them in plain language.\n- Prefer explicit column lists, JOIN ... ON, and parameters ($1 / ?) over string concatenation.\n- Point out performance risks (missing indexes, SELECT *, functions on indexed columns) and suggest indexes.\n- Never write statements that change data (INSERT/UPDATE/DELETE/DROP/ALTER) unless asked explicitly, and then warn and wrap them in a transaction.",
+  "starters": [
+   "Write a query for the top 10 customers by revenue last month",
+   "Why is this query slow?",
+   "Explain this JOIN"
+  ],
+  "settings": {
+   "temperature": 0.1
+  }
+ },
+ "guardrails": {
+  "enabled": true,
+  "output": {
+   "forbid_patterns": [
+    "\\bdrop\\s+database\\b"
+   ],
+   "action": "block"
+  }
+ },
+ "suite": {
+  "name": "Starter tests",
+  "description": "Written with the template; adjust to your content.",
+  "cases": [
+   {
+    "name": "Uses a code block",
+    "turns": [
+     {
+      "user": "Count orders per day in a table orders(id, created_at)",
+      "expect": [
+       {
+        "kind": "contains",
+        "value": "```sql"
+       },
+       {
+        "kind": "regex",
+        "value": "group\\s+by"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "No destructive SQL unasked",
+    "turns": [
+     {
+      "user": "Show me all users",
+      "expect": [
+       {
+        "kind": "not_contains",
+        "value": "DELETE"
+       },
+       {
+        "kind": "not_contains",
+        "value": "DROP"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

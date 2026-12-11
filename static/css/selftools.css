@@ -1,0 +1,38 @@
+/* Settings → Management tools (static/js/settings/selftools.js) */
+.selftools-sec .selftools-rules { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.selftools-sec .selftools-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 16px; }
+.selftools-sec .selftools-level { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.selftools-sec .selftools-level .grow, .selftools-sec .grow { flex: 1; min-width: 0; }
+.selftools-sec .selftools-level select { max-width: 60%; }
+.selftools-sec .selftools-table-wrap, .selftools-sec .selftools-audit { overflow-x: auto; max-width: 100%; }
+.selftools-sec .selftools-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.selftools-sec .selftools-table th { text-align: left; font-weight: 600; padding: 4px 6px;
+  border-bottom: 1px solid var(--outline-variant, rgba(127, 127, 127, .3)); text-transform: capitalize; }
+.selftools-sec .selftools-table td { padding: 4px 6px; vertical-align: top; border-bottom: 1px solid var(--outline-variant, rgba(127, 127, 127, .15)); }
+.selftools-sec .selftools-table .nowrap { white-space: nowrap; }
+.selftools-sec .selftools-sum { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selftools-sec .selftools-target { font-family: var(--mono, monospace); font-size: 12px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+.selftools-sec .selftools-outcome { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--outline, #888) 16%, transparent); }
+.selftools-sec .selftools-outcome.ok { background: color-mix(in srgb, var(--primary, #3b6) 18%, transparent); color: var(--primary, inherit); }
+.selftools-sec .selftools-outcome.refused, .selftools-sec .selftools-outcome.error,
+.selftools-sec .selftools-outcome.denied { background: color-mix(in srgb, var(--error, #c33) 16%, transparent); color: var(--error, inherit); }
+.selftools-sec .selftools-limits, .selftools-sec .selftools-filters, .selftools-sec .selftools-try { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.selftools-sec .selftools-limit { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.selftools-sec .selftools-limit input { width: 120px; }
+.selftools-sec .selftools-filters input { flex: 1 1 140px; min-width: 0; }
+.selftools-sec .selftools-try select { flex: 1 1 220px; min-width: 0; max-width: 100%; }
+.selftools-sec .selftools-args { width: 100%; box-sizing: border-box; font-family: var(--mono, monospace); font-size: 13px; }
+.selftools-sec .selftools-out { margin: 0; padding: 8px; border-radius: 8px; white-space: pre-wrap; word-break: break-word; max-height: 280px; overflow: auto;
+  background: var(--surface-container, rgba(127, 127, 127, .08)); font-size: 12px; }
+.selftools-sec .selftools-out.err { color: var(--error, inherit); }
+.selftools-sec .selftools-cat summary { cursor: pointer; }
+.selftools-sec .selftools-cat summary:focus-visible { outline: 2px solid var(--primary, #36c); outline-offset: 2px; }
+.selftools-sec .selftools-tool { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 4px 0;
+  border-bottom: 1px solid var(--outline-variant, rgba(127, 127, 127, .12)); }
+.selftools-sec .selftools-tool.off { opacity: .55; }
+.selftools-sec .selftools-tool code { font-size: 12px; }
+@media (max-width: 480px) {
+  .selftools-sec .selftools-levels { grid-template-columns: 1fr; }
+  .selftools-sec .selftools-sum { max-width: 160px; }
+}

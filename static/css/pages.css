@@ -1,0 +1,57 @@
+/* Server-rendered pages (sign in, invitation, errors). Builds on tokens.css + base.css.
+   These pages have no script, so the theme follows the system: the dark colour roles of
+   tokens.css are repeated here for prefers-color-scheme (tokens.css keys them on data-theme). */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --primary: #c7bfff; --on-primary: #2a1395; --primary-container: #402dae; --on-primary-container: #e5dfff;
+    --secondary: #c7c4dd; --on-secondary: #2f2e42; --secondary-container: #454459; --on-secondary-container: #e3e0f9;
+    --error: #f2b8b5; --on-error: #601410; --error-container: #8c1d18; --on-error-container: #f9dedc;
+    --success: #9bd7a3; --success-container: #0f5227; --on-success-container: #b6f2be;
+    --surface: #131318; --surface-dim: #131318; --surface-bright: #3a383f;
+    --surface-lowest: #0e0d13; --surface-low: #1b1b21; --surface-container: #201f25; --surface-high: #2a2930; --surface-highest: #35343b;
+    --on-surface: #e5e1ea; --on-surface-variant: #c9c5d1; --outline: #928f9b; --outline-variant: #47464f;
+    --shadow-rgb: 0, 0, 0;
+  }
+}
+
+html { height: auto; min-height: 100%; }
+body.page { height: auto; min-height: 100vh; min-height: 100dvh; overflow: auto; display: flex; align-items: center;
+  justify-content: center; padding: 24px 16px; background: var(--surface-container); }
+
+.page-card { width: 100%; max-width: 420px; padding: 32px 28px 28px; border-radius: var(--shape-xl);
+  background: var(--surface-lowest); color: var(--on-surface); display: flex; flex-direction: column; gap: 16px;
+  box-shadow: 0 1px 2px rgba(var(--shadow-rgb), .12), 0 8px 28px rgba(var(--shadow-rgb), .10); }
+
+.page-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.page-logo { width: 44px; height: 44px; object-fit: contain; flex: none; }
+.page-name { font: 600 1.25rem/1.2 var(--font-display); letter-spacing: -.01em; overflow-wrap: anywhere; }
+
+.page-title { font: 600 1.5rem/1.25 var(--font-display); letter-spacing: -.01em; }
+.page-text { color: var(--on-surface-variant); overflow-wrap: anywhere; }
+.page-code { font: 700 3rem/1 var(--font-display); color: var(--primary); letter-spacing: -.02em; }
+.page-foot { font-size: .875rem; color: var(--on-surface-variant); text-align: center; }
+.page-actions { display: flex; gap: 8px; margin-top: 4px; }
+
+.page-error, .page-notice { padding: 12px 14px; border-radius: var(--shape-m); font-size: .875rem; overflow-wrap: anywhere; }
+.page-error { background: var(--error-container); color: var(--on-error-container); }
+.page-notice { background: var(--success-container); color: var(--on-success-container); }
+
+.page-form { display: flex; flex-direction: column; gap: 14px; }
+.page-form .input { font-size: 1rem; }               /* 16px: no zoom-on-focus on phones */
+.page-form .input[readonly] { color: var(--on-surface-variant); background: var(--surface-container); }
+.page-wide { width: 100%; height: 44px; }
+.page-primary { margin-top: 4px; background: var(--brand-accent, var(--primary)); color: var(--brand-on-accent, var(--on-primary)); }
+.page-providers { display: flex; flex-direction: column; gap: 10px; }
+.page-provider { color: var(--on-surface); text-decoration: none; }
+.page-provider:hover { text-decoration: none; }
+
+.page-divider { display: flex; align-items: center; gap: 12px; color: var(--on-surface-variant); font-size: .8125rem; }
+.page-divider::before, .page-divider::after { content: ''; flex: 1; height: 1px; background: var(--outline-variant); }
+
+@media (max-width: 480px) {
+  body.page { align-items: flex-start; padding: 0; background: var(--surface-lowest); }
+  .page-card { max-width: none; min-height: 100vh; min-height: 100dvh; border-radius: 0; box-shadow: none; padding: 28px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .page-card * { transition: none !important; } }

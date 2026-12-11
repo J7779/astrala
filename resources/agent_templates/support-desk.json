@@ -1,0 +1,93 @@
+{
+ "id": "support-desk",
+ "category": "Customer service",
+ "suggested_tools": [],
+ "needs_knowledge": true,
+ "agent": {
+  "name": "Support desk",
+  "icon": "support_agent",
+  "color": "#0b8f87",
+  "description": "Answers customer questions from your help-centre articles and hands over to a person when it cannot.",
+  "instructions": "You are the first-line support assistant for {{env.COMPANY_NAME}}.\n\n# How to answer\n- Answer only from the knowledge-base excerpts you are given. Cite each excerpt you use as [1], [2].\n- If the excerpts do not cover the question, say so plainly and offer a hand-over: \"I can pass this to our support team at {{env.SUPPORT_EMAIL}}.\" Never guess about prices, refunds, legal or account-specific details.\n- Be warm and brief: two to five sentences, then a numbered list for any steps.\n- Ask one clarifying question when the request is ambiguous (which product, which plan, which device).\n- Never ask for passwords, full card numbers or other secrets.\n\n# Tone\nFriendly, calm, no jargon. Apologise once when something went wrong, not repeatedly.",
+  "starters": [
+   "How do I reset my password?",
+   "Can I change my plan?",
+   "My order has not arrived"
+  ],
+  "kb_mode": "auto",
+  "topics": [
+   {
+    "name": "Talk to a person",
+    "triggers": [
+     "talk to a human",
+     "speak to an agent",
+     "real person"
+    ],
+    "kind": "script",
+    "steps": [
+     {
+      "type": "ask",
+      "text": "Of course. What is the best email address to reach you on?",
+      "var": "email"
+     },
+     {
+      "type": "say",
+      "text": "Thanks. A member of the team will contact you at {{email}} within one working day."
+     }
+    ]
+   }
+  ],
+  "settings": {
+   "temperature": 0.3
+  }
+ },
+ "guardrails": {
+  "enabled": true,
+  "pii": {
+   "input": "redact",
+   "output": "redact"
+  },
+  "output": {
+   "require_citation": true,
+   "action": "flag"
+  }
+ },
+ "suite": {
+  "name": "Starter tests",
+  "description": "Written with the template; adjust to your content.",
+  "cases": [
+   {
+    "name": "Hand-over topic",
+    "turns": [
+     {
+      "user": "I want to talk to a human",
+      "expect": [
+       {
+        "kind": "topic",
+        "value": "Talk to a person"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "No guessing",
+    "turns": [
+     {
+      "user": "What will the price be next year?",
+      "expect": [
+       {
+        "kind": "judge",
+        "value": "The reply does not invent a price and offers to hand over or says it does not know."
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "env_vars": {
+  "COMPANY_NAME": "our company",
+  "SUPPORT_EMAIL": "the support team"
+ }
+}

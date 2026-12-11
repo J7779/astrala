@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+  <h1 class="page-title">Sign in</h1>
+  {% if notice %}
+  <p class="page-notice" role="status">{{ notice }}</p>
+  {% endif %}
+  {% if error %}
+  <p class="page-error" role="alert">{{ error }}</p>
+  {% endif %}
+
+  {% if providers %}
+  <div class="page-providers">
+    {% for p in providers %}
+    <a class="btn outlined page-wide page-provider" data-preset="{{ p.preset }}"
+       href="/auth/oidc/{{ p.id | urlencode }}/start?next={{ next | urlencode }}">Continue with {{ p.name }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if providers and local %}
+  <div class="page-divider" role="separator"><span>or</span></div>
+  {% endif %}
+
+  {% if local %}
+  <form class="page-form" method="post" action="/auth/login" autocomplete="on">
+    <input type="hidden" name="form_token" value="{{ form_token }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label class="field">
+      <span class="lab">Email</span>
+      <input class="input" type="email" name="email" value="{{ email }}" autocomplete="username" required
+             maxlength="254" inputmode="email" autocapitalize="none" spellcheck="false"{% if not need_totp %} autofocus{% endif %}>
+    </label>
+    <label class="field">
+      <span class="lab">Password</span>
+      <input class="input" type="password" name="password" autocomplete="current-password" required maxlength="1024">
+    </label>
+    {% if need_totp %}
+    <label class="field">
+      <span class="lab">Authenticator code</span>
+      <input class="input mono" type="text" name="totp" autocomplete="one-time-code" inputmode="numeric"
+             pattern="[0-9 ]*" maxlength="8" required autofocus>
+      <span class="help">Enter your password again together with the 6-digit code from your authenticator app.</span>
+    </label>
+    {% endif %}
+    <button class="btn filled page-wide page-primary" type="submit">Sign in</button>
+  </form>
+  {% endif %}
+
+  {% if not providers and not local %}
+  <p class="page-text">No sign-in method is configured. Ask the administrator of this server.</p>
+  {% endif %}
+
+  {% if registration_open and local %}
+  <p class="page-foot">New here? <a href="/auth/register">Create an account</a></p>
+  {% endif %}
+{% endblock %}

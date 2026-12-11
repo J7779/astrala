@@ -1,0 +1,63 @@
+# Linux: builds and tests the C++ tree in the build image (deploy/linux/Dockerfile.build: Ubuntu 26.04, Clang 22 and
+# libc++), then builds the package Astrala-<version>-linux-<arch>.tar.gz with astrala-engine (CPU backend), on x86-64
+# and arm64. No secrets are used.
+name: Linux
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build -t astrala-linux-build -f deploy/linux/Dockerfile.build deploy/linux
+      # The sandbox tests run programs under bubblewrap, which needs unprivileged user namespaces inside the container
+      # and a privileged container to mount its own /proc (Ubuntu 24.04 hosts also restrict user namespaces through
+      # AppArmor). Only the test step runs privileged; the runner is disposable and the tests use no secrets.
+      - name: Allow user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Configure, build and test (Debug)
+        run: >
+          docker run --rm --privileged --tmpfs /src/.test-data:exec
+          -v "$PWD":/src -w /src -e ASTRALA_DATA=/tmp/astrala-data astrala-linux-build bash -c '
+          git config --global --add safe.directory "*" &&
+          rm -f /.dockerenv &&
+          { [ -s /etc/machine-id ] || echo 0123456789abcdef0123456789abcdef > /etc/machine-id; } &&
+          cmake -S cpp -B cpp/build-ci -G Ninja -DCMAKE_BUILD_TYPE=Debug &&
+          cmake --build cpp/build-ci -j 4 &&
+          ctest --test-dir cpp/build-ci --output-on-failure -j 3 --timeout 900'
+      - name: Package (Release, with astrala-engine)
+        run: >
+          docker run --rm -v "$PWD":/src -w /src -e ASTRALA_BUILD_JOBS=4 astrala-linux-build bash -c '
+          git config --global --add safe.directory "*" &&
+          deploy/linux/package.sh /src/dist'
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Astrala-linux-${{ matrix.arch }}
+          path: |
+            dist/*.tar.gz
+            dist/*.sha256
+          if-no-files-found: error

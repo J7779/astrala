@@ -1,0 +1,25 @@
+/* Agent Studio → Actions tab and Settings → Connections & secrets (static/js/pages/studio/actions.js,
+   static/js/settings/connectors.js). Material 3 tokens from tokens.css; light and dark; 390 px. */
+.act-tab .list-item, .act-settings .list-item { padding-left: 8px; padding-right: 4px; }
+.act-row .tx .h { display: flex; align-items: center; gap: 6px; }
+.act-method { min-width: 58px; justify-content: center; font: 600 .6875rem/1 var(--font-mono, ui-monospace, monospace); }
+.act-method[data-m='GET'] { color: var(--success, #2e7d32); }
+.act-method[data-m='POST'], .act-method[data-m='PUT'], .act-method[data-m='PATCH'] { color: var(--tertiary, var(--primary)); }
+.act-method[data-m='DELETE'] { color: var(--error); }
+.act-pre { margin: 0; max-height: 260px; overflow: auto; padding: 10px 12px; border-radius: var(--shape-s, 8px); background: var(--surface-highest);
+  color: var(--on-surface); font: .75rem/1.45 var(--font-mono, ui-monospace, monospace); white-space: pre-wrap; word-break: break-word; }
+.act-ops { max-height: 340px; overflow: auto; border: 1px solid var(--outline-variant); border-radius: var(--shape-s, 8px); padding: 4px; }
+.act-ops .list-item { gap: 8px; }
+.act-seg .seg { flex-wrap: wrap; max-width: 100%; }
+.act-run > summary { cursor: pointer; list-style: none; }
+.act-run > summary::-webkit-details-marker { display: none; }
+.act-run[open] > summary { margin-bottom: 8px; }
+.act-audit > summary { cursor: pointer; }
+.act-audit .nowrap { white-space: nowrap; }
+.act-test-out:empty { display: none; }
+@media (max-width: 600px) {
+  .act-method { min-width: 48px; }
+  .act-row .icon-btn.small { width: 30px; height: 30px; }
+}
+.act-paused { color: var(--md-sys-color-error, #b3261e); }
+.act-row .tx .s .ms, .act-row .tx .s .material-symbols-outlined { font-size: 16px; vertical-align: -3px; }

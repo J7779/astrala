@@ -1,0 +1,215 @@
+{
+ "01_openapi.yaml": {
+  "ok": {
+   "info": {
+    "title": "Pet store",
+    "version": "1.0"
+   },
+   "openapi": "3.0.3",
+   "paths": {
+    "/pets": {
+     "get": {
+      "operationId": "getPet",
+      "parameters": [
+       {
+        "in": "query",
+        "name": "limit",
+        "required": false,
+        "schema": {
+         "type": "integer"
+        }
+       }
+      ],
+      "summary": "List pets"
+     },
+     "post": {
+      "operationId": "createPet",
+      "requestBody": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "properties": {
+           "name": {
+            "type": "string"
+           },
+           "tag": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "name"
+          ],
+          "type": "object"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "servers": [
+    {
+     "url": "https://api.example.com/v1"
+    }
+   ]
+  }
+ },
+ "02_scalars.yaml": {
+  "ok": {
+   "a": true,
+   "b": false,
+   "c": null,
+   "d": null,
+   "e": 493,
+   "f": "08",
+   "g": 90,
+   "h": "1e3",
+   "i": 1000.0,
+   "j": null,
+   "k": null,
+   "l": 31,
+   "m": 5,
+   "n": 12,
+   "o": 1000,
+   "p": "2024-01-02",
+   "q": "2024-01-02 03:04:05",
+   "r": "quoted: yes",
+   "s": "single 'q'",
+   "t": "plain text with  spaces",
+   "u": 12.5,
+   "v": 0,
+   "w": true,
+   "x": true,
+   "y": false,
+   "z": ""
+  }
+ },
+ "03_blocks.yaml": {
+  "ok": {
+   "folded": "folded one folded two\nnew para\n",
+   "indent": " two spaces\n",
+   "keep": "kept\n\n",
+   "literal": "line one\n  indented\nline three\n",
+   "strip": "stripped"
+  }
+ },
+ "04_flow.yaml": {
+  "ok": {
+   "empty_list": [],
+   "empty_map": {},
+   "list": [
+    "a",
+    "b",
+    "c d",
+    1,
+    2.5,
+    null,
+    true
+   ],
+   "map": {
+    "x": 1,
+    "y": "two",
+    "z": [
+     1,
+     2
+    ]
+   },
+   "nested": [
+    [
+     1,
+     2
+    ],
+    {
+     "a": "b"
+    }
+   ],
+   "pairs": [
+    {
+     "a": 1
+    },
+    "b"
+   ]
+  }
+ },
+ "05_sequences.yaml": {
+  "ok": {
+   "key": [
+    "x",
+    "y"
+   ],
+   "top": [
+    "one",
+    {
+     "two": {
+      "deep": 1
+     }
+    },
+    [
+     "inner1",
+     "inner2"
+    ],
+    {
+     "late": "value"
+    }
+   ]
+  }
+ },
+ "06_merge.yaml": {
+  "ok": {
+   "base": {
+    "a": 1,
+    "b": 2
+   },
+   "other": {
+    "a": 9,
+    "b": 5,
+    "c": 3
+   }
+  }
+ },
+ "07_quotes.yaml": {
+  "ok": {
+   "colon_key": "a: b",
+   "dq": "tab\there é A \\ \" end",
+   "multi": "first second",
+   "sq": "it's folded",
+   "unicode": "😀"
+  }
+ },
+ "08_comments.yaml": {
+  "ok": {
+   "a": 1,
+   "b": {
+    "c": 2
+   },
+   "url": "http://x.example/a#b"
+  }
+ },
+ "09_keys.yaml": {
+  "ok": {
+   "1": "one",
+   "3.5": "float",
+   "null": "nothing",
+   "quoted key": "v"
+  }
+ },
+ "10_docstart.yaml": {
+  "ok": [
+   "a",
+   "b"
+  ]
+ },
+ "11_crlf.yaml": {
+  "ok": {
+   "key": "value",
+   "other": "x"
+  }
+ },
+ "12_unicode.yaml": {
+  "ok": {
+   "emoji": "😀",
+   "jp": "日本語",
+   "name": "Žluťoučký kůň"
+  }
+ }
+}

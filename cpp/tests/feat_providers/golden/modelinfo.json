@@ -1,0 +1,3035 @@
+{
+"templates": {
+"chatml_plain.jinja": {
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": false
+},
+"deepseek_r1.jinja": {
+"reasoning": {
+"supported": true,
+"mode": "always",
+"levels": [],
+"control": "",
+"evidence": "template emits </think> with no off switch"
+},
+"tools": false
+},
+"gemma.jinja": {
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": false
+},
+"gpt_oss.jinja": {
+"reasoning": {
+"supported": true,
+"mode": "effort",
+"levels": [
+"low",
+"medium",
+"high"
+],
+"control": "reasoning_effort",
+"evidence": "template reads reasoning_effort (low/medium/high)"
+},
+"tools": true
+},
+"granite.jinja": {
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "thinking",
+"evidence": "template reads a `thinking` flag"
+},
+"tools": true
+},
+"hermes.jinja": {
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": true
+},
+"llama31.jinja": {
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": true
+},
+"mistral.jinja": {
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": true
+},
+"qwen3.jinja": {
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "enable_thinking",
+"evidence": "template reads enable_thinking"
+},
+"tools": true
+},
+"qwen3_soft_switch_only.jinja": {
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "/no_think",
+"evidence": "template mentions the /no_think soft switch"
+},
+"tools": false
+},
+"qwq.jinja": {
+"reasoning": {
+"supported": true,
+"mode": "always",
+"levels": [],
+"control": "",
+"evidence": "template emits </think> with no off switch"
+},
+"tools": false
+},
+"smollm3.jinja": {
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "enable_thinking",
+"evidence": "template reads enable_thinking and /no_think"
+},
+"tools": true
+}
+},
+"synthetic": [
+{
+"template": "",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no chat template"
+},
+"tools": null
+},
+{
+"template": "   ",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no chat template"
+},
+"tools": null
+},
+{
+"template": "{{ reasoning_effort }}",
+"reasoning": {
+"supported": true,
+"mode": "effort",
+"levels": [
+"low",
+"medium",
+"high"
+],
+"control": "reasoning_effort",
+"evidence": "template reads reasoning_effort (low/medium/high)"
+},
+"tools": false
+},
+{
+"template": "{% if reasoning_effort == 'low' %}{% elif reasoning_effort == \"high\" %}{% endif %}",
+"reasoning": {
+"supported": true,
+"mode": "effort",
+"levels": [
+"low",
+"high"
+],
+"control": "reasoning_effort",
+"evidence": "template reads reasoning_effort (low/high)"
+},
+"tools": false
+},
+{
+"template": "{{ reasoning_effort }} 'none' 'minimal' 'low' 'medium' 'high' 'xhigh'",
+"reasoning": {
+"supported": true,
+"mode": "effort",
+"levels": [
+"none",
+"minimal",
+"low",
+"medium",
+"high",
+"xhigh"
+],
+"control": "reasoning_effort",
+"evidence": "template reads reasoning_effort (none/minimal/low/medium/high/xhigh)"
+},
+"tools": false
+},
+{
+"template": "Reasoning: medium {{ reasoning_effort }}",
+"reasoning": {
+"supported": true,
+"mode": "effort",
+"levels": [
+"low",
+"medium",
+"high"
+],
+"control": "reasoning_effort",
+"evidence": "template reads reasoning_effort (low/medium/high)"
+},
+"tools": false
+},
+{
+"template": "{% if enable_thinking %}<think>{% endif %}",
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "enable_thinking",
+"evidence": "template reads enable_thinking"
+},
+"tools": false
+},
+{
+"template": "{% if enable_thinking %}{% endif %} /no_think",
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "enable_thinking",
+"evidence": "template reads enable_thinking and /no_think"
+},
+"tools": false
+},
+{
+"template": "{% if thinking %}x{% endif %}",
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "thinking",
+"evidence": "template reads a `thinking` flag"
+},
+"tools": false
+},
+{
+"template": "{{ message.thinking }}",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": false
+},
+{
+"template": "{{ 'thinking' }}",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": false
+},
+{
+"template": "thinking is a word",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": false
+},
+{
+"template": "{% if not thinking %}{% endif %}",
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "thinking",
+"evidence": "template reads a `thinking` flag"
+},
+"tools": false
+},
+{
+"template": "/nothink please",
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "/no_think",
+"evidence": "template mentions the /no_think soft switch"
+},
+"tools": false
+},
+{
+"template": "<think>",
+"reasoning": {
+"supported": true,
+"mode": "always",
+"levels": [],
+"control": "",
+"evidence": "template emits <think> with no off switch"
+},
+"tools": false
+},
+{
+"template": "<|begin_of_thought|>",
+"reasoning": {
+"supported": true,
+"mode": "always",
+"levels": [],
+"control": "",
+"evidence": "template emits <|begin_of_thought|> with no off switch"
+},
+"tools": false
+},
+{
+"template": "<reasoning>",
+"reasoning": {
+"supported": true,
+"mode": "always",
+"levels": [],
+"control": "",
+"evidence": "template emits <reasoning> with no off switch"
+},
+"tools": false
+},
+{
+"template": "<|channel|>analysis",
+"reasoning": {
+"supported": true,
+"mode": "always",
+"levels": [],
+"control": "",
+"evidence": "template emits <|channel|>analysis with no off switch"
+},
+"tools": false
+},
+{
+"template": "<seed:think>",
+"reasoning": {
+"supported": true,
+"mode": "always",
+"levels": [],
+"control": "",
+"evidence": "template emits <seed:think> with no off switch"
+},
+"tools": false
+},
+{
+"template": "<|START_THINKING|>",
+"reasoning": {
+"supported": true,
+"mode": "always",
+"levels": [],
+"control": "",
+"evidence": "template emits <|START_THINKING|> with no off switch"
+},
+"tools": false
+},
+{
+"template": "◁think▷",
+"reasoning": {
+"supported": true,
+"mode": "always",
+"levels": [],
+"control": "",
+"evidence": "template emits ◁think▷ with no off switch"
+},
+"tools": false
+},
+{
+"template": "{{ tools }}",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": true
+},
+{
+"template": "{% for t in tools_list %}",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": false
+},
+{
+"template": "[TOOL_CALLS]",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": true
+},
+{
+"template": "x.function",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": true
+},
+{
+"template": "'function'",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": true
+},
+{
+"template": "<function=x>",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": true
+},
+{
+"template": "<function_call>",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": true
+},
+{
+"template": "<functions>",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": true
+},
+{
+"template": "ipython",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": true
+},
+{
+"template": "étools",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": false
+},
+{
+"template": "toolsé",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": false
+},
+{
+"template": "{{ tool_calls }}{{ enable_thinking }}{{ reasoning_effort }}",
+"reasoning": {
+"supported": true,
+"mode": "effort",
+"levels": [
+"low",
+"medium",
+"high"
+],
+"control": "reasoning_effort",
+"evidence": "template reads reasoning_effort (low/medium/high)"
+},
+"tools": true
+},
+{
+"template": "{% thinking %}",
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "thinking",
+"evidence": "template reads a `thinking` flag"
+},
+"tools": false
+},
+{
+"template": "{%- if thinking -%}",
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "thinking",
+"evidence": "template reads a `thinking` flag"
+},
+"tools": false
+},
+{
+"template": "{{x}}{% if a %}{{thinking}}",
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "thinking",
+"evidence": "template reads a `thinking` flag"
+},
+"tools": false
+},
+{
+"template": "{ { thinking } }",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": false
+},
+{
+"template": "{{ thinking",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": false
+},
+{
+"template": "Reasoning:high",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": false
+},
+{
+"template": "Reasoning: highest",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no reasoning markers in template"
+},
+"tools": false
+}
+],
+"servers": {
+"ollama_show_gptoss.json": {
+"context_max": 131072,
+"context_default": null,
+"template": "<|start|>system<|message|>You are ChatGPT, a large language model trained by OpenAI.\nKnowledge cutoff: 2024-06\nCurrent date: {{ currentDate }}\n{{- if and .IsThinkSet .Think (ne .ThinkLevel \"\") }}\n\nReasoning: {{ .ThinkLevel }}\n{{- else if or (not .IsThinkSet) (and .IsThinkSet .Think) }}\n\nReasoning: medium\n{{- end }}\n{{- if .Tools }}\n# Tools\n{{- range .Tools }}\n{{ .Function.Name }}\n{{- end }}{{- end }}<|end|>",
+"reasoning": {
+"supported": true,
+"mode": "effort",
+"levels": [
+"low",
+"medium",
+"high"
+],
+"control": "think",
+"evidence": "ollama: thinking capability, template uses .ThinkLevel"
+},
+"tools": true,
+"vision": false,
+"audio": false,
+"arch": {
+"architecture": "gptoss",
+"n_layer": 24,
+"n_embd": 2880,
+"n_head": 64,
+"n_head_kv": 8,
+"n_ctx_train": 131072,
+"head_dim": 64,
+"params": "20.9B",
+"quant": "MXFP4"
+},
+"sources": [
+"ollama-show"
+]
+},
+"ollama_show_plain.json": {
+"context_max": 131072,
+"context_default": null,
+"template": "{{- range $i, $_ := .Messages }}\n{{- $last := eq (len (slice $.Messages $i)) 1 }}\n{{- if or (eq .Role \"user\") (eq .Role \"system\") }}<start_of_turn>user\n{{ .Content }}<end_of_turn>\n{{ if $last }}<start_of_turn>model\n{{ end }}\n{{- else if eq .Role \"assistant\" }}<start_of_turn>model\n{{ .Content }}{{ if not $last }}<end_of_turn>\n{{ end }}\n{{- end }}\n{{- end }}",
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "ollama: no thinking capability"
+},
+"tools": false,
+"vision": true,
+"audio": false,
+"arch": {
+"architecture": "gemma3",
+"n_layer": 34,
+"n_embd": 2560,
+"n_head": 8,
+"n_head_kv": 4,
+"n_ctx_train": 131072,
+"head_dim": 256,
+"params": "4.3B",
+"quant": "Q4_K_M"
+},
+"sources": [
+"ollama-show"
+]
+},
+"ollama_show_thinking_tools.json": {
+"context_max": 40960,
+"context_default": 8192,
+"template": "{{- if .Messages }}\n{{- if or .System .Tools }}<|im_start|>system\n{{- if .System }}\n{{ .System }}\n{{- end }}\n{{- if .Tools }}\n\n# Tools\n\n<tools>\n{{- range .Tools }}\n{\"type\": \"function\", \"function\": {{ .Function }}}\n{{- end }}\n</tools>\n{{- end }}<|im_end|>\n{{ end }}\n{{- range $i, $_ := .Messages }}\n{{- $last := eq (len (slice $.Messages $i)) 1 -}}\n{{- if eq .Role \"user\" }}<|im_start|>user\n{{ .Content }}<|im_end|>\n{{ else if eq .Role \"assistant\" }}<|im_start|>assistant\n{{ if (and $.IsThinkSet (and .Thinking (or $last (gt $i $lastUserIdx)))) -}}\n<think>{{ .Thinking }}</think>\n{{ end -}}\n{{ .Content }}\n{{- if .ToolCalls }}\n<tool_call>\n{{- range .ToolCalls }}\n{\"name\": \"{{ .Function.Name }}\", \"arguments\": {{ .Function.Arguments }}}\n{{- end }}\n</tool_call>\n{{- end }}{{ if not $last }}<|im_end|>\n{{ end }}\n{{- end }}\n{{- if and (ne .Role \"assistant\") $last }}<|im_start|>assistant\n{{ if and $.IsThinkSet (not $.Think) -}}\n<think>\n\n</think>\n\n{{ end -}}\n{{ end }}\n{{- end }}\n{{- end }}",
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "think",
+"evidence": "ollama: thinking capability"
+},
+"tools": true,
+"vision": false,
+"audio": false,
+"arch": {
+"architecture": "qwen3",
+"n_layer": 36,
+"n_embd": 4096,
+"n_head": 32,
+"n_head_kv": 8,
+"n_ctx_train": 40960,
+"head_dim": 128,
+"params": "8B",
+"quant": "Q4_K_M"
+},
+"sources": [
+"ollama-show"
+]
+},
+"llamacpp_props.json": {
+"context_max": null,
+"context_default": 16384,
+"template": "{%- for message in messages %}{{- '<|im_start|>' + message.role + '\\n' + message.content + '<|im_end|>\\n' }}{%- endfor %}{%- if add_generation_prompt %}{{- '<|im_start|>assistant\\n' }}{%- if enable_thinking is defined and enable_thinking is false %}{{- '<think>\\n\\n</think>\\n\\n' }}{%- endif %}{%- endif %}",
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "enable_thinking",
+"evidence": "template reads enable_thinking"
+},
+"tools": true,
+"vision": false,
+"audio": false,
+"arch": {
+"model_path": "/models/Qwen3-8B-Q4_K_M.gguf"
+},
+"sources": [
+"props"
+]
+},
+"lmstudio_models.json": [
+{
+"context_max": 32768,
+"context_default": 4096,
+"template": null,
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": ""
+},
+"tools": true,
+"vision": false,
+"audio": null,
+"arch": {
+"kind": "llm",
+"architecture": "qwen2",
+"quant": "Q4_K_M"
+},
+"sources": [
+"lmstudio"
+]
+},
+{
+"context_max": 131072,
+"context_default": null,
+"template": null,
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": ""
+},
+"tools": null,
+"vision": true,
+"audio": null,
+"arch": {
+"kind": "vlm",
+"architecture": "gemma3",
+"quant": "Q4_K_M"
+},
+"sources": [
+"lmstudio"
+]
+},
+{
+"context_max": 2048,
+"context_default": null,
+"template": null,
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "embedding model"
+},
+"tools": false,
+"vision": false,
+"audio": null,
+"arch": {
+"kind": "embeddings",
+"architecture": "nomic-bert",
+"quant": "Q4_0"
+},
+"sources": [
+"lmstudio"
+]
+}
+],
+"vllm_models.json": [
+{
+"context_max": 32768,
+"context_default": 32768,
+"template": null,
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": ""
+},
+"tools": null,
+"vision": null,
+"audio": null,
+"arch": {},
+"sources": [
+"openai-models"
+]
+}
+],
+"llamacpp_v1_models.json": [
+{
+"context_max": 40960,
+"context_default": null,
+"template": null,
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": ""
+},
+"tools": null,
+"vision": null,
+"audio": null,
+"arch": {
+"n_embd": 4096,
+"params": 8190735360,
+"n_vocab": 151936,
+"n_ctx_train": 40960
+},
+"sources": [
+"openai-models"
+]
+}
+]
+},
+"gguf": {
+"v3.gguf": {
+"64": {
+"__gguf__": {
+"version": 3,
+"tensor_count": 1,
+"kv_count": 27
+},
+"general.architecture": "llama",
+"general.name": "Tiny",
+"general.u8": 200,
+"general.i8": -5,
+"general.u16": 60000,
+"general.i16": -300,
+"general.u32": 4000000000,
+"general.i32": -70000,
+"general.f32": 0.5,
+"general.flag": true,
+"general.u64": 1099511627776,
+"general.i64": -1099511627776,
+"general.f64": 1.25,
+"general.small_arr": [
+1,
+2,
+3
+],
+"general.str_arr": [
+"a",
+"bc"
+],
+"general.nested": [
+[
+7
+],
+[
+"z"
+]
+],
+"llama.context_length": 8192,
+"llama.block_count": 4,
+"llama.embedding_length": 256,
+"llama.attention.head_count": 8,
+"llama.attention.head_count_kv": 2,
+"llama.vocab_size": 100,
+"tokenizer.chat_template": "{{ enable_thinking }}<tool_call>"
+},
+"1000000": {
+"__gguf__": {
+"version": 3,
+"tensor_count": 1,
+"kv_count": 27
+},
+"general.architecture": "llama",
+"general.name": "Tiny",
+"general.u8": 200,
+"general.i8": -5,
+"general.u16": 60000,
+"general.i16": -300,
+"general.u32": 4000000000,
+"general.i32": -70000,
+"general.f32": 0.5,
+"general.flag": true,
+"general.u64": 1099511627776,
+"general.i64": -1099511627776,
+"general.f64": 1.25,
+"general.small_arr": [
+1,
+2,
+3
+],
+"general.str_arr": [
+"a",
+"bc"
+],
+"general.nested": [
+[
+7
+],
+[
+"z"
+]
+],
+"llama.context_length": 8192,
+"llama.block_count": 4,
+"llama.embedding_length": 256,
+"llama.attention.head_count": 8,
+"llama.attention.head_count_kv": 2,
+"llama.vocab_size": 100,
+"tokenizer.chat_template": "{{ enable_thinking }}<tool_call>"
+},
+"info": {
+"context_max": 8192,
+"context_default": null,
+"template": "{{ enable_thinking }}<tool_call>",
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "enable_thinking",
+"evidence": "template reads enable_thinking"
+},
+"tools": true,
+"vision": false,
+"audio": false,
+"arch": {
+"architecture": "llama",
+"n_layer": 4,
+"n_embd": 256,
+"n_head": 8,
+"n_head_kv": 2,
+"n_ctx_train": 8192,
+"n_vocab": 100,
+"name": "Tiny"
+},
+"sources": [
+"gguf"
+]
+}
+},
+"v2.gguf": {
+"64": {
+"__gguf__": {
+"version": 2,
+"tensor_count": 1,
+"kv_count": 27
+},
+"general.architecture": "llama",
+"general.name": "Tiny",
+"general.u8": 200,
+"general.i8": -5,
+"general.u16": 60000,
+"general.i16": -300,
+"general.u32": 4000000000,
+"general.i32": -70000,
+"general.f32": 0.5,
+"general.flag": true,
+"general.u64": 1099511627776,
+"general.i64": -1099511627776,
+"general.f64": 1.25,
+"general.small_arr": [
+1,
+2,
+3
+],
+"general.str_arr": [
+"a",
+"bc"
+],
+"general.nested": [
+[
+7
+],
+[
+"z"
+]
+],
+"llama.context_length": 8192,
+"llama.block_count": 4,
+"llama.embedding_length": 256,
+"llama.attention.head_count": 8,
+"llama.attention.head_count_kv": 2,
+"llama.vocab_size": 100,
+"tokenizer.chat_template": "{{ enable_thinking }}<tool_call>"
+},
+"1000000": {
+"__gguf__": {
+"version": 2,
+"tensor_count": 1,
+"kv_count": 27
+},
+"general.architecture": "llama",
+"general.name": "Tiny",
+"general.u8": 200,
+"general.i8": -5,
+"general.u16": 60000,
+"general.i16": -300,
+"general.u32": 4000000000,
+"general.i32": -70000,
+"general.f32": 0.5,
+"general.flag": true,
+"general.u64": 1099511627776,
+"general.i64": -1099511627776,
+"general.f64": 1.25,
+"general.small_arr": [
+1,
+2,
+3
+],
+"general.str_arr": [
+"a",
+"bc"
+],
+"general.nested": [
+[
+7
+],
+[
+"z"
+]
+],
+"llama.context_length": 8192,
+"llama.block_count": 4,
+"llama.embedding_length": 256,
+"llama.attention.head_count": 8,
+"llama.attention.head_count_kv": 2,
+"llama.vocab_size": 100,
+"tokenizer.chat_template": "{{ enable_thinking }}<tool_call>"
+},
+"info": {
+"context_max": 8192,
+"context_default": null,
+"template": "{{ enable_thinking }}<tool_call>",
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "enable_thinking",
+"evidence": "template reads enable_thinking"
+},
+"tools": true,
+"vision": false,
+"audio": false,
+"arch": {
+"architecture": "llama",
+"n_layer": 4,
+"n_embd": 256,
+"n_head": 8,
+"n_head_kv": 2,
+"n_ctx_train": 8192,
+"n_vocab": 100,
+"name": "Tiny"
+},
+"sources": [
+"gguf"
+]
+}
+},
+"notemplate.gguf": {
+"64": {
+"__gguf__": {
+"version": 3,
+"tensor_count": 1,
+"kv_count": 26
+},
+"general.architecture": "llama",
+"general.name": "Tiny",
+"general.u8": 200,
+"general.i8": -5,
+"general.u16": 60000,
+"general.i16": -300,
+"general.u32": 4000000000,
+"general.i32": -70000,
+"general.f32": 0.5,
+"general.flag": true,
+"general.u64": 1099511627776,
+"general.i64": -1099511627776,
+"general.f64": 1.25,
+"general.small_arr": [
+1,
+2,
+3
+],
+"general.str_arr": [
+"a",
+"bc"
+],
+"general.nested": [
+[
+7
+],
+[
+"z"
+]
+],
+"llama.context_length": 8192,
+"llama.block_count": 4,
+"llama.embedding_length": 256,
+"llama.attention.head_count": 8,
+"llama.attention.head_count_kv": 2,
+"llama.vocab_size": 100
+},
+"1000000": {
+"__gguf__": {
+"version": 3,
+"tensor_count": 1,
+"kv_count": 26
+},
+"general.architecture": "llama",
+"general.name": "Tiny",
+"general.u8": 200,
+"general.i8": -5,
+"general.u16": 60000,
+"general.i16": -300,
+"general.u32": 4000000000,
+"general.i32": -70000,
+"general.f32": 0.5,
+"general.flag": true,
+"general.u64": 1099511627776,
+"general.i64": -1099511627776,
+"general.f64": 1.25,
+"general.small_arr": [
+1,
+2,
+3
+],
+"general.str_arr": [
+"a",
+"bc"
+],
+"general.nested": [
+[
+7
+],
+[
+"z"
+]
+],
+"llama.context_length": 8192,
+"llama.block_count": 4,
+"llama.embedding_length": 256,
+"llama.attention.head_count": 8,
+"llama.attention.head_count_kv": 2,
+"llama.vocab_size": 100
+},
+"info": {
+"context_max": 8192,
+"context_default": null,
+"template": null,
+"reasoning": {
+"supported": false,
+"mode": "none",
+"levels": [],
+"control": "",
+"evidence": "no chat template"
+},
+"tools": null,
+"vision": false,
+"audio": false,
+"arch": {
+"architecture": "llama",
+"n_layer": 4,
+"n_embd": 256,
+"n_head": 8,
+"n_head_kv": 2,
+"n_ctx_train": 8192,
+"n_vocab": 100,
+"name": "Tiny"
+},
+"sources": [
+"gguf"
+]
+}
+},
+"perlayer.gguf": {
+"64": {
+"__gguf__": {
+"version": 3,
+"tensor_count": 1,
+"kv_count": 28
+},
+"general.architecture": "gemma3",
+"general.name": "Tiny",
+"general.u8": 200,
+"general.i8": -5,
+"general.u16": 60000,
+"general.i16": -300,
+"general.u32": 4000000000,
+"general.i32": -70000,
+"general.f32": 0.5,
+"general.flag": true,
+"general.u64": 1099511627776,
+"general.i64": -1099511627776,
+"general.f64": 1.25,
+"general.small_arr": [
+1,
+2,
+3
+],
+"general.str_arr": [
+"a",
+"bc"
+],
+"general.nested": [
+[
+7
+],
+[
+"z"
+]
+],
+"gemma3.context_length": 8192,
+"gemma3.block_count": 4,
+"gemma3.embedding_length": 256,
+"gemma3.attention.head_count": 8,
+"gemma3.attention.head_count_kv": [
+1,
+2,
+2,
+1
+],
+"gemma3.vocab_size": 100,
+"tokenizer.chat_template": "{{ enable_thinking }}<tool_call>"
+},
+"1000000": {
+"__gguf__": {
+"version": 3,
+"tensor_count": 1,
+"kv_count": 28
+},
+"general.architecture": "gemma3",
+"general.name": "Tiny",
+"general.u8": 200,
+"general.i8": -5,
+"general.u16": 60000,
+"general.i16": -300,
+"general.u32": 4000000000,
+"general.i32": -70000,
+"general.f32": 0.5,
+"general.flag": true,
+"general.u64": 1099511627776,
+"general.i64": -1099511627776,
+"general.f64": 1.25,
+"general.small_arr": [
+1,
+2,
+3
+],
+"general.str_arr": [
+"a",
+"bc"
+],
+"general.nested": [
+[
+7
+],
+[
+"z"
+]
+],
+"gemma3.context_length": 8192,
+"gemma3.block_count": 4,
+"gemma3.embedding_length": 256,
+"gemma3.attention.head_count": 8,
+"gemma3.attention.head_count_kv": [
+1,
+2,
+2,
+1
+],
+"gemma3.vocab_size": 100,
+"tokenizer.chat_template": "{{ enable_thinking }}<tool_call>"
+},
+"info": {
+"context_max": 8192,
+"context_default": null,
+"template": "{{ enable_thinking }}<tool_call>",
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "enable_thinking",
+"evidence": "template reads enable_thinking"
+},
+"tools": true,
+"vision": false,
+"audio": false,
+"arch": {
+"architecture": "gemma3",
+"n_layer": 4,
+"n_embd": 256,
+"n_head": 8,
+"n_head_kv": [
+1,
+2,
+2,
+1
+],
+"n_ctx_train": 8192,
+"n_vocab": 100,
+"name": "Tiny"
+},
+"sources": [
+"gguf"
+]
+}
+},
+"big_array.gguf": {
+"64": {
+"__gguf__": {
+"version": 3,
+"tensor_count": 1,
+"kv_count": 27
+},
+"general.architecture": "llama",
+"general.name": "Tiny",
+"general.u8": 200,
+"general.i8": -5,
+"general.u16": 60000,
+"general.i16": -300,
+"general.u32": 4000000000,
+"general.i32": -70000,
+"general.f32": 0.5,
+"general.flag": true,
+"general.u64": 1099511627776,
+"general.i64": -1099511627776,
+"general.f64": 1.25,
+"general.small_arr": [
+1,
+2,
+3
+],
+"general.str_arr": [
+"a",
+"bc"
+],
+"general.nested": [
+[
+7
+],
+[
+"z"
+]
+],
+"llama.context_length": 8192,
+"llama.block_count": 4,
+"llama.embedding_length": 256,
+"llama.attention.head_count": 8,
+"llama.attention.head_count_kv": 2,
+"llama.vocab_size": 5000,
+"tokenizer.chat_template": "{{ enable_thinking }}<tool_call>"
+},
+"1000000": {
+"__gguf__": {
+"version": 3,
+"tensor_count": 1,
+"kv_count": 27
+},
+"general.architecture": "llama",
+"general.name": "Tiny",
+"general.u8": 200,
+"general.i8": -5,
+"general.u16": 60000,
+"general.i16": -300,
+"general.u32": 4000000000,
+"general.i32": -70000,
+"general.f32": 0.5,
+"general.flag": true,
+"general.u64": 1099511627776,
+"general.i64": -1099511627776,
+"general.f64": 1.25,
+"general.small_arr": [
+1,
+2,
+3
+],
+"general.str_arr": [
+"a",
+"bc"
+],
+"general.nested": [
+[
+7
+],
+[
+"z"
+]
+],
+"llama.context_length": 8192,
+"llama.block_count": 4,
+"llama.embedding_length": 256,
+"llama.attention.head_count": 8,
+"llama.attention.head_count_kv": 2,
+"llama.vocab_size": 5000,
+"tokenizer.chat_template": "{{ enable_thinking }}<tool_call>"
+},
+"info": {
+"context_max": 8192,
+"context_default": null,
+"template": "{{ enable_thinking }}<tool_call>",
+"reasoning": {
+"supported": true,
+"mode": "toggle",
+"levels": [],
+"control": "enable_thinking",
+"evidence": "template reads enable_thinking"
+},
+"tools": true,
+"vision": false,
+"audio": false,
+"arch": {
+"architecture": "llama",
+"n_layer": 4,
+"n_embd": 256,
+"n_head": 8,
+"n_head_kv": 2,
+"n_ctx_train": 8192,
+"n_vocab": 5000,
+"name": "Tiny"
+},
+"sources": [
+"gguf"
+]
+}
+},
+"magic.gguf": {
+"error": "ValueError"
+},
+"short.gguf": {
+"error": "ValueError"
+},
+"version.gguf": {
+"error": "ValueError"
+},
+"trunc.gguf": {
+"error": "ValueError"
+},
+"type.gguf": {
+"error": "ValueError"
+},
+"strlen.gguf": {
+"error": "ValueError"
+},
+"kvcount.gguf": {
+"error": "ValueError"
+}
+},
+"reasoning_params": [
+{
+"info": "none",
+"req": "off",
+"out": {
+"send": false,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "model does not support reasoning; nothing sent"
+}
+},
+{
+"info": "none",
+"req": "none",
+"out": {
+"send": false,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "model does not support reasoning; nothing sent"
+}
+},
+{
+"info": "none",
+"req": "false",
+"out": {
+"send": false,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "model does not support reasoning; nothing sent"
+}
+},
+{
+"info": "none",
+"req": "0",
+"out": {
+"send": false,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "model does not support reasoning; nothing sent"
+}
+},
+{
+"info": "none",
+"req": "",
+"out": {
+"send": false,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "model does not support reasoning; nothing sent"
+}
+},
+{
+"info": "none",
+"req": "on",
+"out": {
+"send": false,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "model does not support reasoning; nothing sent"
+}
+},
+{
+"info": "none",
+"req": "true",
+"out": {
+"send": false,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "model does not support reasoning; nothing sent"
+}
+},
+{
+"info": "none",
+"req": "minimal",
+"out": {
+"send": false,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "model does not support reasoning; nothing sent"
+}
+},
+{
+"info": "none",
+"req": "low",
+"out": {
+"send": false,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "model does not support reasoning; nothing sent"
+}
+},
+{
+"info": "none",
+"req": "medium",
+"out": {
+"send": false,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "model does not support reasoning; nothing sent"
+}
+},
+{
+"info": "none",
+"req": "high",
+"out": {
+"send": false,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "model does not support reasoning; nothing sent"
+}
+},
+{
+"info": "none",
+"req": "xhigh",
+"out": {
+"send": false,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "model does not support reasoning; nothing sent"
+}
+},
+{
+"info": "none",
+"req": "max",
+"out": {
+"send": false,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "model does not support reasoning; nothing sent"
+}
+},
+{
+"info": "none",
+"req": " HIGH ",
+"out": {
+"send": false,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "model does not support reasoning; nothing sent"
+}
+},
+{
+"info": "none",
+"req": "bogus",
+"out": {
+"send": false,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "model does not support reasoning; nothing sent"
+}
+},
+{
+"info": "toggle",
+"req": "off",
+"out": {
+"send": true,
+"effective": "off",
+"enable_thinking": false,
+"reasoning_effort": null,
+"note": "reasoning off"
+}
+},
+{
+"info": "toggle",
+"req": "none",
+"out": {
+"send": true,
+"effective": "off",
+"enable_thinking": false,
+"reasoning_effort": null,
+"note": "reasoning off"
+}
+},
+{
+"info": "toggle",
+"req": "false",
+"out": {
+"send": true,
+"effective": "off",
+"enable_thinking": false,
+"reasoning_effort": null,
+"note": "reasoning off"
+}
+},
+{
+"info": "toggle",
+"req": "0",
+"out": {
+"send": true,
+"effective": "off",
+"enable_thinking": false,
+"reasoning_effort": null,
+"note": "reasoning off"
+}
+},
+{
+"info": "toggle",
+"req": "",
+"out": {
+"send": true,
+"effective": "off",
+"enable_thinking": false,
+"reasoning_effort": null,
+"note": "reasoning off"
+}
+},
+{
+"info": "toggle",
+"req": "on",
+"out": {
+"send": true,
+"effective": "on",
+"enable_thinking": true,
+"reasoning_effort": null,
+"note": "model only supports on/off; 'on' mapped to on"
+}
+},
+{
+"info": "toggle",
+"req": "true",
+"out": {
+"send": true,
+"effective": "on",
+"enable_thinking": true,
+"reasoning_effort": null,
+"note": "model only supports on/off; 'true' mapped to on"
+}
+},
+{
+"info": "toggle",
+"req": "minimal",
+"out": {
+"send": true,
+"effective": "on",
+"enable_thinking": true,
+"reasoning_effort": null,
+"note": "model only supports on/off; 'minimal' mapped to on"
+}
+},
+{
+"info": "toggle",
+"req": "low",
+"out": {
+"send": true,
+"effective": "on",
+"enable_thinking": true,
+"reasoning_effort": null,
+"note": "model only supports on/off; 'low' mapped to on"
+}
+},
+{
+"info": "toggle",
+"req": "medium",
+"out": {
+"send": true,
+"effective": "on",
+"enable_thinking": true,
+"reasoning_effort": null,
+"note": "model only supports on/off; 'medium' mapped to on"
+}
+},
+{
+"info": "toggle",
+"req": "high",
+"out": {
+"send": true,
+"effective": "on",
+"enable_thinking": true,
+"reasoning_effort": null,
+"note": "model only supports on/off; 'high' mapped to on"
+}
+},
+{
+"info": "toggle",
+"req": "xhigh",
+"out": {
+"send": true,
+"effective": "on",
+"enable_thinking": true,
+"reasoning_effort": null,
+"note": "model only supports on/off; 'xhigh' mapped to on"
+}
+},
+{
+"info": "toggle",
+"req": "max",
+"out": {
+"send": true,
+"effective": "on",
+"enable_thinking": true,
+"reasoning_effort": null,
+"note": "model only supports on/off; 'max' mapped to on"
+}
+},
+{
+"info": "toggle",
+"req": " HIGH ",
+"out": {
+"send": true,
+"effective": "on",
+"enable_thinking": true,
+"reasoning_effort": null,
+"note": "model only supports on/off; ' HIGH ' mapped to on"
+}
+},
+{
+"info": "toggle",
+"req": "bogus",
+"out": {
+"send": true,
+"effective": "on",
+"enable_thinking": true,
+"reasoning_effort": null,
+"note": "model only supports on/off; 'bogus' mapped to on"
+}
+},
+{
+"info": "always",
+"req": "off",
+"out": {
+"send": false,
+"effective": "on",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "this model always reasons; it cannot be turned off"
+}
+},
+{
+"info": "always",
+"req": "none",
+"out": {
+"send": false,
+"effective": "on",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "this model always reasons; it cannot be turned off"
+}
+},
+{
+"info": "always",
+"req": "false",
+"out": {
+"send": false,
+"effective": "on",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "this model always reasons; it cannot be turned off"
+}
+},
+{
+"info": "always",
+"req": "0",
+"out": {
+"send": false,
+"effective": "on",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "this model always reasons; it cannot be turned off"
+}
+},
+{
+"info": "always",
+"req": "",
+"out": {
+"send": false,
+"effective": "on",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "this model always reasons; it cannot be turned off"
+}
+},
+{
+"info": "always",
+"req": "on",
+"out": {
+"send": false,
+"effective": "on",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "this model always reasons; effort is not adjustable"
+}
+},
+{
+"info": "always",
+"req": "true",
+"out": {
+"send": false,
+"effective": "on",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "this model always reasons; effort is not adjustable"
+}
+},
+{
+"info": "always",
+"req": "minimal",
+"out": {
+"send": false,
+"effective": "on",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "this model always reasons; effort is not adjustable"
+}
+},
+{
+"info": "always",
+"req": "low",
+"out": {
+"send": false,
+"effective": "on",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "this model always reasons; effort is not adjustable"
+}
+},
+{
+"info": "always",
+"req": "medium",
+"out": {
+"send": false,
+"effective": "on",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "this model always reasons; effort is not adjustable"
+}
+},
+{
+"info": "always",
+"req": "high",
+"out": {
+"send": false,
+"effective": "on",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "this model always reasons; effort is not adjustable"
+}
+},
+{
+"info": "always",
+"req": "xhigh",
+"out": {
+"send": false,
+"effective": "on",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "this model always reasons; effort is not adjustable"
+}
+},
+{
+"info": "always",
+"req": "max",
+"out": {
+"send": false,
+"effective": "on",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "this model always reasons; effort is not adjustable"
+}
+},
+{
+"info": "always",
+"req": " HIGH ",
+"out": {
+"send": false,
+"effective": "on",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "this model always reasons; effort is not adjustable"
+}
+},
+{
+"info": "always",
+"req": "bogus",
+"out": {
+"send": false,
+"effective": "on",
+"enable_thinking": null,
+"reasoning_effort": null,
+"note": "this model always reasons; effort is not adjustable"
+}
+},
+{
+"info": "effort",
+"req": "off",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": "this model cannot fully disable reasoning; using the lowest level (low)"
+}
+},
+{
+"info": "effort",
+"req": "none",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": "this model cannot fully disable reasoning; using the lowest level (low)"
+}
+},
+{
+"info": "effort",
+"req": "false",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": "this model cannot fully disable reasoning; using the lowest level (low)"
+}
+},
+{
+"info": "effort",
+"req": "0",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": "this model cannot fully disable reasoning; using the lowest level (low)"
+}
+},
+{
+"info": "effort",
+"req": "",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": "this model cannot fully disable reasoning; using the lowest level (low)"
+}
+},
+{
+"info": "effort",
+"req": "on",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": ""
+}
+},
+{
+"info": "effort",
+"req": "true",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": ""
+}
+},
+{
+"info": "effort",
+"req": "minimal",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": "'minimal' not offered by this model; using low"
+}
+},
+{
+"info": "effort",
+"req": "low",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": ""
+}
+},
+{
+"info": "effort",
+"req": "medium",
+"out": {
+"send": true,
+"effective": "medium",
+"enable_thinking": null,
+"reasoning_effort": "medium",
+"note": ""
+}
+},
+{
+"info": "effort",
+"req": "high",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": ""
+}
+},
+{
+"info": "effort",
+"req": "xhigh",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": "'xhigh' not offered by this model; using high"
+}
+},
+{
+"info": "effort",
+"req": "max",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": "'max' not offered by this model; using high"
+}
+},
+{
+"info": "effort",
+"req": " HIGH ",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": ""
+}
+},
+{
+"info": "effort",
+"req": "bogus",
+"out": {
+"send": true,
+"effective": "medium",
+"enable_thinking": null,
+"reasoning_effort": "medium",
+"note": ""
+}
+},
+{
+"info": "effort_none",
+"req": "off",
+"out": {
+"send": true,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": "none",
+"note": "reasoning off"
+}
+},
+{
+"info": "effort_none",
+"req": "none",
+"out": {
+"send": true,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": "none",
+"note": "reasoning off"
+}
+},
+{
+"info": "effort_none",
+"req": "false",
+"out": {
+"send": true,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": "none",
+"note": "reasoning off"
+}
+},
+{
+"info": "effort_none",
+"req": "0",
+"out": {
+"send": true,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": "none",
+"note": "reasoning off"
+}
+},
+{
+"info": "effort_none",
+"req": "",
+"out": {
+"send": true,
+"effective": "off",
+"enable_thinking": null,
+"reasoning_effort": "none",
+"note": "reasoning off"
+}
+},
+{
+"info": "effort_none",
+"req": "on",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": ""
+}
+},
+{
+"info": "effort_none",
+"req": "true",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": ""
+}
+},
+{
+"info": "effort_none",
+"req": "minimal",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": "'minimal' not offered by this model; using low"
+}
+},
+{
+"info": "effort_none",
+"req": "low",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": ""
+}
+},
+{
+"info": "effort_none",
+"req": "medium",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": "'medium' not offered by this model; using low"
+}
+},
+{
+"info": "effort_none",
+"req": "high",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": ""
+}
+},
+{
+"info": "effort_none",
+"req": "xhigh",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": "'xhigh' not offered by this model; using high"
+}
+},
+{
+"info": "effort_none",
+"req": "max",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": "'max' not offered by this model; using high"
+}
+},
+{
+"info": "effort_none",
+"req": " HIGH ",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": ""
+}
+},
+{
+"info": "effort_none",
+"req": "bogus",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": "'bogus' not offered by this model; using low"
+}
+},
+{
+"info": "effort_min",
+"req": "off",
+"out": {
+"send": true,
+"effective": "minimal",
+"enable_thinking": null,
+"reasoning_effort": "minimal",
+"note": "this model cannot fully disable reasoning; using the lowest level (minimal)"
+}
+},
+{
+"info": "effort_min",
+"req": "none",
+"out": {
+"send": true,
+"effective": "minimal",
+"enable_thinking": null,
+"reasoning_effort": "minimal",
+"note": "this model cannot fully disable reasoning; using the lowest level (minimal)"
+}
+},
+{
+"info": "effort_min",
+"req": "false",
+"out": {
+"send": true,
+"effective": "minimal",
+"enable_thinking": null,
+"reasoning_effort": "minimal",
+"note": "this model cannot fully disable reasoning; using the lowest level (minimal)"
+}
+},
+{
+"info": "effort_min",
+"req": "0",
+"out": {
+"send": true,
+"effective": "minimal",
+"enable_thinking": null,
+"reasoning_effort": "minimal",
+"note": "this model cannot fully disable reasoning; using the lowest level (minimal)"
+}
+},
+{
+"info": "effort_min",
+"req": "",
+"out": {
+"send": true,
+"effective": "minimal",
+"enable_thinking": null,
+"reasoning_effort": "minimal",
+"note": "this model cannot fully disable reasoning; using the lowest level (minimal)"
+}
+},
+{
+"info": "effort_min",
+"req": "on",
+"out": {
+"send": true,
+"effective": "medium",
+"enable_thinking": null,
+"reasoning_effort": "medium",
+"note": "'on' not offered by this model; using medium"
+}
+},
+{
+"info": "effort_min",
+"req": "true",
+"out": {
+"send": true,
+"effective": "medium",
+"enable_thinking": null,
+"reasoning_effort": "medium",
+"note": "'true' not offered by this model; using medium"
+}
+},
+{
+"info": "effort_min",
+"req": "minimal",
+"out": {
+"send": true,
+"effective": "minimal",
+"enable_thinking": null,
+"reasoning_effort": "minimal",
+"note": ""
+}
+},
+{
+"info": "effort_min",
+"req": "low",
+"out": {
+"send": true,
+"effective": "minimal",
+"enable_thinking": null,
+"reasoning_effort": "minimal",
+"note": "'low' not offered by this model; using minimal"
+}
+},
+{
+"info": "effort_min",
+"req": "medium",
+"out": {
+"send": true,
+"effective": "medium",
+"enable_thinking": null,
+"reasoning_effort": "medium",
+"note": ""
+}
+},
+{
+"info": "effort_min",
+"req": "high",
+"out": {
+"send": true,
+"effective": "medium",
+"enable_thinking": null,
+"reasoning_effort": "medium",
+"note": "'high' not offered by this model; using medium"
+}
+},
+{
+"info": "effort_min",
+"req": "xhigh",
+"out": {
+"send": true,
+"effective": "xhigh",
+"enable_thinking": null,
+"reasoning_effort": "xhigh",
+"note": ""
+}
+},
+{
+"info": "effort_min",
+"req": "max",
+"out": {
+"send": true,
+"effective": "xhigh",
+"enable_thinking": null,
+"reasoning_effort": "xhigh",
+"note": ""
+}
+},
+{
+"info": "effort_min",
+"req": " HIGH ",
+"out": {
+"send": true,
+"effective": "medium",
+"enable_thinking": null,
+"reasoning_effort": "medium",
+"note": "' HIGH ' not offered by this model; using medium"
+}
+},
+{
+"info": "effort_min",
+"req": "bogus",
+"out": {
+"send": true,
+"effective": "medium",
+"enable_thinking": null,
+"reasoning_effort": "medium",
+"note": ""
+}
+},
+{
+"info": "effort_odd",
+"req": "off",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": "this model cannot fully disable reasoning; using the lowest level (low)"
+}
+},
+{
+"info": "effort_odd",
+"req": "none",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": "this model cannot fully disable reasoning; using the lowest level (low)"
+}
+},
+{
+"info": "effort_odd",
+"req": "false",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": "this model cannot fully disable reasoning; using the lowest level (low)"
+}
+},
+{
+"info": "effort_odd",
+"req": "0",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": "this model cannot fully disable reasoning; using the lowest level (low)"
+}
+},
+{
+"info": "effort_odd",
+"req": "",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": "this model cannot fully disable reasoning; using the lowest level (low)"
+}
+},
+{
+"info": "effort_odd",
+"req": "on",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": ""
+}
+},
+{
+"info": "effort_odd",
+"req": "true",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": ""
+}
+},
+{
+"info": "effort_odd",
+"req": "minimal",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": "'minimal' not offered by this model; using low"
+}
+},
+{
+"info": "effort_odd",
+"req": "low",
+"out": {
+"send": true,
+"effective": "low",
+"enable_thinking": null,
+"reasoning_effort": "low",
+"note": ""
+}
+},
+{
+"info": "effort_odd",
+"req": "medium",
+"out": {
+"send": true,
+"effective": "medium",
+"enable_thinking": null,
+"reasoning_effort": "medium",
+"note": ""
+}
+},
+{
+"info": "effort_odd",
+"req": "high",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": ""
+}
+},
+{
+"info": "effort_odd",
+"req": "xhigh",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": "'xhigh' not offered by this model; using high"
+}
+},
+{
+"info": "effort_odd",
+"req": "max",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": "'max' not offered by this model; using high"
+}
+},
+{
+"info": "effort_odd",
+"req": " HIGH ",
+"out": {
+"send": true,
+"effective": "high",
+"enable_thinking": null,
+"reasoning_effort": "high",
+"note": ""
+}
+},
+{
+"info": "effort_odd",
+"req": "bogus",
+"out": {
+"send": true,
+"effective": "medium",
+"enable_thinking": null,
+"reasoning_effort": "medium",
+"note": ""
+}
+}
+],
+"clamp": [
+{
+"n": 0,
+"max": 32768,
+"value": 512,
+"problem": "context must be at least 512 tokens; using 512"
+},
+{
+"n": 0,
+"max": null,
+"value": 512,
+"problem": "context must be at least 512 tokens; using 512"
+},
+{
+"n": 100,
+"max": 32768,
+"value": 512,
+"problem": "context must be at least 512 tokens; using 512"
+},
+{
+"n": 100,
+"max": null,
+"value": 512,
+"problem": "context must be at least 512 tokens; using 512"
+},
+{
+"n": 511,
+"max": 32768,
+"value": 512,
+"problem": "context must be at least 512 tokens; using 512"
+},
+{
+"n": 511,
+"max": null,
+"value": 512,
+"problem": "context must be at least 512 tokens; using 512"
+},
+{
+"n": 512,
+"max": 32768,
+"value": 512,
+"problem": null
+},
+{
+"n": 512,
+"max": null,
+"value": 512,
+"problem": null
+},
+{
+"n": 4096,
+"max": 32768,
+"value": 4096,
+"problem": null
+},
+{
+"n": 4096,
+"max": null,
+"value": 4096,
+"problem": null
+},
+{
+"n": 32768,
+"max": 32768,
+"value": 32768,
+"problem": null
+},
+{
+"n": 32768,
+"max": null,
+"value": 32768,
+"problem": null
+},
+{
+"n": 32769,
+"max": 32768,
+"value": 32768,
+"problem": "32,769 tokens exceeds this model's maximum context of 32,768; using 32,768"
+},
+{
+"n": 32769,
+"max": null,
+"value": 32769,
+"problem": null
+},
+{
+"n": 1000000,
+"max": 32768,
+"value": 32768,
+"problem": "1,000,000 tokens exceeds this model's maximum context of 32,768; using 32,768"
+},
+{
+"n": 1000000,
+"max": null,
+"value": 1000000,
+"problem": null
+}
+],
+"estimate": [
+{
+"arch": {
+"n_layer": 32,
+"n_head_kv": 8,
+"head_dim": 128
+},
+"n": 0,
+"bits": 16,
+"out": null
+},
+{
+"arch": {
+"n_layer": 32,
+"n_head_kv": 8,
+"head_dim": 128
+},
+"n": 0,
+"bits": 8,
+"out": null
+},
+{
+"arch": {
+"n_layer": 32,
+"n_head_kv": 8,
+"head_dim": 128
+},
+"n": 8192,
+"bits": 16,
+"out": 1073741824
+},
+{
+"arch": {
+"n_layer": 32,
+"n_head_kv": 8,
+"head_dim": 128
+},
+"n": 8192,
+"bits": 8,
+"out": 536870912
+},
+{
+"arch": {
+"n_layer": 32,
+"n_head": 32,
+"n_embd": 4096
+},
+"n": 0,
+"bits": 16,
+"out": null
+},
+{
+"arch": {
+"n_layer": 32,
+"n_head": 32,
+"n_embd": 4096
+},
+"n": 0,
+"bits": 8,
+"out": null
+},
+{
+"arch": {
+"n_layer": 32,
+"n_head": 32,
+"n_embd": 4096
+},
+"n": 8192,
+"bits": 16,
+"out": 4294967296
+},
+{
+"arch": {
+"n_layer": 32,
+"n_head": 32,
+"n_embd": 4096
+},
+"n": 8192,
+"bits": 8,
+"out": 2147483648
+},
+{
+"arch": {
+"n_layer": 4,
+"n_head_kv": [
+1,
+2,
+2,
+1
+],
+"n_embd": 256,
+"n_head": 8
+},
+"n": 0,
+"bits": 16,
+"out": null
+},
+{
+"arch": {
+"n_layer": 4,
+"n_head_kv": [
+1,
+2,
+2,
+1
+],
+"n_embd": 256,
+"n_head": 8
+},
+"n": 0,
+"bits": 8,
+"out": null
+},
+{
+"arch": {
+"n_layer": 4,
+"n_head_kv": [
+1,
+2,
+2,
+1
+],
+"n_embd": 256,
+"n_head": 8
+},
+"n": 8192,
+"bits": 16,
+"out": 6291456
+},
+{
+"arch": {
+"n_layer": 4,
+"n_head_kv": [
+1,
+2,
+2,
+1
+],
+"n_embd": 256,
+"n_head": 8
+},
+"n": 8192,
+"bits": 8,
+"out": 3145728
+},
+{
+"arch": {
+"n_layer": 4,
+"n_head_kv": [
+1,
+2,
+0,
+null
+],
+"n_embd": 256,
+"n_head": [
+8,
+4
+]
+},
+"n": 0,
+"bits": 16,
+"out": null
+},
+{
+"arch": {
+"n_layer": 4,
+"n_head_kv": [
+1,
+2,
+0,
+null
+],
+"n_embd": 256,
+"n_head": [
+8,
+4
+]
+},
+"n": 0,
+"bits": 8,
+"out": null
+},
+{
+"arch": {
+"n_layer": 4,
+"n_head_kv": [
+1,
+2,
+0,
+null
+],
+"n_embd": 256,
+"n_head": [
+8,
+4
+]
+},
+"n": 8192,
+"bits": 16,
+"out": 3145728
+},
+{
+"arch": {
+"n_layer": 4,
+"n_head_kv": [
+1,
+2,
+0,
+null
+],
+"n_embd": 256,
+"n_head": [
+8,
+4
+]
+},
+"n": 8192,
+"bits": 8,
+"out": 1572864
+},
+{
+"arch": {
+"n_layer": 4
+},
+"n": 0,
+"bits": 16,
+"out": null
+},
+{
+"arch": {
+"n_layer": 4
+},
+"n": 0,
+"bits": 8,
+"out": null
+},
+{
+"arch": {
+"n_layer": 4
+},
+"n": 8192,
+"bits": 16,
+"out": null
+},
+{
+"arch": {
+"n_layer": 4
+},
+"n": 8192,
+"bits": 8,
+"out": null
+},
+{
+"arch": {
+"n_head_kv": 8,
+"head_dim": 128
+},
+"n": 0,
+"bits": 16,
+"out": null
+},
+{
+"arch": {
+"n_head_kv": 8,
+"head_dim": 128
+},
+"n": 0,
+"bits": 8,
+"out": null
+},
+{
+"arch": {
+"n_head_kv": 8,
+"head_dim": 128
+},
+"n": 8192,
+"bits": 16,
+"out": null
+},
+{
+"arch": {
+"n_head_kv": 8,
+"head_dim": 128
+},
+"n": 8192,
+"bits": 8,
+"out": null
+},
+{
+"arch": {
+"n_layer": "32",
+"n_head_kv": "8",
+"head_dim": "64"
+},
+"n": 0,
+"bits": 16,
+"out": null
+},
+{
+"arch": {
+"n_layer": "32",
+"n_head_kv": "8",
+"head_dim": "64"
+},
+"n": 0,
+"bits": 8,
+"out": null
+},
+{
+"arch": {
+"n_layer": "32",
+"n_head_kv": "8",
+"head_dim": "64"
+},
+"n": 8192,
+"bits": 16,
+"out": 536870912
+},
+{
+"arch": {
+"n_layer": "32",
+"n_head_kv": "8",
+"head_dim": "64"
+},
+"n": 8192,
+"bits": 8,
+"out": 268435456
+}
+]
+}

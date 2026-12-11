@@ -1,0 +1,15 @@
+# Build environment for the Linux build of Astrala (and the base of the CI job): Clang 22 with libc++, CMake, Ninja and
+# the libraries the core links (SQLite, zlib, libarchive, OpenSSL, ICU, libcurl, libxml2; Poppler for PDF text, Tesseract
+# for OCR, libheif for HEIC, FFmpeg for audio and video) and bubblewrap (the sandbox).
+FROM ubuntu:26.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      clang-22 lld-22 llvm-22 libc++-22-dev libc++abi-22-dev cmake ninja-build pkg-config git ca-certificates file \
+      libsqlite3-dev zlib1g-dev libarchive-dev libssl-dev libicu-dev libcurl4-openssl-dev libxml2-dev bubblewrap \
+      libpoppler-glib-dev libtesseract-dev libleptonica-dev tesseract-ocr-eng libheif-dev libheif-plugin-libde265 unzip sqlite3 curl zsh \
+      libavformat-dev libavcodec-dev libswresample-dev libswscale-dev libavutil-dev \
+    && rm -rf /var/lib/apt/lists/*
+# Poppler (through poppler-glib) and Tesseract (through its C API, tesseract/capi.h) are used through their C interfaces
+# only: their C++ interfaces are built against libstdc++ and do not mix with libc++.
+ENV CC=clang-22 CXX=clang++-22 CXXFLAGS=-stdlib=libc++ LDFLAGS="-stdlib=libc++ -fuse-ld=lld"
+WORKDIR /src

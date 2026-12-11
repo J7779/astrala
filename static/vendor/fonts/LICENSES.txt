@@ -1,0 +1,6 @@
+Fonts vendored for offline use (latin subsets, fetched from Google Fonts):
+
+Material Symbols Rounded  (subset; names in icons.txt)   Apache License 2.0   https://github.com/google/material-design-icons
+Roboto Flex               SIL Open Font License 1.1       https://github.com/googlefonts/roboto-flex
+Space Grotesk             SIL Open Font License 1.1       https://github.com/floriankarsten/space-grotesk
+JetBrains Mono            SIL Open Font License 1.1       https://github.com/JetBrains/JetBrainsMono

@@ -1,0 +1,690 @@
+{
+ "ok.zip": {
+  "validate": {
+   "ok": true
+  },
+  "stage": {
+   "ok": true
+  },
+  "left": [
+   ".restore-249c5548e0ee6dde5a74975f"
+  ],
+  "password": ""
+ },
+ "badname00.zip": {
+  "validate": {
+   "error": "Refused: path traversal in the archive (files/../../etc/passwd)."
+  },
+  "stage": {
+   "error": "Refused: path traversal in the archive (files/../../etc/passwd)."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname01.zip": {
+  "validate": {
+   "error": "Refused: path traversal in the archive (../evil)."
+  },
+  "stage": {
+   "error": "Refused: path traversal in the archive (../evil)."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname02.zip": {
+  "validate": {
+   "error": "Refused: absolute path in the archive (/etc/passwd)."
+  },
+  "stage": {
+   "error": "Refused: absolute path in the archive (/etc/passwd)."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname03.zip": {
+  "validate": {
+   "error": "Refused: path traversal in the archive (files//x)."
+  },
+  "stage": {
+   "error": "Refused: path traversal in the archive (files//x)."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname04.zip": {
+  "validate": {
+   "error": "Refused: path traversal in the archive (files/./x)."
+  },
+  "stage": {
+   "error": "Refused: path traversal in the archive (files/./x)."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname05.zip": {
+  "validate": {
+   "error": "Refused: absolute path in the archive (C:/windows/x)."
+  },
+  "stage": {
+   "error": "Refused: absolute path in the archive (C:/windows/x)."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname06.zip": {
+  "validate": {
+   "error": "Refused: invalid member name 'files\\\\..\\\\x'."
+  },
+  "stage": {
+   "error": "Refused: invalid member name 'files\\\\..\\\\x'."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname07.zip": {
+  "validate": {
+   "error": "Refused: unexpected member other/x."
+  },
+  "stage": {
+   "error": "Refused: unexpected member other/x."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname08.zip": {
+  "validate": {
+   "error": "Refused: runtime is never restored from files/."
+  },
+  "stage": {
+   "error": "Refused: runtime is never restored from files/."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname09.zip": {
+  "validate": {
+   "error": "Refused: backups is never restored from files/."
+  },
+  "stage": {
+   "error": "Refused: backups is never restored from files/."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname10.zip": {
+  "validate": {
+   "error": "Refused: astrala.db is never restored from files/."
+  },
+  "stage": {
+   "error": "Refused: astrala.db is never restored from files/."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname11.zip": {
+  "validate": {
+   "error": "Refused: config.json is never restored from files/."
+  },
+  "stage": {
+   "error": "Refused: config.json is never restored from files/."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname12.zip": {
+  "validate": {
+   "error": "Refused: astrala.toml is never restored from files/."
+  },
+  "stage": {
+   "error": "Refused: astrala.toml is never restored from files/."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname13.zip": {
+  "validate": {
+   "error": "Refused: .restore-1 is never restored from files/."
+  },
+  "stage": {
+   "error": "Refused: .restore-1 is never restored from files/."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname14.zip": {
+  "validate": {
+   "error": "Refused: Backups is never restored from files/."
+  },
+  "stage": {
+   "error": "Refused: Backups is never restored from files/."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname15.zip": {
+  "validate": {
+   "error": "Refused: RUNTIME is never restored from files/."
+  },
+  "stage": {
+   "error": "Refused: RUNTIME is never restored from files/."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname16.zip": {
+  "validate": {
+   "error": "Refused: config.json. is never restored from files/."
+  },
+  "stage": {
+   "error": "Refused: config.json. is never restored from files/."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname17.zip": {
+  "validate": {
+   "error": "Refused: Config.JSON is never restored from files/."
+  },
+  "stage": {
+   "error": "Refused: Config.JSON is never restored from files/."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname18.zip": {
+  "validate": {
+   "error": "Refused: x.TOML is never restored from files/."
+  },
+  "stage": {
+   "error": "Refused: x.TOML is never restored from files/."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname19.zip": {
+  "validate": {
+   "error": "Refused: ​backups is never restored from files/."
+  },
+  "stage": {
+   "error": "Refused: ​backups is never restored from files/."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname20.zip": {
+  "validate": {
+   "error": "Refused: ｂａｃｋｕｐｓ is never restored from files/."
+  },
+  "stage": {
+   "error": "Refused: ｂａｃｋｕｐｓ is never restored from files/."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname21.zip": {
+  "validate": {
+   "error": "Refused: invalid member name 'files/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'."
+  },
+  "stage": {
+   "error": "Refused: invalid member name 'files/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badname22.zip": {
+  "validate": {
+   "error": "Refused: invalid member name 'files/a\\x00b'."
+  },
+  "stage": {
+   "error": "Refused: invalid member name 'files/a\\x00b'."
+  },
+  "left": [],
+  "password": ""
+ },
+ "special0.zip": {
+  "validate": {
+   "error": "Refused: files/x is a link or device file."
+  },
+  "stage": {
+   "error": "Refused: files/x is a link or device file."
+  },
+  "left": [],
+  "password": ""
+ },
+ "special1.zip": {
+  "validate": {
+   "error": "Refused: files/x is a link or device file."
+  },
+  "stage": {
+   "error": "Refused: files/x is a link or device file."
+  },
+  "left": [],
+  "password": ""
+ },
+ "special2.zip": {
+  "validate": {
+   "error": "Refused: files/x is a link or device file."
+  },
+  "stage": {
+   "error": "Refused: files/x is a link or device file."
+  },
+  "left": [],
+  "password": ""
+ },
+ "special3.zip": {
+  "validate": {
+   "error": "Refused: files/x is a link or device file."
+  },
+  "stage": {
+   "error": "Refused: files/x is a link or device file."
+  },
+  "left": [],
+  "password": ""
+ },
+ "special4.zip": {
+  "validate": {
+   "error": "Refused: files/x is a link or device file."
+  },
+  "stage": {
+   "error": "Refused: files/x is a link or device file."
+  },
+  "left": [],
+  "password": ""
+ },
+ "bomb.zip": {
+  "validate": {
+   "error": "Refused: files/kb/bomb.txt is compressed suspiciously well (zip bomb?)."
+  },
+  "stage": {
+   "error": "Refused: files/kb/bomb.txt is compressed suspiciously well (zip bomb?)."
+  },
+  "left": [],
+  "password": ""
+ },
+ "dup0.zip": {
+  "validate": {
+   "error": "Refused: duplicate member files/kb/a.txt (names that differ only in case or Unicode form are one file on this volume)."
+  },
+  "stage": {
+   "error": "Refused: duplicate member files/kb/a.txt (names that differ only in case or Unicode form are one file on this volume)."
+  },
+  "left": [],
+  "password": ""
+ },
+ "dup1.zip": {
+  "validate": {
+   "error": "Refused: duplicate member files/kb/é.txt (names that differ only in case or Unicode form are one file on this volume)."
+  },
+  "stage": {
+   "error": "Refused: duplicate member files/kb/é.txt (names that differ only in case or Unicode form are one file on this volume)."
+  },
+  "left": [],
+  "password": ""
+ },
+ "dup2.zip": {
+  "validate": {
+   "error": "Refused: files/kb/x is both a file and a folder in the archive."
+  },
+  "stage": {
+   "error": "Refused: files/kb/x is both a file and a folder in the archive."
+  },
+  "left": [],
+  "password": ""
+ },
+ "dup3.zip": {
+  "validate": {
+   "error": "Refused: path traversal in the archive (files/kb/y/../x)."
+  },
+  "stage": {
+   "error": "Refused: path traversal in the archive (files/kb/y/../x)."
+  },
+  "left": [],
+  "password": ""
+ },
+ "exactdup.zip": {
+  "validate": {
+   "error": "Refused: duplicate member files/kb/a (names that differ only in case or Unicode form are one file on this volume)."
+  },
+  "stage": {
+   "error": "Refused: duplicate member files/kb/a (names that differ only in case or Unicode form are one file on this volume)."
+  },
+  "left": [],
+  "password": ""
+ },
+ "nomanifest.zip": {
+  "validate": {
+   "error": "Not an Astrala backup: manifest.json is missing."
+  },
+  "stage": {
+   "error": "Not an Astrala backup: manifest.json is missing."
+  },
+  "left": [],
+  "password": ""
+ },
+ "format.zip": {
+  "validate": {
+   "error": "Not an Astrala backup (unknown format)."
+  },
+  "stage": {
+   "error": "Not an Astrala backup (unknown format)."
+  },
+  "left": [],
+  "password": ""
+ },
+ "schema.zip": {
+  "validate": {
+   "error": "This backup's database (schema 999) is newer than this Astrala understands (schema 3): update Astrala first."
+  },
+  "stage": {
+   "error": "This backup's database (schema 999) is newer than this Astrala understands (schema 3): update Astrala first."
+  },
+  "left": [],
+  "password": ""
+ },
+ "fversion.zip": {
+  "validate": {
+   "error": "This backup was written by a newer Astrala: update Astrala first."
+  },
+  "stage": {
+   "error": "This backup was written by a newer Astrala: update Astrala first."
+  },
+  "left": [],
+  "password": ""
+ },
+ "appversion.zip": {
+  "validate": {
+   "error": "This backup is from Astrala 9.0, newer than 3.0.0."
+  },
+  "stage": {
+   "error": "This backup is from Astrala 9.0, newer than 3.0.0."
+  },
+  "left": [],
+  "password": ""
+ },
+ "appversion_bad.zip": {
+  "validate": {
+   "error": "The manifest has no valid app version."
+  },
+  "stage": {
+   "error": "The manifest has no valid app version."
+  },
+  "left": [],
+  "password": ""
+ },
+ "unlisted.zip": {
+  "validate": {
+   "error": "The archive does not match its manifest (unlisted: ['files/agents/x'], missing: [])."
+  },
+  "stage": {
+   "error": "The archive does not match its manifest (unlisted: ['files/agents/x'], missing: [])."
+  },
+  "left": [],
+  "password": ""
+ },
+ "missing.zip": {
+  "validate": {
+   "error": "The archive does not match its manifest (unlisted: [], missing: ['files/agents/x'])."
+  },
+  "stage": {
+   "error": "The archive does not match its manifest (unlisted: [], missing: ['files/agents/x'])."
+  },
+  "left": [],
+  "password": ""
+ },
+ "sizemismatch.zip": {
+  "validate": {
+   "error": "Size mismatch for db/astrala.db."
+  },
+  "stage": {
+   "error": "Size mismatch for db/astrala.db."
+  },
+  "left": [],
+  "password": ""
+ },
+ "hash.zip": {
+  "validate": {
+   "ok": true
+  },
+  "stage": {
+   "error": "Checksum mismatch for config/config.json: the backup is damaged or was changed."
+  },
+  "left": [],
+  "password": ""
+ },
+ "malformed.zip": {
+  "validate": {
+   "error": "The manifest's file list is malformed."
+  },
+  "stage": {
+   "error": "The manifest's file list is malformed."
+  },
+  "left": [],
+  "password": ""
+ },
+ "nodb.zip": {
+  "validate": {
+   "error": "The backup has no database."
+  },
+  "stage": {
+   "error": "The backup has no database."
+  },
+  "left": [],
+  "password": ""
+ },
+ "badjson.zip": {
+  "validate": {
+   "error": "The manifest is not valid JSON (Expecting property name enclosed in double quotes: line 1 column 2 (char 1))."
+  },
+  "stage": {
+   "error": "The manifest is not valid JSON (Expecting property name enclosed in double quotes: line 1 column 2 (char 1))."
+  },
+  "left": [],
+  "password": ""
+ },
+ "junk.zip": {
+  "validate": {
+   "error": "Not a valid backup archive (File is not a zip file)."
+  },
+  "stage": {
+   "error": "Not a valid backup archive (File is not a zip file)."
+  },
+  "left": [],
+  "password": ""
+ },
+ "encmember.zip": {
+  "validate": {
+   "error": "Refused: encrypted ZIP members are not supported."
+  },
+  "stage": {
+   "error": "Refused: encrypted ZIP members are not supported."
+  },
+  "left": [],
+  "password": ""
+ },
+ "bzip.zip": {
+  "validate": {
+   "error": "Refused: unsupported compression."
+  },
+  "stage": {
+   "error": "Refused: unsupported compression."
+  },
+  "left": [],
+  "password": ""
+ },
+ "enc_ok.zip.enc": {
+  "validate": null,
+  "stage": {
+   "ok": true
+  },
+  "left": [
+   ".restore-c216cdc1a554ffdf85c846bd"
+  ],
+  "password": "correct horse battery"
+ },
+ "enc_trunc_header.zip.enc": {
+  "validate": null,
+  "stage": {
+   "error": "Not an encrypted Astrala backup."
+  },
+  "left": [],
+  "password": "correct horse battery"
+ },
+ "enc_trunc_chunk.zip.enc": {
+  "validate": null,
+  "stage": {
+   "error": "Wrong password, or the backup is damaged."
+  },
+  "left": [],
+  "password": "correct horse battery"
+ },
+ "enc_trunc_mid.zip.enc": {
+  "validate": null,
+  "stage": {
+   "error": "Wrong password, or the backup is damaged."
+  },
+  "left": [],
+  "password": "correct horse battery"
+ },
+ "enc_trunc_last.zip.enc": {
+  "validate": null,
+  "stage": {
+   "error": "The encrypted backup is damaged or was changed."
+  },
+  "left": [],
+  "password": "correct horse battery"
+ },
+ "enc_appended.zip.enc": {
+  "validate": null,
+  "stage": {
+   "error": "The encrypted backup is damaged or was changed."
+  },
+  "left": [],
+  "password": "correct horse battery"
+ },
+ "enc_reordered.zip.enc": {
+  "validate": null,
+  "stage": {
+   "error": "Wrong password, or the backup is damaged."
+  },
+  "left": [],
+  "password": "correct horse battery"
+ },
+ "enc_flip_magic.zip.enc": {
+  "validate": {
+   "error": "Not a valid backup archive (File is not a zip file)."
+  },
+  "stage": {
+   "error": "Not a valid backup archive (File is not a zip file)."
+  },
+  "left": [],
+  "password": "correct horse battery"
+ },
+ "enc_flip_n.zip.enc": {
+  "validate": null,
+  "stage": {
+   "exception": "ValueError"
+  },
+  "left": [],
+  "password": "correct horse battery"
+ },
+ "enc_flip_r.zip.enc": {
+  "validate": null,
+  "stage": {
+   "error": "Wrong password, or the backup is damaged."
+  },
+  "left": [],
+  "password": "correct horse battery"
+ },
+ "enc_flip_p.zip.enc": {
+  "validate": null,
+  "stage": {
+   "error": "Wrong password, or the backup is damaged."
+  },
+  "left": [],
+  "password": "correct horse battery"
+ },
+ "enc_flip_salt.zip.enc": {
+  "validate": null,
+  "stage": {
+   "error": "Wrong password, or the backup is damaged."
+  },
+  "left": [],
+  "password": "correct horse battery"
+ },
+ "enc_flip_prefix.zip.enc": {
+  "validate": null,
+  "stage": {
+   "error": "Wrong password, or the backup is damaged."
+  },
+  "left": [],
+  "password": "correct horse battery"
+ },
+ "enc_flip_chunk0.zip.enc": {
+  "validate": null,
+  "stage": {
+   "error": "Wrong password, or the backup is damaged."
+  },
+  "left": [],
+  "password": "correct horse battery"
+ },
+ "enc_flip_tag0.zip.enc": {
+  "validate": null,
+  "stage": {
+   "error": "Wrong password, or the backup is damaged."
+  },
+  "left": [],
+  "password": "correct horse battery"
+ },
+ "enc_flip_chunk1.zip.enc": {
+  "validate": null,
+  "stage": {
+   "error": "The encrypted backup is damaged or was changed."
+  },
+  "left": [],
+  "password": "correct horse battery"
+ },
+ "enc_flip_taglast.zip.enc": {
+  "validate": null,
+  "stage": {
+   "error": "The encrypted backup is damaged or was changed."
+  },
+  "left": [],
+  "password": "correct horse battery"
+ },
+ "enc_wrong.zip.enc": {
+  "validate": null,
+  "stage": {
+   "error": "Wrong password, or the backup is damaged."
+  },
+  "left": [],
+  "password": "wrong password"
+ },
+ "enc_empty_pw.zip.enc": {
+  "validate": null,
+  "stage": {
+   "error": "This backup is encrypted: enter its password."
+  },
+  "left": [],
+  "password": ""
+ },
+ "gigabomb.zip": {
+  "validate": {
+   "error": "Refused: files/kb/huge.bin is compressed suspiciously well (zip bomb?)."
+  },
+  "stage": {
+   "error": "Refused: files/kb/huge.bin is compressed suspiciously well (zip bomb?)."
+  },
+  "left": [],
+  "password": ""
+ },
+ "aliased.zip": {
+  "validate": {
+   "ok": true
+  },
+  "stage": {
+   "exception": "BadZipFile"
+  },
+  "left": [],
+  "password": ""
+ }
+}

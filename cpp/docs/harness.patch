@@ -1,0 +1,130 @@
+diff -ruN a/tests/harness.py b/tests/harness.py
+--- a/tests/harness.py	2026-12-09 11:17:20
++++ b/tests/harness.py	2026-12-09 11:17:21
+@@ -20,6 +20,14 @@
+ 
+ ROOT = Path(__file__).resolve().parent.parent
+ PY = str(ROOT / ".venv" / "bin" / "python")
++BIN = os.environ.get("ASTRALA_SERVER_BIN")          # e.g. cpp/build/astrala-server (the C++ server)
++
++
++def server_cmd(*args: str) -> list[str]:
++    """The command that starts the server: the C++ binary when ASTRALA_SERVER_BIN is set, else server.py."""
++    return [BIN, *args] if BIN else [PY, str(ROOT / "server.py"), *args]
++
++
+ SCRATCH = ROOT / ".test-data"
+ LFM = "llamacpp::ggml-org/LFM3-Omni-2B-GGUF:Q4_K_M"
+ LFM_SECTION = "ggml-org/LFM3-Omni-2B-GGUF:Q4_K_M"
+@@ -86,7 +94,7 @@
+     def start(self, wait: float = 40) -> "Server":
+         env = {k: v for k, v in os.environ.items() if not k.startswith(("ASTRALA_", "ORRERY_"))}
+         env.update({"ASTRALA_DATA": str(self.data), "ASTRALA_MODELS": str(ROOT / "models"), "PYTHONUNBUFFERED": "1", **self.env})
+-        self.proc = subprocess.Popen([PY, str(ROOT / "server.py"), "--no-load", "--port", str(self.port), *self.args],
++        self.proc = subprocess.Popen(server_cmd("--no-load", "--port", str(self.port), *self.args),
+                                      stdout=open(self.log, "ab"), stderr=subprocess.STDOUT, env=env, cwd=str(ROOT))
+         t0 = time.time()
+         while time.time() - t0 < wait:
+diff -ruN a/tests/helpers.py b/tests/helpers.py
+--- a/tests/helpers.py	2026-12-09 11:17:20
++++ b/tests/helpers.py	2026-12-09 11:17:21
+@@ -11,7 +11,7 @@
+ 
+ import httpx
+ 
+-from harness import PY, ROOT, Server, fake_provider_config, free_port, make_data
++from harness import PY, ROOT, Server, fake_provider_config, free_port, make_data, server_cmd
+ from client import Client
+ import fake_openai_server as fake
+ 
+@@ -83,7 +83,7 @@
+         return env
+ 
+     def start(self) -> "ServerMode":
+-        r = subprocess.run([PY, "server.py", "--config", str(self.toml), "--create-admin", "admin@example.com"], cwd=str(ROOT),
++        r = subprocess.run(server_cmd("--config", str(self.toml), "--create-admin", "admin@example.com"), cwd=str(ROOT),
+                            env={**self.env(), "ASTRALA_ADMIN_PASSWORD": ADMIN_PW}, capture_output=True, text=True, timeout=120)
+         assert r.returncode == 0, r.stdout + r.stderr
+         self.server.start()
+diff -ruN a/tests/integration/test_tls.py b/tests/integration/test_tls.py
+--- a/tests/integration/test_tls.py	2026-12-09 11:17:20
++++ b/tests/integration/test_tls.py	2026-12-09 11:17:21
+@@ -16,7 +16,7 @@
+ import httpx
+ import pytest
+ 
+-from harness import PY, ROOT, SCRATCH, free_port, make_data
++from harness import PY, ROOT, SCRATCH, free_port, make_data, server_cmd
+ 
+ pytestmark = pytest.mark.skipif(shutil.which("openssl") is None, reason="openssl is not installed")
+ 
+@@ -55,12 +55,12 @@
+                 "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost"})
+     log = BASE_DIR / "server.log"
+     # The documented first step: --create-admin with the password from the environment.
+-    made = subprocess.run([PY, str(ROOT / "server.py"), "--config", str(cfg), "--create-admin", ADMIN_EMAIL],
++    made = subprocess.run(server_cmd("--config", str(cfg), "--create-admin", ADMIN_EMAIL),
+                           env={**env, "ASTRALA_ADMIN_PASSWORD": ADMIN_PASSWORD}, cwd=str(ROOT),
+                           capture_output=True, text=True, timeout=120)
+     assert made.returncode == 0, made.stdout + made.stderr
+     assert "Administrator ready" in made.stdout and ADMIN_PASSWORD not in made.stdout + made.stderr
+-    proc = subprocess.Popen([PY, str(ROOT / "server.py"), "--config", str(cfg), "--no-load"],
++    proc = subprocess.Popen(server_cmd("--config", str(cfg), "--no-load"),
+                             stdout=open(log, "ab"), stderr=subprocess.STDOUT, env=env, cwd=str(ROOT))
+     client = httpx.Client(verify=False, timeout=5, trust_env=False)
+     try:
+diff -ruN a/tests/security/test_https_sessions.py b/tests/security/test_https_sessions.py
+--- a/tests/security/test_https_sessions.py	2026-12-09 11:17:20
++++ b/tests/security/test_https_sessions.py	2026-12-09 11:17:21
+@@ -17,7 +17,7 @@
+ 
+ ROOT = Path(__file__).resolve().parents[2]
+ sys.path.insert(0, str(ROOT / "tests"))
+-from harness import PY  # noqa: E402
++from harness import PY, server_cmd  # noqa: E402
+ from helpers import ADMIN_PW, ServerMode  # noqa: E402
+ 
+ HTTP = {"X-Forwarded-Proto": "http", "X-Forwarded-Host": "ai.example.com", "X-Forwarded-For": "203.0.113.9"}
+@@ -34,7 +34,7 @@
+         self.sm.toml.write_text(self.sm.toml.read_text().replace(
+             "[server]\n", '[server]\ntrusted_proxies = ["127.0.0.1"]\npublic_url = "https://ai.example.com"\n', 1)
+             + "[auth]\nsession_idle_minutes = 20\n")
+-        made = subprocess.run([PY, "server.py", "--config", str(self.sm.toml), "--create-admin", "admin@example.com"],
++        made = subprocess.run(server_cmd("--config", str(self.sm.toml), "--create-admin", "admin@example.com"),
+                               cwd=str(ROOT), env={**self.sm.env(), "ASTRALA_ADMIN_PASSWORD": ADMIN_PW},
+                               capture_output=True, text=True, timeout=120)
+         assert made.returncode == 0, made.stdout + made.stderr
+diff -ruN a/tests/security/test_server_mode.py b/tests/security/test_server_mode.py
+--- a/tests/security/test_server_mode.py	2026-12-09 11:17:20
++++ b/tests/security/test_server_mode.py	2026-12-09 11:17:21
+@@ -242,7 +242,8 @@
+     env.pop("ASTRALA_CONFIG", None)
+ 
+     def run(email):
+-        return subprocess.run([sys.executable, str(root / "server.py"), "--create-admin", email], env=env, cwd=root,
++        from harness import server_cmd
++        return subprocess.run(server_cmd("--create-admin", email), env=env, cwd=root,
+                               capture_output=True, text=True, timeout=120)
+ 
+     def rows(sql, args=()):
+diff -ruN a/tests/ui/test_ui_smoke.py b/tests/ui/test_ui_smoke.py
+--- a/tests/ui/test_ui_smoke.py	2026-12-09 11:17:20
++++ b/tests/ui/test_ui_smoke.py	2026-12-09 11:17:21
+@@ -13,7 +13,7 @@
+ import pytest
+ 
+ import fake_openai_server as fake
+-from harness import PY, ROOT, Server, fake_provider_config, free_port, make_data
++from harness import PY, ROOT, Server, fake_provider_config, free_port, make_data, server_cmd
+ 
+ pytestmark = pytest.mark.ui
+ sync_api = pytest.importorskip("playwright.sync_api")
+@@ -112,7 +112,7 @@
+     toml.write_text(f'mode = "server"\n[server]\nhost = "127.0.0.1"\nport = {port}\n')
+     env = {k: v for k, v in os.environ.items() if not k.startswith(("ASTRALA_", "ORRERY_"))}
+     env.update(ASTRALA_DATA=str(data), ASTRALA_ADMIN_PASSWORD=PASSWORD)
+-    out = subprocess.run([PY, str(ROOT / "server.py"), "--config", str(toml), "--create-admin", "admin@example.com"],
++    out = subprocess.run(server_cmd("--config", str(toml), "--create-admin", "admin@example.com"),
+                          env=env, capture_output=True, text=True, cwd=str(ROOT))
+     assert out.returncode == 0 and PASSWORD not in out.stdout + out.stderr, out.stdout + out.stderr
+     with Server(data, args=["--config", str(toml)], port=port) as srv:

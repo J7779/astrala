@@ -1,0 +1,1046 @@
+table act_actions
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 agent_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 connection_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 name type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 5 description type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 method type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 7 path type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 8 params type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 9 extract type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 10 max_chars type=INTEGER notnull=0 default=4000 pk=0 hidden=0
+  column 11 needs_approval type=INTEGER notnull=0 default=1 pk=0 hidden=0
+  column 12 enabled type=INTEGER notnull=0 default=1 pk=0 hidden=0
+  column 13 created type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 14 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index act_actions_agent unique=0 origin=c partial=0 keys=agent_id:BINARY
+  index sqlite_autoindex_act_actions_1 unique=1 origin=pk partial=0 keys=id:BINARY
+  index sqlite_autoindex_act_actions_2 unique=1 origin=u partial=0 keys=agent_id:BINARY,name:BINARY
+table act_audit
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 ts type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 2 user_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 kind type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 target type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 detail type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index act_audit_user unique=0 origin=c partial=0 keys=user_id:BINARY,ts:BINARY
+table act_connections
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 scope type=TEXT notnull=1 default='user' pk=0 hidden=0
+  column 3 name type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 base_url type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 5 auth type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 headers type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 allow_local type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  column 8 timeout type=REAL notnull=0 default=20 pk=0 hidden=0
+  column 9 max_bytes type=INTEGER notnull=0 default=1048576 pk=0 hidden=0
+  column 10 created type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 11 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index act_connections_user unique=0 origin=c partial=0 keys=user_id:BINARY
+  index sqlite_autoindex_act_connections_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table act_handoffs
+  column 0 agent_id type=TEXT notnull=1 default=NULL pk=1 hidden=0
+  column 1 target_id type=TEXT notnull=1 default=NULL pk=2 hidden=0
+  column 2 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_act_handoffs_1 unique=1 origin=pk partial=0 keys=agent_id:BINARY,target_id:BINARY
+table act_runs
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 trigger_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 agent_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 session_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 status type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 6 source type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 started type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 8 finished type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 9 output type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 10 error type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index act_runs_trigger unique=0 origin=c partial=0 keys=trigger_id:BINARY,started:BINARY
+  index sqlite_autoindex_act_runs_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table act_secrets
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 scope type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 owner type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 name type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 blob type=BLOB notnull=1 default=NULL pk=0 hidden=0
+  column 5 last4 type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 created type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 7 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 8 used type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 9 short type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  index sqlite_autoindex_act_secrets_1 unique=1 origin=pk partial=0 keys=id:BINARY
+  index sqlite_autoindex_act_secrets_2 unique=1 origin=u partial=0 keys=scope:BINARY,owner:BINARY,name:BINARY
+table act_triggers
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 agent_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 name type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 kind type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 5 enabled type=INTEGER notnull=0 default=1 pk=0 hidden=0
+  column 6 prompt type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 7 schedule type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 folder type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 9 token_hash type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 10 hmac_blob type=BLOB notnull=0 default=NULL pk=0 hidden=0
+  column 11 preapproved type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 12 state type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 13 next_run type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 14 last_run type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 15 created type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 16 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 17 paused_reason type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index act_triggers_user unique=0 origin=c partial=0 keys=user_id:BINARY
+  index sqlite_autoindex_act_triggers_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table agent_icons
+  column 0 agent_id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 ref type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_agent_icons_1 unique=1 origin=pk partial=0 keys=agent_id:BINARY
+table agent_publish
+  column 0 agent_id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 slug type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 2 live_version type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 3 enabled type=INTEGER notnull=1 default=1 pk=0 hidden=0
+  column 4 branding type=TEXT notnull=1 default='{}' pk=0 hidden=0
+  column 5 host_tools type=TEXT notnull=1 default='[]' pk=0 hidden=0
+  column 6 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_agent_publish_1 unique=1 origin=pk partial=0 keys=agent_id:BINARY
+  index sqlite_autoindex_agent_publish_2 unique=1 origin=u partial=0 keys=slug:BINARY
+table agent_versions
+  column 0 agent_id type=TEXT notnull=1 default=NULL pk=1 hidden=0
+  column 1 version type=INTEGER notnull=1 default=NULL pk=2 hidden=0
+  column 2 snapshot type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 note type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 5 created_by type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_agent_versions_1 unique=1 origin=pk partial=0 keys=agent_id:BINARY,version:BINARY
+table agents
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 owner_id type=TEXT notnull=1 default='owner' pk=0 hidden=0
+  column 2 visibility type=TEXT notnull=1 default='private' pk=0 hidden=0
+  column 3 data type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 created type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 5 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index agents_owner unique=0 origin=c partial=0 keys=owner_id:BINARY
+  index sqlite_autoindex_agents_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table api_keys
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 name type=TEXT notnull=1 default='' pk=0 hidden=0
+  column 3 prefix type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 key_hash type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 5 created type=DOUBLE PRECISION notnull=1 default=NULL pk=0 hidden=0
+  column 6 last_used type=DOUBLE PRECISION notnull=0 default=NULL pk=0 hidden=0
+  column 7 expires type=DOUBLE PRECISION notnull=0 default=NULL pk=0 hidden=0
+  column 8 disabled type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  column 9 rpm type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 10 tokens_day type=BIGINT notnull=0 default=NULL pk=0 hidden=0
+  column 11 models type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 12 surfaces type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 13 requests type=BIGINT notnull=1 default=0 pk=0 hidden=0
+  column 14 tokens type=BIGINT notnull=1 default=0 pk=0 hidden=0
+  index api_keys_user unique=0 origin=c partial=0 keys=user_id:BINARY
+  index sqlite_autoindex_api_keys_1 unique=1 origin=pk partial=0 keys=id:BINARY
+  index sqlite_autoindex_api_keys_2 unique=1 origin=u partial=0 keys=key_hash:BINARY
+table api_requests
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 ts type=DOUBLE PRECISION notnull=1 default=NULL pk=0 hidden=0
+  column 2 user_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 key_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 surface type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 5 method type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 6 path type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 7 model type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 status type=INTEGER notnull=1 default=NULL pk=0 hidden=0
+  column 9 prompt_tokens type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 10 output_tokens type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 11 duration_ms type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 12 stream type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  column 13 error type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 14 user_agent type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index api_requests_key_ts unique=0 origin=c partial=0 keys=key_id:BINARY,ts:BINARY
+  index api_requests_ts unique=0 origin=c partial=0 keys=ts:BINARY
+  index api_requests_user_ts unique=0 origin=c partial=0 keys=user_id:BINARY,ts:BINARY
+table approvals
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 session_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 2 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 3 agent_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 model type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 tool type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 decision type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 mode type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 user_id type=TEXT notnull=1 default='owner' pk=0 hidden=0
+  column 9 channel type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 10 end_user type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index approvals_ts unique=0 origin=c partial=0 keys=ts:BINARY
+table appx_prefs
+  column 0 user_id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 data type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 updated type=REAL notnull=1 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_appx_prefs_1 unique=1 origin=pk partial=0 keys=user_id:BINARY
+table audiogen_items
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 3 kind type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 model type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 title type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 text type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 lyrics type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 voice_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 9 voice_name type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 10 params type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 11 file_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 12 has_m4a type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 13 seconds type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 14 sample_rate type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 15 rms_db type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 16 peak_db type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 17 bytes type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 18 gen_seconds type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 19 peak_gb type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index audiogen_items_user unique=0 origin=c partial=0 keys=user_id:BINARY,created:BINARY
+  index sqlite_autoindex_audiogen_items_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table audiogen_voices
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 name type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 4 seconds type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 5 sample_rate type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 6 rms_db type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 7 ref_text type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 consent type=INTEGER notnull=1 default=NULL pk=0 hidden=0
+  column 9 consent_at type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 10 consent_text type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 11 source type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index audiogen_voices_user unique=0 origin=c partial=0 keys=user_id:BINARY,created:BINARY
+  index sqlite_autoindex_audiogen_voices_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table audioin_clips
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 name type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 fmt type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 seconds type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 5 bytes type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 6 transcript type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 stt_model type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 stt_error type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 9 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 10 used type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index audioin_clips_user unique=0 origin=c partial=0 keys=user_id:BINARY,created:BINARY
+  index sqlite_autoindex_audioin_clips_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table audioin_ledger
+  column 0 fid type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 owner type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_audioin_ledger_1 unique=1 origin=pk partial=0 keys=fid:BINARY
+table audit_log
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 2 user_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 session_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 agent_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 tool type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 source type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 arguments type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 decision type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 9 how type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 10 ok type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 11 duration type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 12 result_size type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 13 cwd type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index audit_log_user_ts unique=0 origin=c partial=0 keys=user_id:BINARY,ts:BINARY
+table auth_sessions
+  column 0 id_hash type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 csrf type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 created type=DOUBLE PRECISION notnull=1 default=NULL pk=0 hidden=0
+  column 4 last_seen type=DOUBLE PRECISION notnull=1 default=NULL pk=0 hidden=0
+  column 5 expires type=DOUBLE PRECISION notnull=1 default=NULL pk=0 hidden=0
+  column 6 ip type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 user_agent type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index auth_sessions_expires unique=0 origin=c partial=0 keys=expires:BINARY
+  index auth_sessions_user unique=0 origin=c partial=0 keys=user_id:BINARY
+  index sqlite_autoindex_auth_sessions_1 unique=1 origin=pk partial=0 keys=id_hash:BINARY
+table checkpoints
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 session_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 2 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 3 path type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 existed type=INTEGER notnull=1 default=NULL pk=0 hidden=0
+  column 5 before type=BLOB notnull=0 default=NULL pk=0 hidden=0
+  column 6 after_hash type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 tool type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 undone type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  column 9 user_id type=TEXT notnull=1 default='owner' pk=0 hidden=0
+  index checkpoints_session unique=0 origin=c partial=0 keys=session_id:BINARY
+table compare_runs
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 3 updated type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 4 prompt type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 5 system type=TEXT notnull=1 default='' pk=0 hidden=0
+  column 6 models type=TEXT notnull=1 default='[]' pk=0 hidden=0
+  column 7 answers type=TEXT notnull=1 default='[]' pk=0 hidden=0
+  column 8 stats type=TEXT notnull=1 default='{}' pk=0 hidden=0
+  column 9 council type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 10 votes type=TEXT notnull=1 default='{}' pk=0 hidden=0
+  index compare_runs_user unique=0 origin=c partial=0 keys=user_id:BINARY,created:BINARY
+  index sqlite_autoindex_compare_runs_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table devtools_review
+  column 0 user_id type=TEXT notnull=1 default=NULL pk=1 hidden=0
+  column 1 session_id type=TEXT notnull=1 default=NULL pk=2 hidden=0
+  column 2 path type=TEXT notnull=1 default=NULL pk=3 hidden=0
+  column 3 existed type=INTEGER notnull=1 default=NULL pk=0 hidden=0
+  column 4 base type=BLOB notnull=0 default=NULL pk=0 hidden=0
+  column 5 updated type=REAL notnull=1 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_devtools_review_1 unique=1 origin=pk partial=0 keys=user_id:BINARY,session_id:BINARY,path:BINARY
+table devtools_roots
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 path type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  index devtools_roots_user unique=0 origin=c partial=0 keys=user_id:BINARY
+table downloads
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 2 repo type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 files type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 4 bytes type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 5 seconds type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 6 status type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 user_id type=TEXT notnull=1 default='owner' pk=0 hidden=0
+table engine_history
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 2 user_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 component type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 from_version type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 to_version type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 result type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 detail type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index engine_history_ts unique=0 origin=c partial=0 keys=ts:BINARY
+table feedback
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 2 agent_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 session_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 message_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 5 channel type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 end_user type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 rating type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 8 comment type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index feedback_agent unique=0 origin=c partial=0 keys=agent_id:BINARY,ts:BINARY
+  index sqlite_autoindex_feedback_1 unique=1 origin=u partial=0 keys=session_id:BINARY,message_id:BINARY
+table flow_state
+  column 0 user_id type=TEXT notnull=1 default=NULL pk=1 hidden=0
+  column 1 session_id type=TEXT notnull=1 default=NULL pk=2 hidden=0
+  column 2 agent_id type=TEXT notnull=1 default=NULL pk=3 hidden=0
+  column 3 data type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 updated type=REAL notnull=1 default=NULL pk=0 hidden=0
+  index flow_state_updated unique=0 origin=c partial=0 keys=updated:BINARY
+  index sqlite_autoindex_flow_state_1 unique=1 origin=pk partial=0 keys=user_id:BINARY,session_id:BINARY,agent_id:BINARY
+table identities
+  column 0 provider type=TEXT notnull=1 default=NULL pk=1 hidden=0
+  column 1 subject type=TEXT notnull=1 default=NULL pk=2 hidden=0
+  column 2 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 email type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 created type=DOUBLE PRECISION notnull=1 default=NULL pk=0 hidden=0
+  index identities_user unique=0 origin=c partial=0 keys=user_id:BINARY
+  index sqlite_autoindex_identities_1 unique=1 origin=pk partial=0 keys=provider:BINARY,subject:BINARY
+table imagegen_images
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 file_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 4 prompt type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 negative type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 model type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 kind type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 width type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 9 height type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 10 steps type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 11 cfg type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 12 seed type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 13 seconds type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 14 bytes type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 15 source_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index imagegen_images_user unique=0 origin=c partial=0 keys=user_id:BINARY,created:BINARY
+  index sqlite_autoindex_imagegen_images_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table insight_alert_state
+  column 0 alert_id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 2 firing type=INTEGER notnull=1 default=NULL pk=0 hidden=0
+  column 3 value type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 4 message type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_insight_alert_state_1 unique=1 origin=pk partial=0 keys=alert_id:BINARY
+table insight_alerts
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 kind type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 model type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 threshold type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 5 window_hours type=REAL notnull=1 default=24 pk=0 hidden=0
+  column 6 enabled type=INTEGER notnull=1 default=1 pk=0 hidden=0
+  column 7 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  index insight_alerts_user unique=0 origin=c partial=0 keys=user_id:BINARY
+  index sqlite_autoindex_insight_alerts_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table insight_memory
+  column 0 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 1 used_gb type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 2 total_gb type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 3 swap_gb type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 4 models_gb type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index insight_memory_ts unique=0 origin=c partial=0 keys=ts:BINARY
+table insight_model_events
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 2 action type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 model type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 seconds type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 5 reason type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 freed_bytes type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 7 context type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  index insight_model_events_ts unique=0 origin=c partial=0 keys=ts:BINARY
+table invitations
+  column 0 token_hash type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 email type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 2 role type=TEXT notnull=1 default='user' pk=0 hidden=0
+  column 3 created_by type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 created type=DOUBLE PRECISION notnull=1 default=NULL pk=0 hidden=0
+  column 5 expires type=DOUBLE PRECISION notnull=1 default=NULL pk=0 hidden=0
+  column 6 used_at type=DOUBLE PRECISION notnull=0 default=NULL pk=0 hidden=0
+  column 7 user_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index invitations_expires unique=0 origin=c partial=0 keys=expires:BINARY
+  index sqlite_autoindex_invitations_1 unique=1 origin=pk partial=0 keys=token_hash:BINARY
+table kb_chunks
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 kb_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 source_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 title type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 locator type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 ord type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 6 text type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 7 emb type=BLOB notnull=0 default=NULL pk=0 hidden=0
+  index kb_chunks_kb unique=0 origin=c partial=0 keys=kb_id:BINARY
+  index kb_chunks_source unique=0 origin=c partial=0 keys=source_id:BINARY
+table kb_sources
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 kb_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 kind type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 ref type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 title type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 status type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 chunks type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  column 7 bytes type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  column 8 error type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 9 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index kb_sources_kb unique=0 origin=c partial=0 keys=kb_id:BINARY
+  index sqlite_autoindex_kb_sources_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table kbx_chunks
+  column 0 chunk_id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 kb_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 source_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 doc type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 url type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 pos_start type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 6 pos_end type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 7 page type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 8 heading type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 9 disabled type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  column 10 edited type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  index kbx_chunks_kb unique=0 origin=c partial=0 keys=kb_id:BINARY
+  index kbx_chunks_src unique=0 origin=c partial=0 keys=source_id:BINARY
+table kbx_docs
+  column 0 source_id type=TEXT notnull=1 default=NULL pk=1 hidden=0
+  column 1 doc type=TEXT notnull=1 default=NULL pk=2 hidden=0
+  column 2 kb_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 type type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 date type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 5 tags type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 url type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 sig type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_kbx_docs_1 unique=1 origin=pk partial=0 keys=source_id:BINARY,doc:BINARY
+table kbx_edits
+  column 0 source_id type=TEXT notnull=1 default=NULL pk=1 hidden=0
+  column 1 doc type=TEXT notnull=1 default=NULL pk=2 hidden=0
+  column 2 ord type=INTEGER notnull=1 default=NULL pk=3 hidden=0
+  column 3 orig type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 text type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 disabled type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  index sqlite_autoindex_kbx_edits_1 unique=1 origin=pk partial=0 keys=source_id:BINARY,doc:BINARY,ord:BINARY
+table kbx_pages
+  column 0 source_id type=TEXT notnull=1 default=NULL pk=1 hidden=0
+  column 1 url type=TEXT notnull=1 default=NULL pk=2 hidden=0
+  column 2 etag type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 modified type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 hash type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 title type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 body type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 links type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 fetched type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_kbx_pages_1 unique=1 origin=pk partial=0 keys=source_id:BINARY,url:BINARY
+table kbx_sources
+  column 0 source_id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 kb_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 tags type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 options type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 watch type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  column 5 state type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_kbx_sources_1 unique=1 origin=pk partial=0 keys=source_id:BINARY
+table kbx_temp
+  column 0 kb_id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 chat_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 user_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 name type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 created type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index kbx_temp_chat unique=0 origin=c partial=0 keys=chat_id:BINARY
+  index sqlite_autoindex_kbx_temp_1 unique=1 origin=pk partial=0 keys=kb_id:BINARY
+table kbx_testsets
+  column 0 kb_id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 2 items type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 runs type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_kbx_testsets_1 unique=1 origin=pk partial=0 keys=kb_id:BINARY
+table kv
+  column 0 k type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 v type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_kv_1 unique=1 origin=pk partial=0 keys=k:BINARY
+table mcpx_audit
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 ts type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 2 user_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 key_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 method type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 tool type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 ok type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 7 ms type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 8 detail type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index mcpx_audit_user unique=0 origin=c partial=0 keys=user_id:BINARY,ts:BINARY
+table mcpx_files
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 name type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 mime type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 size type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 5 ts type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 6 source type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index mcpx_files_user unique=0 origin=c partial=0 keys=user_id:BINARY,ts:BINARY
+  index sqlite_autoindex_mcpx_files_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table mcpx_pins
+  column 0 server type=TEXT notnull=1 default=NULL pk=1 hidden=0
+  column 1 tool type=TEXT notnull=1 default=NULL pk=2 hidden=0
+  column 2 hash type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 pending_hash type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 pending_desc type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 first_seen type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 6 approved type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 7 changed type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_mcpx_pins_1 unique=1 origin=pk partial=0 keys=server:BINARY,tool:BINARY
+table mcpx_serve
+  column 0 user_id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 enabled type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  column 2 tools type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_mcpx_serve_1 unique=1 origin=pk partial=0 keys=user_id:BINARY
+table mx_arena
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 3 prompt type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 model_left type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 model_right type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 answer_left type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 answer_right type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 vote type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 9 voted_ts type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index mx_arena_user unique=0 origin=c partial=0 keys=user_id:BINARY,ts:BINARY
+  index sqlite_autoindex_mx_arena_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table mx_bench
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 2 user_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 model type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 quant type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 load_s type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 6 ttft_short type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 7 pp_short type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 8 tg_short type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 9 ttft_long type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 10 pp_long type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 11 tg_long type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 12 prompt_tokens_long type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 13 peak_bytes type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 14 ok type=INTEGER notnull=1 default=1 pk=0 hidden=0
+  column 15 error type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index mx_bench_model unique=0 origin=c partial=0 keys=model:BINARY,ts:BINARY
+table mx_events
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 2 kind type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 model type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 detail type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index mx_events_ts unique=0 origin=c partial=0 keys=ts:BINARY
+table mx_loads
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 2 model type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 provider type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 context type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 5 loaded_at type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 6 est_raw type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 7 measured type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  index mx_loads_model unique=0 origin=c partial=0 keys=model:BINARY,ts:BINARY
+table mx_notes
+  column 0 user_id type=TEXT notnull=1 default=NULL pk=1 hidden=0
+  column 1 model type=TEXT notnull=1 default=NULL pk=2 hidden=0
+  column 2 favorite type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  column 3 tags type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 note type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 alias type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_mx_notes_1 unique=1 origin=pk partial=0 keys=user_id:BINARY,model:BINARY
+table oidc_states
+  column 0 state_hash type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 provider type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 nonce type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 code_verifier type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 next_url type=TEXT notnull=1 default='/' pk=0 hidden=0
+  column 5 created type=DOUBLE PRECISION notnull=1 default=NULL pk=0 hidden=0
+  index oidc_states_created unique=0 origin=c partial=0 keys=created:BINARY
+  index sqlite_autoindex_oidc_states_1 unique=1 origin=pk partial=0 keys=state_hash:BINARY
+table permission_rules
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 effect type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 tool type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 pattern type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 5 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  index permission_rules_user unique=0 origin=c partial=0 keys=user_id:BINARY
+table prompts
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 title type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 text type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 tags type=TEXT notnull=1 default='[]' pk=0 hidden=0
+  column 5 shared type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  column 6 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 7 updated type=REAL notnull=1 default=NULL pk=0 hidden=0
+  index prompts_user unique=0 origin=c partial=0 keys=user_id:BINARY,updated:BINARY
+  index sqlite_autoindex_prompts_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table rate_events
+  column 0 bucket type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 1 ts type=DOUBLE PRECISION notnull=1 default=NULL pk=0 hidden=0
+  index rate_events_bucket_ts unique=0 origin=c partial=0 keys=bucket:BINARY,ts:BINARY
+  index rate_events_ts unique=0 origin=c partial=0 keys=ts:BINARY
+table replies
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 session_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 2 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 3 agent_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 agent_name type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 model type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 provider type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 subagent type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 step type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 9 prompt_tokens type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 10 cached_tokens type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 11 output_tokens type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 12 tps type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 13 prompt_tps type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 14 ttft type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 15 elapsed type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 16 context_size type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 17 context_used type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 18 memory_gb type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 19 finish_reason type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 20 tool_calls type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  column 21 error type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 22 user_id type=TEXT notnull=1 default='owner' pk=0 hidden=0
+  column 23 channel type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 24 end_user type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 25 queue_wait type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index insight_replies_model_ts unique=0 origin=c partial=0 keys=model:BINARY,ts:BINARY
+  index replies_agent unique=0 origin=c partial=0 keys=agent_id:BINARY,ts:BINARY
+  index replies_session unique=0 origin=c partial=0 keys=session_id:BINARY
+  index replies_ts unique=0 origin=c partial=0 keys=ts:BINARY
+  index replies_user unique=0 origin=c partial=0 keys=user_id:BINARY,ts:BINARY
+  trigger usage_ledger_replies sql=CREATE TRIGGER usage_ledger_replies AFTER INSERT ON replies BEGIN INSERT OR IGNORE INTO usage_ledger (user_id, bucket) VALUES (COALESCE(NEW.user_id, 'owner'), CAST(COALESCE(NEW.ts, CAST(strftime('%s','now') AS REAL)) / 3600 AS INTEGER)); UPDATE usage_ledger SET tokens = tokens + MAX(0, COALESCE(NEW.prompt_tokens, 0)) + MAX(0, COALESCE(NEW.output_tokens, 0)) WHERE user_id = COALESCE(NEW.user_id, 'owner') AND bucket = CAST(COALESCE(NEW.ts, CAST(strftime('%s','now') AS REAL)) / 3600 AS INTEGER); END
+table runs_batches
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 title type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 4 total type=INTEGER notnull=1 default=NULL pk=0 hidden=0
+  column 5 columns type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 inputs type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_runs_batches_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table runs_events
+  column 0 run_id type=TEXT notnull=1 default=NULL pk=1 hidden=0
+  column 1 seq type=INTEGER notnull=1 default=NULL pk=2 hidden=0
+  column 2 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 3 data type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_runs_events_1 unique=1 origin=pk partial=0 keys=run_id:BINARY,seq:BINARY
+table runs_runs
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 kind type=TEXT notnull=1 default='run' pk=0 hidden=0
+  column 3 title type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 session_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 model type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 agent_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 mode type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 status type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 9 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 10 started type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 11 finished type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 12 prompt_tokens type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  column 13 output_tokens type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  column 14 summary type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 15 result type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 16 error type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 17 spec type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 18 pending type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 19 batch_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 20 batch_index type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 21 schedule_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 22 retry_of type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 23 last_seq type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  column 24 seen type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  index runs_runs_batch unique=0 origin=c partial=0 keys=batch_id:BINARY,batch_index:BINARY
+  index runs_runs_sched unique=0 origin=c partial=0 keys=schedule_id:BINARY,created:BINARY
+  index runs_runs_status unique=0 origin=c partial=0 keys=status:BINARY
+  index runs_runs_user unique=0 origin=c partial=0 keys=user_id:BINARY,created:BINARY
+  index sqlite_autoindex_runs_runs_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table runs_schedules
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 name type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 prompt type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 model type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 agent_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 cwd type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 mode type=TEXT notnull=1 default='ask' pk=0 hidden=0
+  column 8 schedule type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 9 tz type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 10 preapproved type=TEXT notnull=1 default='[]' pk=0 hidden=0
+  column 11 enabled type=INTEGER notnull=1 default=1 pk=0 hidden=0
+  column 12 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 13 next_run type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 14 last_run type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 15 last_run_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 16 last_status type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 17 missed type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  column 18 session_mode type=TEXT notnull=1 default='new' pk=0 hidden=0
+  index runs_schedules_user unique=0 origin=c partial=0 keys=user_id:BINARY
+  index sqlite_autoindex_runs_schedules_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table selftools_audit
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 2 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 via type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 agent_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 session_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 tool type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 target type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 outcome type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 9 summary type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index selftools_audit_user unique=0 origin=c partial=0 keys=user_id:BINARY,ts:BINARY
+table selftools_prefs
+  column 0 user_id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 app type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 2 mcp type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 mcp_destructive type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  column 4 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_selftools_prefs_1 unique=1 origin=pk partial=0 keys=user_id:BINARY
+table sessions
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 title type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 2 agent_id type=TEXT notnull=1 default='default' pk=0 hidden=0
+  column 3 agent_name type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 model type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 provider type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 7 updated type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 8 message_count type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  column 9 transcript type=TEXT notnull=1 default='{}' pk=0 hidden=0
+  column 10 text type=TEXT notnull=1 default='' pk=0 hidden=0
+  column 11 user_id type=TEXT notnull=1 default='owner' pk=0 hidden=0
+  column 12 channel type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 13 end_user type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 14 origin type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 15 pinned type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  column 16 archived type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  column 17 folder type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 18 tags type=TEXT notnull=1 default='[]' pk=0 hidden=0
+  column 19 keep type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  index sessions_agent unique=0 origin=c partial=0 keys=agent_id:BINARY
+  index sessions_channel unique=0 origin=c partial=0 keys=agent_id:BINARY,channel:BINARY,updated:BINARY
+  index sessions_sidebar unique=0 origin=c partial=0 keys=user_id:BINARY,archived:BINARY,pinned:BINARY,updated:BINARY
+  index sessions_updated unique=0 origin=c partial=0 keys=updated:BINARY
+  index sessions_user unique=0 origin=c partial=0 keys=user_id:BINARY,updated:BINARY
+  index sqlite_autoindex_sessions_1 unique=1 origin=pk partial=0 keys=id:BINARY
+table st_env
+  column 0 agent_id type=TEXT notnull=1 default=NULL pk=1 hidden=0
+  column 1 env type=TEXT notnull=1 default=NULL pk=2 hidden=0
+  column 2 version type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 3 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 4 updated_by type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_st_env_1 unique=1 origin=pk partial=0 keys=agent_id:BINARY,env:BINARY
+table st_env_history
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 agent_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 env type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 version type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 4 previous type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 5 action type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 ts type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 7 by type=TEXT notnull=0 default=NULL pk=0 hidden=0
+table st_env_vars
+  column 0 agent_id type=TEXT notnull=1 default=NULL pk=1 hidden=0
+  column 1 env type=TEXT notnull=1 default=NULL pk=2 hidden=0
+  column 2 data type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_st_env_vars_1 unique=1 origin=pk partial=0 keys=agent_id:BINARY,env:BINARY
+table st_guardrail_events
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 2 agent_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 user_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 session_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 channel type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 test type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  column 7 stage type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 kind type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 9 rule type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 10 action type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 11 detail type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 12 question type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index st_guardrail_events_agent unique=0 origin=c partial=0 keys=agent_id:BINARY,ts:BINARY
+table st_guardrails
+  column 0 agent_id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 config type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 3 updated_by type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_st_guardrails_1 unique=1 origin=pk partial=0 keys=agent_id:BINARY
+table st_runs
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 suite_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 agent_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 target type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 model type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 status type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 started type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 8 finished type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 9 passed type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  column 10 failed type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  column 11 total type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  column 12 results type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 13 diff type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 14 error type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_st_runs_1 unique=1 origin=pk partial=0 keys=id:BINARY
+  index st_runs_suite unique=0 origin=c partial=0 keys=suite_id:BINARY,started:BINARY
+table st_suites
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 agent_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 name type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 data type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 5 created type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 6 updated type=REAL notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_st_suites_1 unique=1 origin=pk partial=0 keys=id:BINARY
+  index st_suites_agent unique=0 origin=c partial=0 keys=agent_id:BINARY
+table threed_ledger
+  column 0 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 1 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  index threed_ledger_user unique=0 origin=c partial=0 keys=user_id:BINARY,ts:BINARY
+table threed_models
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 3 kind type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 prompt type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 model type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 source_image_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 input_file type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 preview_file type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 9 quality type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 10 steps type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 11 guidance type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 12 octree type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 13 seed type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 14 max_faces type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 15 vertices type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 16 faces type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 17 bbox type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 18 seconds type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 19 peak_rss type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 20 bytes type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 21 formats type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 22 note type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_threed_models_1 unique=1 origin=pk partial=0 keys=id:BINARY
+  index threed_models_user unique=0 origin=c partial=0 keys=user_id:BINARY,created:BINARY
+table tool_events
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 session_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 2 ts type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 3 agent_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 model type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 name type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 source type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 ok type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 8 duration type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 9 subagent type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 10 user_id type=TEXT notnull=1 default='owner' pk=0 hidden=0
+  column 11 channel type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 12 end_user type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index insight_tool_events_ts_session unique=0 origin=c partial=0 keys=session_id:BINARY,ts:BINARY
+  index insight_tool_events_user_ts unique=0 origin=c partial=0 keys=user_id:BINARY,ts:BINARY
+  index tool_events_session unique=0 origin=c partial=0 keys=session_id:BINARY
+  index tool_events_ts unique=0 origin=c partial=0 keys=ts:BINARY
+table usage_ledger
+  column 0 user_id type=TEXT notnull=1 default=NULL pk=1 hidden=0
+  column 1 bucket type=INTEGER notnull=1 default=NULL pk=2 hidden=0
+  column 2 tokens type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  column 3 images type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  index sqlite_autoindex_usage_ledger_1 unique=1 origin=pk partial=0 keys=user_id:BINARY,bucket:BINARY
+table users
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 email type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 2 name type=TEXT notnull=1 default='' pk=0 hidden=0
+  column 3 role type=TEXT notnull=1 default='user' pk=0 hidden=0
+  column 4 password_hash type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 totp_secret type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 disabled type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  column 7 created type=DOUBLE PRECISION notnull=1 default=NULL pk=0 hidden=0
+  column 8 last_login type=DOUBLE PRECISION notnull=0 default=NULL pk=0 hidden=0
+  column 9 failed_logins type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  column 10 locked_until type=DOUBLE PRECISION notnull=0 default=NULL pk=0 hidden=0
+  column 11 quota_tokens_day type=BIGINT notnull=0 default=NULL pk=0 hidden=0
+  column 12 quota_requests_min type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 13 settings type=TEXT notnull=1 default='{}' pk=0 hidden=0
+  column 14 email_verified type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  index sqlite_autoindex_users_1 unique=1 origin=pk partial=0 keys=id:BINARY
+  index sqlite_autoindex_users_2 unique=1 origin=u partial=0 keys=email:NOCASE
+  index users_created unique=0 origin=c partial=0 keys=created:BINARY
+  index users_role unique=0 origin=c partial=0 keys=role:BINARY
+table videogen_usage
+  column 0 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 1 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  index videogen_usage_user unique=0 origin=c partial=0 keys=user_id:BINARY,created:BINARY
+table videogen_videos
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 file_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 poster_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 4 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 5 prompt type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 6 negative type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 7 model type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 8 kind type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 9 width type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 10 height type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 11 frames type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 12 fps type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 13 steps type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 14 cfg type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 15 flow_shift type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 16 seed type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 17 seconds type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 18 bytes type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 19 peak_rss type=INTEGER notnull=0 default=NULL pk=0 hidden=0
+  column 20 audio type=INTEGER notnull=0 default=0 pk=0 hidden=0
+  column 21 audio_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_videogen_videos_1 unique=1 origin=pk partial=0 keys=id:BINARY
+  index videogen_videos_user unique=0 origin=c partial=0 keys=user_id:BINARY,created:BINARY
+table web_key_usage
+  column 0 key_id type=TEXT notnull=1 default=NULL pk=1 hidden=0
+  column 1 day type=TEXT notnull=1 default=NULL pk=2 hidden=0
+  column 2 requests type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  index sqlite_autoindex_web_key_usage_1 unique=1 origin=pk partial=0 keys=key_id:BINARY,day:BINARY
+table web_keys
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 agent_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 name type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 kind type=TEXT notnull=1 default='api' pk=0 hidden=0
+  column 4 prefix type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 5 key_hash type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 6 allowed_origins type=TEXT notnull=1 default='[]' pk=0 hidden=0
+  column 7 rate_per_min type=INTEGER notnull=1 default=60 pk=0 hidden=0
+  column 8 quota_per_day type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  column 9 quota_tokens_day type=INTEGER notnull=1 default=0 pk=0 hidden=0
+  column 10 expires type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 11 enabled type=INTEGER notnull=1 default=1 pk=0 hidden=0
+  column 12 created type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 13 created_by type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 14 last_used type=REAL notnull=0 default=NULL pk=0 hidden=0
+  column 15 rotated_from type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_web_keys_1 unique=1 origin=pk partial=0 keys=id:BINARY
+  index sqlite_autoindex_web_keys_2 unique=1 origin=u partial=0 keys=key_hash:BINARY
+  index web_keys_agent unique=0 origin=c partial=0 keys=agent_id:BINARY
+table ws_commands
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 project_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 name type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 description type=TEXT notnull=1 default='' pk=0 hidden=0
+  column 5 body type=TEXT notnull=1 default='' pk=0 hidden=0
+  column 6 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 7 updated type=REAL notnull=1 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_ws_commands_1 unique=1 origin=pk partial=0 keys=id:BINARY
+  index ws_commands_user unique=0 origin=c partial=0 keys=user_id:BINARY,project_id:BINARY
+table ws_memory
+  column 0 id type=INTEGER notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 project_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 text type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 source type=TEXT notnull=1 default='user' pk=0 hidden=0
+  column 5 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 6 updated type=REAL notnull=1 default=NULL pk=0 hidden=0
+  index ws_memory_user unique=0 origin=c partial=0 keys=user_id:BINARY,project_id:BINARY
+table ws_project_chats
+  column 0 session_id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 project_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 added type=REAL notnull=1 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_ws_project_chats_1 unique=1 origin=pk partial=0 keys=session_id:BINARY
+  index ws_project_chats_p unique=0 origin=c partial=0 keys=user_id:BINARY,project_id:BINARY
+table ws_projects
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 name type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 3 description type=TEXT notnull=1 default='' pk=0 hidden=0
+  column 4 icon type=TEXT notnull=1 default='folder' pk=0 hidden=0
+  column 5 color type=TEXT notnull=1 default='' pk=0 hidden=0
+  column 6 cwd type=TEXT notnull=1 default='' pk=0 hidden=0
+  column 7 instructions type=TEXT notnull=1 default='' pk=0 hidden=0
+  column 8 default_model type=TEXT notnull=1 default='' pk=0 hidden=0
+  column 9 default_agent type=TEXT notnull=1 default='' pk=0 hidden=0
+  column 10 default_mode type=TEXT notnull=1 default='' pk=0 hidden=0
+  column 11 knowledge type=TEXT notnull=1 default='[]' pk=0 hidden=0
+  column 12 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 13 updated type=REAL notnull=1 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_ws_projects_1 unique=1 origin=pk partial=0 keys=id:BINARY
+  index ws_projects_user unique=0 origin=c partial=0 keys=user_id:BINARY
+table ws_skills
+  column 0 id type=TEXT notnull=0 default=NULL pk=1 hidden=0
+  column 1 user_id type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 2 project_id type=TEXT notnull=0 default=NULL pk=0 hidden=0
+  column 3 name type=TEXT notnull=1 default=NULL pk=0 hidden=0
+  column 4 description type=TEXT notnull=1 default='' pk=0 hidden=0
+  column 5 allowed_tools type=TEXT notnull=1 default='[]' pk=0 hidden=0
+  column 6 body type=TEXT notnull=1 default='' pk=0 hidden=0
+  column 7 enabled type=INTEGER notnull=1 default=1 pk=0 hidden=0
+  column 8 created type=REAL notnull=1 default=NULL pk=0 hidden=0
+  column 9 updated type=REAL notnull=1 default=NULL pk=0 hidden=0
+  index sqlite_autoindex_ws_skills_1 unique=1 origin=pk partial=0 keys=id:BINARY
+  index ws_skills_user unique=0 origin=c partial=0 keys=user_id:BINARY,project_id:BINARY

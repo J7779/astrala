@@ -1,0 +1,58 @@
+# Astrala 3.0 behind Caddy: automatic HTTPS (Let's Encrypt / ZeroSSL), HTTP->HTTPS redirect,
+# HTTP/2 + HTTP/3, streaming-friendly reverse proxy.
+#
+# Environment (defaults in braces):
+#   ASTRALA_DOMAIN    public host name, e.g. ai.example.com   {localhost}
+#   ASTRALA_UPSTREAM  where Astrala listens                    {127.0.0.1:8080}
+#   ASTRALA_MAX_BODY  largest request body (= server.max_body_mb)  {25MB}
+#
+# Astrala must list Caddy's address in server.trusted_proxies (127.0.0.1 when Caddy runs on the
+# same machine, else exactly its address) and have public_url = https://<ASTRALA_DOMAIN>.
+#
+#   caddy run --config deploy/Caddyfile            (foreground)
+#   caddy validate --config deploy/Caddyfile
+#
+# Security headers (CSP, HSTS, X-Frame-Options, …) are set by Astrala itself; do not add a
+# second, conflicting set here.
+
+{$ASTRALA_DOMAIN:localhost} {
+	request_body {
+		max_size {$ASTRALA_MAX_BODY:25MB}
+	}
+
+	# Streaming endpoints: chat and compaction (Server-Sent Events), the published-agent API
+	# and the OpenAI-compatible API. Flush every chunk immediately, never buffer or compress,
+	# allow long answers.
+	@stream path /api/chat /api/compact /api/pub/* /v1/*
+	handle @stream {
+		reverse_proxy {$ASTRALA_UPSTREAM:127.0.0.1:8080} {
+			flush_interval -1
+			# Caddy sets X-Forwarded-For / -Proto / -Host itself and replaces client-supplied
+			# values (Caddy has no trusted_proxies of its own), which is what Astrala relies on.
+			header_up X-Forwarded-Host {host}
+			transport http {
+				dial_timeout 10s
+				response_header_timeout 3600s
+				read_timeout 3600s
+				write_timeout 3600s
+			}
+		}
+	}
+
+	# Everything else (pages, static files, JSON API, uploads, sign-in callbacks).
+	handle {
+		encode zstd gzip
+		reverse_proxy {$ASTRALA_UPSTREAM:127.0.0.1:8080} {
+			header_up X-Forwarded-Host {host}
+			transport http {
+				dial_timeout 10s
+				response_header_timeout 300s
+			}
+		}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

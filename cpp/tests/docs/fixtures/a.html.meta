@@ -1,0 +1,9 @@
+kind=html
+truncated=0
+index_type=html
+index_title=T & Co
+readable_title=T & Co
+readable_links=http://example.com/x
+readable_canonical=/c
+readable_robots=noindex, follow
+fetch_title=T & Co

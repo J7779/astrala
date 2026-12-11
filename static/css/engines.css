@@ -1,0 +1,53 @@
+/* Settings → Engines and open source (static/js/settings/engines.js) */
+.eng-sec .eng-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.eng-sec .eng-search { flex: 1 1 200px; min-width: 0; }
+.eng-sec .eng-group { display: flex; flex-direction: column; gap: 8px; }
+.eng-sec .eng-group > h3 { margin: 0; }
+.eng-sec .eng-rows { gap: 6px; }
+.eng-sec .eng-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 8px 12px; align-items: center;
+  padding: 10px 12px; border-radius: var(--shape-m, 12px); background: var(--surface-container, rgba(127, 127, 127, .08)); }
+.eng-sec .eng-name { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.eng-sec .eng-lic, .eng-sec .eng-core { font-size: 11px; padding: 1px 6px; border-radius: var(--shape-full, 999px);
+  border: 1px solid var(--outline-variant, rgba(127, 127, 127, .4)); color: var(--on-surface-variant, inherit); }
+.eng-sec .eng-core { border-color: var(--warning, #b80); color: var(--warning, inherit); margin-left: 4px; }
+.eng-sec .eng-vers { font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
+.eng-sec code, .eng-preview code { font-family: var(--font-mono, monospace); }
+.eng-sec .eng-vers code { font-size: 12px; }
+.eng-sec .eng-chip { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: var(--shape-full, 999px);
+  background: var(--primary-container, rgba(80, 120, 255, .2)); color: var(--on-primary-container, inherit); }
+.eng-sec .eng-err { color: var(--error, #c33); }
+.eng-sec .eng-actions { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.eng-sec .eng-pick { max-width: 170px; }
+.eng-sec .eng-banner, .eng-preview .eng-banner { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 12px; border-radius: var(--shape-m, 12px); font-size: 14px; }
+.eng-banner.info { background: var(--secondary-container, rgba(127, 127, 127, .12)); color: var(--on-secondary-container, inherit); }
+.eng-banner.error { background: var(--error-container, rgba(200, 50, 50, .12)); color: var(--on-error-container, inherit); }
+.eng-banner > span { flex: 1 1 200px; }
+.eng-sec .eng-job { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--shape-l, 16px);
+  border: 1px solid var(--outline-variant, rgba(127, 127, 127, .3)); background: var(--surface-low, transparent); }
+.eng-sec .eng-job-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.eng-sec .eng-job.done .eng-job-head .ms { color: var(--success, #2a7); }
+.eng-sec .eng-job.failed .eng-job-head .ms, .eng-sec .eng-job.rolled_back .eng-job-head .ms { color: var(--error, #c33); }
+.eng-sec .eng-state { margin-left: auto; font-size: 12px; opacity: .8; }
+.eng-sec .eng-log { max-height: 220px; overflow: auto; font-family: var(--font-mono, monospace); font-size: 12px; white-space: pre-wrap;
+  background: var(--code-bg, rgba(127, 127, 127, .1)); color: var(--code-fg, inherit); padding: 8px; border-radius: var(--shape-s, 8px); margin: 6px 0 0; }
+.eng-sec .eng-rts { gap: 4px; }
+.eng-sec .eng-rt { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 6px 8px; border-radius: var(--shape-s, 8px); cursor: pointer; }
+.eng-sec .eng-rt:hover { background: var(--surface-high, rgba(127, 127, 127, .08)); }
+.eng-table-wrap { overflow-x: auto; max-width: 100%; }
+.eng-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.eng-table th { text-align: left; font-weight: 600; padding: 4px 6px; border-bottom: 1px solid var(--outline-variant, rgba(127, 127, 127, .3)); }
+.eng-table td { padding: 4px 6px; vertical-align: top; border-bottom: 1px solid var(--outline-variant, rgba(127, 127, 127, .15)); }
+.eng-table .nowrap { white-space: nowrap; }
+.eng-table tr.core td { color: var(--warning, inherit); }
+.eng-preview .eng-fromto { display: flex; gap: 8px; align-items: center; font-size: 16px; }
+.eng-preview .eng-confirm { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+@media (max-width: 640px) {
+  .eng-sec .eng-row { grid-template-columns: minmax(0, 1fr); }
+  .eng-sec .eng-actions { justify-content: flex-start; }
+}
+
+/* About & open source: first-run llama.cpp card and the maintainer disclosure */
+.eng-sec .eng-setup { padding: 14px 16px; }
+.eng-sec .eng-maint { border: 1px dashed var(--outline-variant, #8884); border-radius: 12px; padding: 8px 12px; }
+.eng-sec .eng-maint > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 600; padding: 4px 0; }
+.eng-sec .eng-maint[open] > summary { margin-bottom: 10px; }

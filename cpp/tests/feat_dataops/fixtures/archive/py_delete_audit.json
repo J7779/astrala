@@ -1,0 +1,42 @@
+{
+ "schema": [
+  "\nCREATE TABLE IF NOT EXISTS act_secrets (\n    id TEXT PRIMARY KEY,\n    scope TEXT NOT NULL,              -- user | deployment\n    owner TEXT NOT NULL,              -- account id ('*' for deployment secrets)\n    name TEXT NOT NULL,\n    blob BLOB NOT NULL,               -- nonce(12) || AES-GCM ciphertext\n    last4 TEXT,\n    created REAL, updated REAL, used REAL, short INTEGER DEFAULT 0,   -- short: too short to be masked in results\n    UNIQUE(scope, owner, name)\n);\nCREATE TABLE IF NOT EXISTS act_audit (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    ts REAL, user_id TEXT, kind TEXT, target TEXT, detail TEXT\n);\nCREATE INDEX IF NOT EXISTS act_audit_user ON act_audit(user_id, ts);\n"
+ ],
+ "secrets": [
+  {
+   "id": "s1",
+   "scope": "user",
+   "owner": "u2",
+   "name": "A"
+  },
+  {
+   "id": "s2",
+   "scope": "user",
+   "owner": "u2",
+   "name": "B"
+  },
+  {
+   "id": "s3",
+   "scope": "user",
+   "owner": "u1",
+   "name": "C"
+  },
+  {
+   "id": "s4",
+   "scope": "deployment",
+   "owner": "*",
+   "name": "D"
+  }
+ ],
+ "rows": [
+  {
+   "user_id": "u2",
+   "kind": "secret.delete_all",
+   "target": "user:u2",
+   "detail": "2 secrets"
+  }
+ ],
+ "counts": {
+  "act_secrets": 2
+ }
+}

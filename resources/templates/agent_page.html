@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>{{ title }}</title>
+<link rel="icon" href="{{ agent.icon or '/static/brand/favicon.svg' }}">
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/publish.css">
+</head>
+<body class="pc{% if embed %} pc-embed{% endif %}" data-config="{{ config_json }}"{% if agent_accent %} style="--pc-accent: {{ agent_accent }}; --pc-on-accent: {{ agent_on_accent }}"{% endif %}>
+<div class="pc-shell">
+  <header class="pc-head">
+    {% if agent.icon %}
+    <img class="pc-avatar" src="{{ agent.icon }}" alt="" width="36" height="36">
+    {% else %}
+    <span class="pc-avatar pc-initial" aria-hidden="true">{{ initial }}</span>
+    {% endif %}
+    <div class="pc-title">
+      <h1>{{ agent.name }}</h1>
+      {% if agent.description %}<p>{{ agent.description }}</p>{% endif %}
+    </div>
+    <button type="button" class="pc-icon-btn" id="pc-new" title="New conversation" aria-label="New conversation"><span class="ms" aria-hidden="true">add</span></button>
+    {% if embed %}
+    <button type="button" class="pc-icon-btn" id="pc-close" title="Close" aria-label="Close chat"><span class="ms" aria-hidden="true">close</span></button>
+    {% endif %}
+  </header>
+  <main class="pc-log" id="pc-log" aria-live="polite" aria-label="Conversation">
+    <section class="pc-welcome" id="pc-welcome">
+      {% if agent.greeting %}<p class="pc-greeting">{{ agent.greeting }}</p>{% else %}<p class="pc-greeting">Hi! How can I help?</p>{% endif %}
+      <div class="pc-starters" id="pc-starters"></div>
+    </section>
+  </main>
+  <form class="pc-form" id="pc-form" autocomplete="off">
+    <textarea id="pc-input" rows="1" maxlength="16000" placeholder="{{ agent.placeholder }}" aria-label="Message"></textarea>
+    <button type="submit" class="pc-send" id="pc-send" title="Send" aria-label="Send"><span class="ms" aria-hidden="true">arrow_upward</span></button>
+  </form>
+  <p class="pc-foot">Replies are written by AI and can be wrong.</p>
+</div>
+<script type="module" src="/static/js/pub-chat.js" nonce="{{ nonce }}"></script>
+</body>
+</html>

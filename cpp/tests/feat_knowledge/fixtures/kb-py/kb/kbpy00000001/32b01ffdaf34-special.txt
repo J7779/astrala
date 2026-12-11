@@ -1,0 +1,1 @@
+The emergency code is KST-7741. Call it when the dome motor jams.

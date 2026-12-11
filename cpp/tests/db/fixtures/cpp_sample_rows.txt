@@ -1,0 +1,6 @@
+kv|{"from":"cpp","n":1}
+replies|cpp-user|cpp-model|7|3
+usage|10
+kb|chunk from C++ é|0000803F0000004000004040|0
+session|Hello from Python é
+ok

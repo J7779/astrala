@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"{% if accent %} style="--brand-accent: {{ accent }}; --brand-on-accent: {{ on_accent }}"{% endif %}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="same-origin">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}{{ title }}{% endblock %} · {{ app_name }}</title>
+<link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/pages.css">
+</head>
+<body class="page">
+<main class="page-card">
+  <header class="page-brand">
+    {% if logo %}
+    <img class="page-logo" src="{{ logo }}" alt="" width="44" height="44">
+    {% else %}
+    <img class="page-logo page-mark" src="/static/brand/mark.svg" alt="" width="44" height="44">
+    {% endif %}
+    <span class="page-name">{{ app_name }}</span>
+  </header>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

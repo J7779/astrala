@@ -1,0 +1,168 @@
+{
+ "safe_config": [
+  [
+   "core.hooksPath",
+   "/dev/null"
+  ],
+  [
+   "core.fsmonitor",
+   "false"
+  ],
+  [
+   "core.pager",
+   "cat"
+  ],
+  [
+   "core.editor",
+   "true"
+  ],
+  [
+   "sequence.editor",
+   "true"
+  ],
+  [
+   "core.sshCommand",
+   "false"
+  ],
+  [
+   "core.askPass",
+   "true"
+  ],
+  [
+   "credential.helper",
+   ""
+  ],
+  [
+   "protocol.allow",
+   "never"
+  ],
+  [
+   "commit.gpgSign",
+   "false"
+  ],
+  [
+   "tag.gpgSign",
+   "false"
+  ],
+  [
+   "gpg.program",
+   "false"
+  ],
+  [
+   "log.showSignature",
+   "false"
+  ],
+  [
+   "core.untrackedCache",
+   "false"
+  ],
+  [
+   "submodule.recurse",
+   "false"
+  ],
+  [
+   "diff.submodule",
+   "short"
+  ],
+  [
+   "status.submoduleSummary",
+   "false"
+  ],
+  [
+   "color.ui",
+   "false"
+  ],
+  [
+   "core.quotePath",
+   "false"
+  ],
+  [
+   "core.alternateRefsCommand",
+   ""
+  ],
+  [
+   "core.gitProxy",
+   ""
+  ],
+  [
+   "diff.renames",
+   "true"
+  ],
+  [
+   "advice.detachedHead",
+   "false"
+  ],
+  [
+   "diff.ignoreSubmodules",
+   "all"
+  ],
+  [
+   "diff.external",
+   ""
+  ],
+  [
+   "gc.auto",
+   "0"
+  ],
+  [
+   "maintenance.auto",
+   "false"
+  ],
+  [
+   "fetch.recurseSubmodules",
+   "false"
+  ],
+  [
+   "push.recurseSubmodules",
+   "no"
+  ],
+  [
+   "interactive.diffFilter",
+   ""
+  ]
+ ],
+ "global_keep": [
+  "user.name",
+  "user.email",
+  "core.excludesFile",
+  "core.autocrlf",
+  "core.eol",
+  "core.safecrlf",
+  "core.precomposeUnicode",
+  "core.ignoreCase",
+  "init.defaultBranch"
+ ],
+ "diff_flags": [
+  "--no-ext-diff",
+  "--no-textconv",
+  "--no-color",
+  "-M",
+  "--src-prefix=a/",
+  "--dst-prefix=b/",
+  "--ignore-submodules=all"
+ ],
+ "env": {
+  "PATH": "<inherit>",
+  "HOME": "<inherit>",
+  "TMPDIR": "<inherit>",
+  "USER": "<inherit>",
+  "LOGNAME": "<inherit>",
+  "LC_ALL": "C",
+  "LANG": "C",
+  "GIT_TERMINAL_PROMPT": "0",
+  "GIT_CONFIG_NOSYSTEM": "1",
+  "GIT_CONFIG_GLOBAL": "/dev/null",
+  "GIT_PAGER": "cat",
+  "PAGER": "cat",
+  "GIT_EDITOR": "true",
+  "GIT_SEQUENCE_EDITOR": "true",
+  "GIT_ASKPASS": "true",
+  "SSH_ASKPASS": "true",
+  "GIT_OPTIONAL_LOCKS": "0",
+  "GIT_LITERAL_PATHSPECS": "1",
+  "GIT_NO_REPLACE_OBJECTS": "1",
+  "GIT_ATTR_NOSYSTEM": "1",
+  "GIT_MERGE_AUTOEDIT": "no"
+ },
+ "env_nonliteral": null
+}

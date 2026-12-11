@@ -1,0 +1,3677 @@
+{
+"producer": "jinja2 3.1.6 / transformers 5.26.0 via gen_features.py (NP-05 scratchpad); strftime_now fixed at 2026-12-09 14:05:09",
+"context": {
+"messages": [
+{
+"role": "system",
+"content": "sys"
+},
+{
+"role": "user",
+"content": "hi"
+},
+{
+"role": "assistant",
+"content": "yo"
+}
+],
+"x": 5,
+"y": 2.5,
+"z": -3,
+"big": 999999,
+"s": "Hello World",
+"sp": "  pad me  ",
+"l": [
+3,
+1,
+2
+],
+"ls": [
+"b",
+"A",
+"c",
+"a"
+],
+"d": {
+"b": 1,
+"a": 2,
+"C": 3
+},
+"n": null,
+"t": true,
+"f": false,
+"e": "",
+"el": [],
+"ed": {},
+"u": "héllo wörld ß ǅ ΣΑΣ",
+"nested": {
+"a": {
+"b": [
+10,
+{
+"c": "deep"
+}
+]
+}
+},
+"users": [
+{
+"name": "bob",
+"age": 30,
+"city": "NY"
+},
+{
+"name": "Al",
+"age": 25,
+"city": "ny"
+},
+{
+"name": "cy",
+"age": 30,
+"city": "LA"
+}
+],
+"tools": [
+{
+"type": "function",
+"function": {
+"name": "f",
+"parameters": {
+"type": "object",
+"properties": {
+"a": {
+"type": "string"
+}
+}
+}
+}
+}
+],
+"fl": 3.14159,
+"neg0": -0.0,
+"huge": 1e+20,
+"tiny": 1e-07,
+"pairs": [
+[
+"a",
+1
+],
+[
+"b",
+2
+]
+],
+"txt": "line1\nline2\n\nline4",
+"html": "<a href='x'>&</a>",
+"q": "it's \"quoted\"",
+"num_s": "42",
+"flt_s": "3.75",
+"bad_s": "x1",
+"items": {
+"items": 1,
+"keys": 2
+}
+},
+"cases": [
+{
+"id": 0,
+"template": "",
+"env": "bounded",
+"out": ""
+},
+{
+"id": 1,
+"template": "plain text",
+"env": "bounded",
+"out": "plain text"
+},
+{
+"id": 2,
+"template": "{{ 1 }}",
+"env": "bounded",
+"out": "1"
+},
+{
+"id": 3,
+"template": "{{ -1 }}",
+"env": "bounded",
+"out": "-1"
+},
+{
+"id": 4,
+"template": "{{ 1.5 }}",
+"env": "bounded",
+"out": "1.5"
+},
+{
+"id": 5,
+"template": "{{ 1e3 }}",
+"env": "bounded",
+"out": "1000.0"
+},
+{
+"id": 6,
+"template": "{{ 1_000 }}",
+"env": "bounded",
+"out": "1000"
+},
+{
+"id": 7,
+"template": "{{ 0x1F }}",
+"env": "bounded",
+"out": "31"
+},
+{
+"id": 8,
+"template": "{{ 0o17 }}",
+"env": "bounded",
+"out": "15"
+},
+{
+"id": 9,
+"template": "{{ 0b101 }}",
+"env": "bounded",
+"out": "5"
+},
+{
+"id": 10,
+"template": "{{ 1.0 }}",
+"env": "bounded",
+"out": "1.0"
+},
+{
+"id": 11,
+"template": "{{ .5 }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected '.'"
+},
+{
+"id": 12,
+"template": "{{ 2.5e-3 }}",
+"env": "bounded",
+"out": "0.0025"
+},
+{
+"id": 13,
+"template": "{{ 1e16 }}",
+"env": "bounded",
+"out": "1e+16"
+},
+{
+"id": 14,
+"template": "{{ 123456789012.0 }}",
+"env": "bounded",
+"out": "123456789012.0"
+},
+{
+"id": 15,
+"template": "{{ 'a' 'b' }}",
+"env": "bounded",
+"out": "ab"
+},
+{
+"id": 16,
+"template": "{{ \"dq\" }}",
+"env": "bounded",
+"out": "dq"
+},
+{
+"id": 17,
+"template": "{{ 'esc\\n\\t\\\\' }}",
+"env": "bounded",
+"out": "esc\n\t\\"
+},
+{
+"id": 18,
+"template": "{{ 'uni\\u00e9\\U0001F600\\x41' }}",
+"env": "bounded",
+"out": "unié😀A"
+},
+{
+"id": 19,
+"template": "{{ 'oct\\101' }}",
+"env": "bounded",
+"out": "octA"
+},
+{
+"id": 20,
+"template": "{{ 'bad\\q' }}",
+"env": "bounded",
+"out": "bad\\q"
+},
+{
+"id": 21,
+"template": "{{ true }}{{ True }}{{ false }}",
+"env": "bounded",
+"out": "TrueTrueFalse"
+},
+{
+"id": 22,
+"template": "{{ none }}{{ None }}",
+"env": "bounded",
+"out": "NoneNone"
+},
+{
+"id": 23,
+"template": "{{ [1, 'a', none] }}",
+"env": "bounded",
+"out": "[1, 'a', None]"
+},
+{
+"id": 24,
+"template": "{{ (1,) }}",
+"env": "bounded",
+"out": "(1,)"
+},
+{
+"id": 25,
+"template": "{{ () }}",
+"env": "bounded",
+"out": "()"
+},
+{
+"id": 26,
+"template": "{{ (1, 2) }}",
+"env": "bounded",
+"out": "(1, 2)"
+},
+{
+"id": 27,
+"template": "{{ {'a': 1, 2: 'b'} }}",
+"env": "bounded",
+"out": "{'a': 1, 2: 'b'}"
+},
+{
+"id": 28,
+"template": "{{ {} }}",
+"env": "bounded",
+"out": "{}"
+},
+{
+"id": 29,
+"template": "{{ [] }}",
+"env": "bounded",
+"out": "[]"
+},
+{
+"id": 30,
+"template": "{{ [1, [2, [3]]] }}",
+"env": "bounded",
+"out": "[1, [2, [3]]]"
+},
+{
+"id": 31,
+"template": "a\n{% if true %}\nb\n{% endif %}\nc",
+"env": "bounded",
+"out": "a\nb\nc"
+},
+{
+"id": 32,
+"template": "  {% if true %}x{% endif %}  \n  y",
+"env": "bounded",
+"out": "x  \n  y"
+},
+{
+"id": 33,
+"template": "a  {%- if true -%}  b  {%- endif -%}  c",
+"env": "bounded",
+"out": "abc"
+},
+{
+"id": 34,
+"template": "a {{- 'b' -}} c",
+"env": "bounded",
+"out": "abc"
+},
+{
+"id": 35,
+"template": "x\n  {%+ if true %}y{% endif %}",
+"env": "bounded",
+"out": "x\n  y"
+},
+{
+"id": 36,
+"template": "x\n  {% if true +%}\ny{% endif %}",
+"env": "bounded",
+"out": "x\n\ny"
+},
+{
+"id": 37,
+"template": "{# comment #}a",
+"env": "bounded",
+"out": "a"
+},
+{
+"id": 38,
+"template": "a{#- comment -#}  b",
+"env": "bounded",
+"out": "ab"
+},
+{
+"id": 39,
+"template": "line\n  {# c #}\nnext",
+"env": "bounded",
+"out": "line\nnext"
+},
+{
+"id": 40,
+"template": "{% raw %}{{ not rendered }}{% endraw %}",
+"env": "bounded",
+"out": "{{ not rendered }}"
+},
+{
+"id": 41,
+"template": "a\n  {% raw %}x{% endraw %}\nb",
+"env": "bounded",
+"out": "a\nxb"
+},
+{
+"id": 42,
+"template": "{%- raw -%}  raw  {%- endraw -%}",
+"env": "bounded",
+"out": "raw"
+},
+{
+"id": 43,
+"template": "trailing newline\n",
+"env": "bounded",
+"out": "trailing newline"
+},
+{
+"id": 44,
+"template": "two newlines\n\n",
+"env": "bounded",
+"out": "two newlines\n"
+},
+{
+"id": 45,
+"template": "crlf\r\nline\r\n",
+"env": "bounded",
+"out": "crlf\nline"
+},
+{
+"id": 46,
+"template": "cr\rline",
+"env": "bounded",
+"out": "cr\nline"
+},
+{
+"id": 47,
+"template": "{{ 'x' }}\n",
+"env": "bounded",
+"out": "x"
+},
+{
+"id": 48,
+"template": "{% if true %}\n\n{% endif %}",
+"env": "bounded",
+"out": "\n"
+},
+{
+"id": 49,
+"template": "a{% if false %}x{% else %}y{% endif %}b",
+"env": "bounded",
+"out": "ayb"
+},
+{
+"id": 50,
+"template": "{{ x }}{{ y }}{{ z }}",
+"env": "bounded",
+"out": "52.5-3"
+},
+{
+"id": 51,
+"template": "{{ s }}",
+"env": "bounded",
+"out": "Hello World"
+},
+{
+"id": 52,
+"template": "{{ n }}",
+"env": "bounded",
+"out": "None"
+},
+{
+"id": 53,
+"template": "{{ t }} {{ f }}",
+"env": "bounded",
+"out": "True False"
+},
+{
+"id": 54,
+"template": "{{ l }}",
+"env": "bounded",
+"out": "[3, 1, 2]"
+},
+{
+"id": 55,
+"template": "{{ d }}",
+"env": "bounded",
+"out": "{'b': 1, 'a': 2, 'C': 3}"
+},
+{
+"id": 56,
+"template": "{{ nested }}",
+"env": "bounded",
+"out": "{'a': {'b': [10, {'c': 'deep'}]}}"
+},
+{
+"id": 57,
+"template": "{{ users[0] }}",
+"env": "bounded",
+"out": "{'name': 'bob', 'age': 30, 'city': 'NY'}"
+},
+{
+"id": 58,
+"template": "{{ u }}",
+"env": "bounded",
+"out": "héllo wörld ß ǅ ΣΑΣ"
+},
+{
+"id": 59,
+"template": "{{ q }}",
+"env": "bounded",
+"out": "it's \"quoted\""
+},
+{
+"id": 60,
+"template": "{{ [q] }}",
+"env": "bounded",
+"out": "['it\\'s \"quoted\"']"
+},
+{
+"id": 61,
+"template": "{{ html }}",
+"env": "bounded",
+"out": "<a href='x'>&</a>"
+},
+{
+"id": 62,
+"template": "{{ huge }} {{ tiny }} {{ neg0 }} {{ fl }}",
+"env": "bounded",
+"out": "1e+20 1e-07 -0.0 3.14159"
+},
+{
+"id": 63,
+"template": "{{ 1/3 }}",
+"env": "bounded",
+"out": "0.3333333333333333"
+},
+{
+"id": 64,
+"template": "{{ 2/3*3 }}",
+"env": "bounded",
+"out": "2.0"
+},
+{
+"id": 65,
+"template": "{{ 0.1 + 0.2 }}",
+"env": "bounded",
+"out": "0.30000000000000004"
+},
+{
+"id": 66,
+"template": "{{ 1e22 }} {{ 1e-5 }} {{ 123456789.123 }}",
+"env": "bounded",
+"out": "1e+22 1e-05 123456789.123"
+},
+{
+"id": 67,
+"template": "{{ undefined_name }}",
+"env": "bounded",
+"out": ""
+},
+{
+"id": 68,
+"template": "[{{ missing.attr is defined }}]",
+"env": "bounded",
+"error": "UndefinedError",
+"message": "'missing' is undefined"
+},
+{
+"id": 69,
+"template": "{{ ['é', '\\n', '\\x00', '\\u2028', '\\xa0', '\\u200b', 'tab\\t'] }}",
+"env": "bounded",
+"out": "['é', '\\n', '\\x00', '\\u2028', '\\xa0', '\\u200b', 'tab\\t']"
+},
+{
+"id": 70,
+"template": "{{ ['\\U0001F600', '\\x7f', '\\x80'] }}",
+"env": "bounded",
+"out": "['😀', '\\x7f', '\\x80']"
+},
+{
+"id": 71,
+"template": "{{ 7 + 3 }} {{ 7 - 3 }} {{ 7 * 3 }} {{ 7 / 2 }} {{ 7 // 2 }} {{ 7 % 3 }} {{ 2 ** 10 }}",
+"env": "bounded",
+"out": "10 4 21 3.5 3 1 1024"
+},
+{
+"id": 72,
+"template": "{{ -7 // 2 }} {{ -7 % 3 }} {{ 7 % -3 }} {{ 7.5 // 2 }} {{ -7.5 % 2 }} {{ 2 ** -2 }} {{ 2.0 ** 3 }}",
+"env": "bounded",
+"out": "-4 2 -2 3.0 0.5 0.25 8.0"
+},
+{
+"id": 73,
+"template": "{{ -2 ** 2 }} {{ (-2) ** 2 }} {{ 2 ** 3 ** 2 }} {{ 10 - 2 - 3 }} {{ 2 * 3 + 4 }} {{ 2 + 3 * 4 }}",
+"env": "bounded",
+"out": "4 4 64 5 10 14"
+},
+{
+"id": 74,
+"template": "{{ 'a' + 'b' }} {{ [1] + [2] }} {{ (1,) + (2,) }} {{ 'ab' * 3 }} {{ 3 * 'ab' }} {{ [0] * 3 }} {{ 'x' * 0 }} {{ 'x' * -2 }}",
+"env": "bounded",
+"out": "ab [1, 2] (1, 2) ababab ababab [0, 0, 0]  "
+},
+{
+"id": 75,
+"template": "{{ 1 ~ 2 ~ 'a' }} {{ none ~ true }} {{ x ~ undefined_v ~ y }}",
+"env": "bounded",
+"out": "12a NoneTrue 52.5"
+},
+{
+"id": 76,
+"template": "{{ 1 + true }} {{ true + true }} {{ 1.5 + 1 }}",
+"env": "bounded",
+"out": "2 2 2.5"
+},
+{
+"id": 77,
+"template": "{{ 1 / 0 }}",
+"env": "bounded",
+"error": "ZeroDivisionError",
+"message": "division by zero"
+},
+{
+"id": 78,
+"template": "{{ 1 // 0 }}",
+"env": "bounded",
+"error": "ZeroDivisionError",
+"message": "division by zero"
+},
+{
+"id": 79,
+"template": "{{ 1 % 0 }}",
+"env": "bounded",
+"error": "ZeroDivisionError",
+"message": "division by zero"
+},
+{
+"id": 80,
+"template": "{{ 1.0 / 0 }}",
+"env": "bounded",
+"error": "ZeroDivisionError",
+"message": "division by zero"
+},
+{
+"id": 81,
+"template": "{{ 'a' + 1 }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "can only concatenate str (not \"int\") to str"
+},
+{
+"id": 82,
+"template": "{{ 1 + 'a' }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "unsupported operand type(s) for +: 'int' and 'str'"
+},
+{
+"id": 83,
+"template": "{{ [1] + (1,) }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "can only concatenate list (not \"tuple\") to list"
+},
+{
+"id": 84,
+"template": "{{ 'a' - 'b' }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "unsupported operand type(s) for -: 'str' and 'str'"
+},
+{
+"id": 85,
+"template": "{{ 'a' * 'b' }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "can't multiply sequence by non-int of type 'str'"
+},
+{
+"id": 86,
+"template": "{{ 'a' * 1.5 }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "can't multiply sequence by non-int of type 'float'"
+},
+{
+"id": 87,
+"template": "{{ {} + {} }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "unsupported operand type(s) for +: 'dict' and 'dict'"
+},
+{
+"id": 88,
+"template": "{{ undefined_v + 1 }}",
+"env": "bounded",
+"error": "UndefinedError",
+"message": "'undefined_v' is undefined"
+},
+{
+"id": 89,
+"template": "{{ 1 + undefined_v }}",
+"env": "bounded",
+"error": "UndefinedError",
+"message": "'undefined_v' is undefined"
+},
+{
+"id": 90,
+"template": "{{ -undefined_v }}",
+"env": "bounded",
+"error": "UndefinedError",
+"message": "'undefined_v' is undefined"
+},
+{
+"id": 91,
+"template": "{{ -'a' }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "bad operand type for unary -: 'str'"
+},
+{
+"id": 92,
+"template": "{{ +x }} {{ -x }} {{ - -x }}",
+"env": "bounded",
+"out": "5 -5 5"
+},
+{
+"id": 93,
+"template": "{{ x * 200000 }}",
+"env": "bounded",
+"out": "1000000"
+},
+{
+"id": 94,
+"template": "{{ 'abc' * 400000 }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "the template repeats a value too many times"
+},
+{
+"id": 95,
+"template": "{{ [1, 2] * 600000 }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "the template repeats a value too many times"
+},
+{
+"id": 96,
+"template": "{{ 2 ** 65 }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 97,
+"template": "{{ 2 ** 64 }}",
+"env": "bounded",
+"out": "18446744073709551616"
+},
+{
+"id": 98,
+"template": "{{ 10 ** 20 }}",
+"env": "bounded",
+"out": "100000000000000000000"
+},
+{
+"id": 99,
+"template": "{{ 1000000 * 1000000 }}",
+"env": "bounded",
+"out": "1000000000000"
+},
+{
+"id": 100,
+"template": "{{ 'a' * 1000000 }}",
+"env": "bounded",
+"error": "ValueError",
+"message": "The rendered prompt is too long."
+},
+{
+"id": 101,
+"template": "{{ ('ab' * 200001) | length }}",
+"env": "bounded",
+"out": "400002"
+},
+{
+"id": 102,
+"template": "{{ ('ab' * 100000) + ('c' * 300000) }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "the template builds a value that is too long"
+},
+{
+"id": 103,
+"template": "{{ ('ab' * 100000) + ('c' * 100000) | length }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "can only concatenate str (not \"int\") to str"
+},
+{
+"id": 104,
+"template": "{{ 'x%sy' % 5 }}",
+"env": "bounded",
+"out": "x5y"
+},
+{
+"id": 105,
+"template": "{{ '%d|%5d|%-5d|%05d|%+d|% d' % (3, 3, 3, 3, 3, 3) }}",
+"env": "bounded",
+"out": "3|    3|3    |00003|+3| 3"
+},
+{
+"id": 106,
+"template": "{{ '%s and %s' % ('a', 'b') }}",
+"env": "bounded",
+"out": "a and b"
+},
+{
+"id": 107,
+"template": "{{ '%(a)s-%(b)d' % {'a': 'x', 'b': 2} }}",
+"env": "bounded",
+"out": "x-2"
+},
+{
+"id": 108,
+"template": "{{ '%.2f|%10.3f|%-8.1f|%e|%g|%G|%E' % (3.14159, 2.5, -1.25, 12345.678, 0.0001234, 1e20, 5.0) }}",
+"env": "bounded",
+"out": "3.14|     2.500|-1.2    |1.234568e+04|0.0001234|1E+20|5.000000E+00"
+},
+{
+"id": 109,
+"template": "{{ '%x %X %o %#x %#o' % (255, 255, 8, 255, 8) }}",
+"env": "bounded",
+"out": "ff FF 10 0xff 0o10"
+},
+{
+"id": 110,
+"template": "{{ '%c%c' % (65, 'z') }}",
+"env": "bounded",
+"out": "Az"
+},
+{
+"id": 111,
+"template": "{{ '%r %s' % ('q', 'q') }}",
+"env": "bounded",
+"out": "'q' q"
+},
+{
+"id": 112,
+"template": "{{ '%%' % () }}",
+"env": "bounded",
+"out": "%"
+},
+{
+"id": 113,
+"template": "{{ '%s' % [1, 2] }}",
+"env": "bounded",
+"out": "[1, 2]"
+},
+{
+"id": 114,
+"template": "{{ '%s' % (1, 2) }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "not all arguments converted during string formatting"
+},
+{
+"id": 115,
+"template": "{{ '%s %s' % (1,) }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "not enough arguments for format string"
+},
+{
+"id": 116,
+"template": "{{ 'none' % 5 }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "not all arguments converted during string formatting"
+},
+{
+"id": 117,
+"template": "{{ '%d' % 'x' }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "%d format: a real number is required, not str"
+},
+{
+"id": 118,
+"template": "{{ '%s' % {'a': 1} }}",
+"env": "bounded",
+"out": "{'a': 1}"
+},
+{
+"id": 119,
+"template": "{{ 'abc' % [1] }}",
+"env": "bounded",
+"out": "abc"
+},
+{
+"id": 120,
+"template": "{{ '%5s|%-5s|%.2s' % ('ab', 'ab', 'abcdef') }}",
+"env": "bounded",
+"out": "   ab|ab   |ab"
+},
+{
+"id": 121,
+"template": "{{ '%i %u' % (1.9, -2.9) }}",
+"env": "bounded",
+"out": "1 -2"
+},
+{
+"id": 122,
+"template": "{{ '%q' % 1 }}",
+"env": "bounded",
+"error": "ValueError",
+"message": "unsupported format character 'q' (0x71) at index 1"
+},
+{
+"id": 123,
+"template": "{{ 'trail %' % () }}",
+"env": "bounded",
+"error": "ValueError",
+"message": "incomplete format"
+},
+{
+"id": 124,
+"template": "{{ 'id 123456 %s' % 1 }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a format width in the template is too large"
+},
+{
+"id": 125,
+"template": "{{ '%*d' % (5, 1) }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a format width in the template is too large"
+},
+{
+"id": 126,
+"template": "{{ 5 % 3 }}",
+"env": "bounded",
+"out": "2"
+},
+{
+"id": 127,
+"template": "{{ 3 % 2.5 }}",
+"env": "bounded",
+"out": "0.5"
+},
+{
+"id": 128,
+"template": "{{ 1 == 1.0 }} {{ 1 == true }} {{ 'a' == 'a' }} {{ [1] == [1] }} {{ (1,) == [1] }} {{ {'a':1} == {'a':1} }}",
+"env": "bounded",
+"out": "True True True True False True"
+},
+{
+"id": 129,
+"template": "{{ 1 != 2 }} {{ none == none }} {{ none == 0 }} {{ undefined_v == undefined_w }} {{ undefined_v == none }}",
+"env": "bounded",
+"out": "True True False True False"
+},
+{
+"id": 130,
+"template": "{{ 1 < 2 }} {{ 2 <= 2 }} {{ 3 > 2 }} {{ 'a' < 'b' }} {{ [1, 2] < [1, 3] }} {{ (1, 2) > (1,) }} {{ 1 < 2 < 3 }} {{ 3 > 2 > 2 }}",
+"env": "bounded",
+"out": "True True True True True True True False"
+},
+{
+"id": 131,
+"template": "{{ 1 < 'a' }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "'<' not supported between instances of 'int' and 'str'"
+},
+{
+"id": 132,
+"template": "{{ none < 1 }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "'<' not supported between instances of 'NoneType' and 'int'"
+},
+{
+"id": 133,
+"template": "{{ undefined_v < 1 }}",
+"env": "bounded",
+"error": "UndefinedError",
+"message": "'undefined_v' is undefined"
+},
+{
+"id": 134,
+"template": "{{ {} < {} }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "'<' not supported between instances of 'dict' and 'dict'"
+},
+{
+"id": 135,
+"template": "{{ 'é' > 'z' }}",
+"env": "bounded",
+"out": "True"
+},
+{
+"id": 136,
+"template": "{{ 1 in [1, 2] }} {{ 'a' in 'cat' }} {{ 'k' in {'k': 1} }} {{ 3 not in [1] }} {{ 1 in (1,) }} {{ 'x' in undefined_v }}",
+"env": "bounded",
+"out": "True True True True True False"
+},
+{
+"id": 137,
+"template": "{{ 1 in 'abc' }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "'in <string>' requires string as left operand, not int"
+},
+{
+"id": 138,
+"template": "{{ 1 in 5 }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "argument of type 'int' is not a container or iterable"
+},
+{
+"id": 139,
+"template": "{{ 1 in none }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "argument of type 'NoneType' is not a container or iterable"
+},
+{
+"id": 140,
+"template": "{{ [1] in {'a': 1} }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "cannot use 'list' as a dict key (unhashable type: 'list')"
+},
+{
+"id": 141,
+"template": "{{ 'b' in d }} {{ 'b' in d.keys() }} {{ 1 in d.values() }} {{ ('a', 2) in d.items() }}",
+"env": "bounded",
+"out": "True True True True"
+},
+{
+"id": 142,
+"template": "{{ true and 'x' }} {{ false or 'y' }} {{ 0 or '' or 'z' }} {{ 'a' and 0 }} {{ not 0 }} {{ not not 'a' }} {{ none or none }}",
+"env": "bounded",
+"out": "x y z 0 True True None"
+},
+{
+"id": 143,
+"template": "{{ 'yes' if t else 'no' }} {{ 'yes' if f else 'no' }} [{{ 'only' if f }}] {{ 1 if 0 else 2 if 0 else 3 }}",
+"env": "bounded",
+"out": "yes no [] 3"
+},
+{
+"id": 144,
+"template": "{{ not x == 5 }} {{ not x in l }} {{ x is not none and x > 3 }}",
+"env": "bounded",
+"out": "False True True"
+},
+{
+"id": 145,
+"template": "{{ (1 + 2) * 3 }} {{ ((1)) }}",
+"env": "bounded",
+"out": "9 1"
+},
+{
+"id": 146,
+"template": "{{ d.a }} {{ d['a'] }} {{ d.missing }}| {{ d['missing'] }}|",
+"env": "bounded",
+"out": "2 2 | |"
+},
+{
+"id": 147,
+"template": "{{ nested.a.b[1].c }} {{ nested['a']['b'][0] }}",
+"env": "bounded",
+"out": "deep 10"
+},
+{
+"id": 148,
+"template": "{{ l[0] }} {{ l[-1] }} {{ l[5] }}| {{ l.0 }} {{ s[0] }} {{ s[-1] }} {{ u[1] }}",
+"env": "bounded",
+"out": "3 2 | 3 H d é"
+},
+{
+"id": 149,
+"template": "{{ l[1:] }} {{ l[:2] }} {{ l[::-1] }} {{ l[::2] }} {{ l[-2:] }} {{ l[5:] }}",
+"env": "bounded",
+"out": "[1, 2] [3, 1] [2, 1, 3] [3, 2] [1, 2] []"
+},
+{
+"id": 150,
+"template": "{{ s[1:4] }} {{ s[::-1] }} {{ u[::-1] }} {{ s[-3:] }} {{ s[:100] }} {{ (1, 2, 3)[1:] }} {{ s[1:-1:2] }}",
+"env": "bounded",
+"out": "ell dlroW olleH ΣΑΣ ǅ ß dlröw olléh rld Hello World (2, 3) el ol"
+},
+{
+"id": 151,
+"template": "{{ l[::0] }}",
+"env": "bounded",
+"error": "ValueError",
+"message": "slice step cannot be zero"
+},
+{
+"id": 152,
+"template": "{{ l[1.5] }}|{{ l['a'] }}|{{ s['upper']() }}",
+"env": "bounded",
+"out": "||HELLO WORLD"
+},
+{
+"id": 153,
+"template": "{{ d.items }}",
+"env": "bounded",
+"out": "<built-in method items of dict object at 0x1010d8980>"
+},
+{
+"id": 154,
+"template": "{{ items.items }}",
+"env": "bounded",
+"out": "<built-in method items of dict object at 0x1010da480>"
+},
+{
+"id": 155,
+"template": "{{ items['items'] }} {{ items.keys() | list }}",
+"env": "bounded",
+"out": "1 ['items', 'keys']"
+},
+{
+"id": 156,
+"template": "{{ n.attr }}|{{ n['k'] }}|",
+"env": "bounded",
+"out": "||"
+},
+{
+"id": 157,
+"template": "{{ undefined_v.attr }}",
+"env": "bounded",
+"error": "UndefinedError",
+"message": "'undefined_v' is undefined"
+},
+{
+"id": 158,
+"template": "{{ undefined_v['k'] }}",
+"env": "bounded",
+"error": "UndefinedError",
+"message": "'undefined_v' is undefined"
+},
+{
+"id": 159,
+"template": "{{ undefined_v() }}",
+"env": "bounded",
+"error": "UndefinedError",
+"message": "'undefined_v' is undefined"
+},
+{
+"id": 160,
+"template": "{{ x.real }}",
+"env": "bounded",
+"out": "5"
+},
+{
+"id": 161,
+"template": "{{ messages[1].role }}: {{ messages[1]['content'] }}",
+"env": "bounded",
+"out": "user: hi"
+},
+{
+"id": 162,
+"template": "{{ (messages | last).content }}",
+"env": "bounded",
+"out": "yo"
+},
+{
+"id": 163,
+"template": "{{ users[1:] | map(attribute='name') | list }}",
+"env": "bounded",
+"out": "['Al', 'cy']"
+},
+{
+"id": 164,
+"template": "{{ ''.__class__ }}",
+"env": "bounded",
+"out": ""
+},
+{
+"id": 165,
+"template": "{{ ''.__class__.__mro__ }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "access to attribute '__class__' of 'str' object is unsafe."
+},
+{
+"id": 166,
+"template": "{{ l.__len__() }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "access to attribute '__len__' of 'list' object is unsafe."
+},
+{
+"id": 167,
+"template": "{{ d.__class__ }}|",
+"env": "bounded",
+"out": "|"
+},
+{
+"id": 168,
+"template": "{{ l.append }}|",
+"env": "bounded",
+"out": "|"
+},
+{
+"id": 169,
+"template": "{{ l.append(4) }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "access to attribute 'append' of 'list' object is unsafe."
+},
+{
+"id": 170,
+"template": "{% set _ = l.append(4) %}{{ l }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "access to attribute 'append' of 'list' object is unsafe."
+},
+{
+"id": 171,
+"template": "{{ d.update({'z': 1}) }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "access to attribute 'update' of 'dict' object is unsafe."
+},
+{
+"id": 172,
+"template": "{{ d.pop('a') }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "access to attribute 'pop' of 'dict' object is unsafe."
+},
+{
+"id": 173,
+"template": "{{ l.pop() }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "access to attribute 'pop' of 'list' object is unsafe."
+},
+{
+"id": 174,
+"template": "{{ l.sort() }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "access to attribute 'sort' of 'list' object is unsafe."
+},
+{
+"id": 175,
+"template": "{{ d.setdefault('q', 1) }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "access to attribute 'setdefault' of 'dict' object is unsafe."
+},
+{
+"id": 176,
+"template": "{{ d.clear() }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "access to attribute 'clear' of 'dict' object is unsafe."
+},
+{
+"id": 177,
+"template": "{{ l.copy() }} {{ l.index(1) }} {{ l.count(3) }}",
+"env": "bounded",
+"out": "[3, 1, 2] 1 1"
+},
+{
+"id": 178,
+"template": "{{ l.index(99) }}",
+"env": "bounded",
+"error": "ValueError",
+"message": "list.index(x): x not in list"
+},
+{
+"id": 179,
+"template": "{{ d.get('a') }} {{ d.get('zz') }} {{ d.get('zz', 7) }}",
+"env": "bounded",
+"out": "2 None 7"
+},
+{
+"id": 180,
+"template": "{{ d.keys() }} {{ d.values() }} {{ d.items() }}",
+"env": "bounded",
+"out": "dict_keys(['b', 'a', 'C']) dict_values([1, 2, 3]) dict_items([('b', 1), ('a', 2), ('C', 3)])"
+},
+{
+"id": 181,
+"template": "{{ d.items() | list }} {{ d.keys() | length }} {{ d.copy() }}",
+"env": "bounded",
+"out": "[('b', 1), ('a', 2), ('C', 3)] 3 {'b': 1, 'a': 2, 'C': 3}"
+},
+{
+"id": 182,
+"template": "{{ range(3) }} {{ range(1, 10, 3) }} {{ range(5)[2] }} {{ range(5)[1:3] | list }}",
+"env": "bounded",
+"out": "range(0, 3) range(1, 10, 3) 2 [1, 2]"
+},
+{
+"id": 183,
+"template": "{{ cycler.__init__ }}|",
+"env": "bounded",
+"out": "|"
+},
+{
+"id": 184,
+"template": "{{ self }}|",
+"env": "bounded",
+"out": "<TemplateReference None>|"
+},
+{
+"id": 185,
+"template": "{{ lipsum.__globals__ }}|",
+"env": "bounded",
+"out": "|"
+},
+{
+"id": 186,
+"template": "{{ namespace.__init__ }}|",
+"env": "bounded",
+"out": "|"
+},
+{
+"id": 187,
+"template": "{{ messages.__getitem__(0) }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "access to attribute '__getitem__' of 'list' object is unsafe."
+},
+{
+"id": 188,
+"template": "{% if x > 3 %}big{% elif x > 1 %}mid{% else %}small{% endif %}",
+"env": "bounded",
+"out": "big"
+},
+{
+"id": 189,
+"template": "{% if z > 3 %}a{% elif z > -5 %}b{% endif %}",
+"env": "bounded",
+"out": "b"
+},
+{
+"id": 190,
+"template": "{% if e %}a{% endif %}|",
+"env": "bounded",
+"out": "|"
+},
+{
+"id": 191,
+"template": "{% if el %}a{% else %}empty{% endif %}",
+"env": "bounded",
+"out": "empty"
+},
+{
+"id": 192,
+"template": "{% if undefined_v %}a{% else %}b{% endif %}",
+"env": "bounded",
+"out": "b"
+},
+{
+"id": 193,
+"template": "{% if messages | selectattr('role', 'eq', 'zzz') %}gen-truthy{% endif %}",
+"env": "bounded",
+"out": "gen-truthy"
+},
+{
+"id": 194,
+"template": "{% for i in l %}{{ i }},{% endfor %}",
+"env": "bounded",
+"out": "3,1,2,"
+},
+{
+"id": 195,
+"template": "{% for i in l %}{{ loop.index }}/{{ loop.index0 }}/{{ loop.revindex }}/{{ loop.revindex0 }}/{{ loop.length }}/{{ loop.first }}/{{ loop.last }};{% endfor %}",
+"env": "bounded",
+"out": "1/0/3/2/3/True/False;2/1/2/1/3/False/False;3/2/1/0/3/False/True;"
+},
+{
+"id": 196,
+"template": "{% for i in l %}{{ loop.previtem }}-{{ loop.nextitem }};{% endfor %}",
+"env": "bounded",
+"out": "-1;3-2;1-;"
+},
+{
+"id": 197,
+"template": "{% for i in l %}{{ loop.cycle('a', 'b') }}{% endfor %}",
+"env": "bounded",
+"out": "aba"
+},
+{
+"id": 198,
+"template": "{% for i in [1, 1, 2, 2, 1] %}{% if loop.changed(i) %}{{ i }}{% endif %}{% endfor %}",
+"env": "bounded",
+"out": "121"
+},
+{
+"id": 199,
+"template": "{% for k in d %}{{ k }}{% endfor %}",
+"env": "bounded",
+"out": "baC"
+},
+{
+"id": 200,
+"template": "{% for k, v in d.items() %}{{ k }}={{ v }};{% endfor %}",
+"env": "bounded",
+"out": "b=1;a=2;C=3;"
+},
+{
+"id": 201,
+"template": "{% for k, v in d | dictsort %}{{ k }}={{ v }};{% endfor %}",
+"env": "bounded",
+"out": "a=2;b=1;C=3;"
+},
+{
+"id": 202,
+"template": "{% for c in 'abc' %}{{ c }}-{% endfor %}",
+"env": "bounded",
+"out": "a-b-c-"
+},
+{
+"id": 203,
+"template": "{% for i in el %}x{% else %}none{% endfor %}",
+"env": "bounded",
+"out": "none"
+},
+{
+"id": 204,
+"template": "{% for i in l if i > 1 %}{{ i }}{{ loop.length }}{% endfor %}",
+"env": "bounded",
+"out": "3222"
+},
+{
+"id": 205,
+"template": "{% for i in l if i > 5 %}x{% else %}filtered-out{% endfor %}",
+"env": "bounded",
+"out": "filtered-out"
+},
+{
+"id": 206,
+"template": "{% for i in range(10) %}{% if i == 3 %}{% break %}{% endif %}{{ i }}{% endfor %}",
+"env": "bounded",
+"out": "012"
+},
+{
+"id": 207,
+"template": "{% for i in range(5) %}{% if i is odd %}{% continue %}{% endif %}{{ i }}{% endfor %}",
+"env": "bounded",
+"out": "024"
+},
+{
+"id": 208,
+"template": "{% for a, b in pairs %}{{ a }}{{ b }}{% endfor %}",
+"env": "bounded",
+"out": "a1b2"
+},
+{
+"id": 209,
+"template": "{% for a, b in [[1, 2, 3]] %}{% endfor %}",
+"env": "bounded",
+"error": "ValueError",
+"message": "too many values to unpack (expected 2, got 3)"
+},
+{
+"id": 210,
+"template": "{% for a, b, c in [[1, 2]] %}{% endfor %}",
+"env": "bounded",
+"error": "ValueError",
+"message": "not enough values to unpack (expected 3, got 2)"
+},
+{
+"id": 211,
+"template": "{% for i in none %}{% endfor %}",
+"env": "bounded",
+"error": "TypeError",
+"message": "'NoneType' object is not iterable"
+},
+{
+"id": 212,
+"template": "{% for i in 5 %}{% endfor %}",
+"env": "bounded",
+"error": "TypeError",
+"message": "'int' object is not iterable"
+},
+{
+"id": 213,
+"template": "{% for i in undefined_v %}x{% else %}empty{% endfor %}",
+"env": "bounded",
+"out": "empty"
+},
+{
+"id": 214,
+"template": "{% for i in l %}{% for j in ls %}{{ loop.index }}{% endfor %}|{{ loop.index }} {% endfor %}",
+"env": "bounded",
+"out": "1234|1 1234|2 1234|3 "
+},
+{
+"id": 215,
+"template": "{% for i in [[1, [2]], [3]] recursive %}[{% if i is iterable %}{{ loop(i) }}{% else %}{{ i }}{{ loop.depth }}{% endif %}]{% endfor %}",
+"env": "bounded",
+"out": "[[12][[23]]][[32]]"
+},
+{
+"id": 216,
+"template": "{% for u in users recursive %}{{ u.name }}{% endfor %}",
+"env": "bounded",
+"out": "bobAlcy"
+},
+{
+"id": 217,
+"template": "{% for i in l %}{{ loop(l) }}{% endfor %}",
+"env": "bounded",
+"error": "TypeError",
+"message": "The loop must have the 'recursive' marker to be called recursively."
+},
+{
+"id": 218,
+"template": "{% for i in l %}{% set x = i %}{% endfor %}{{ x }}",
+"env": "bounded",
+"out": "5"
+},
+{
+"id": 219,
+"template": "{% set c = 0 %}{% for i in l %}{% set c = c + i %}{% endfor %}{{ c }}",
+"env": "bounded",
+"out": "0"
+},
+{
+"id": 220,
+"template": "{% set ns = namespace(c=0) %}{% for i in l %}{% set ns.c = ns.c + i %}{% endfor %}{{ ns.c }}",
+"env": "bounded",
+"out": "6"
+},
+{
+"id": 221,
+"template": "{% for i in l %}{{ i }}{% if loop.last %}!{% endif %}{% endfor %}",
+"env": "bounded",
+"out": "312!"
+},
+{
+"id": 222,
+"template": "{% for m in messages %}{% if m.role == 'user' %}{{ m.content }}{% endif %}{% endfor %}",
+"env": "bounded",
+"out": "hi"
+},
+{
+"id": 223,
+"template": "{% for i in range(3) %}{% for j in range(3) %}{% if j == 1 %}{% break %}{% endif %}{{ i }}{{ j }} {% endfor %}{% endfor %}",
+"env": "bounded",
+"out": "00 10 20 "
+},
+{
+"id": 224,
+"template": "{% for i in range(3) %}{{ i }}{% else %}never{% endfor %}",
+"env": "bounded",
+"out": "012"
+},
+{
+"id": 225,
+"template": "{% for i in range(0) %}{% endfor %}{{ i }}|",
+"env": "bounded",
+"out": "|"
+},
+{
+"id": 226,
+"template": "{% for x in l %}{{ x }}{% endfor %}{{ x }}",
+"env": "bounded",
+"out": "3125"
+},
+{
+"id": 227,
+"template": "{% for i in d.values() %}{{ i }}{% endfor %}",
+"env": "bounded",
+"out": "123"
+},
+{
+"id": 228,
+"template": "{% for i in range(3, 0, -1) %}{{ i }}{% endfor %}",
+"env": "bounded",
+"out": "321"
+},
+{
+"id": 229,
+"template": "{% for i in l|reverse %}{{ i }}{% endfor %}",
+"env": "bounded",
+"out": "213"
+},
+{
+"id": 230,
+"template": "{% for i in 'ab'|list %}{{ loop.index }}{{ i }}{% endfor %}",
+"env": "bounded",
+"out": "1a2b"
+},
+{
+"id": 231,
+"template": "{% for m in messages %}{{ loop.index0 }}:{{ m.role[0] }} {% endfor %}",
+"env": "bounded",
+"out": "0:s 1:u 2:a "
+},
+{
+"id": 232,
+"template": "{% for k in {'b': 1, 'a': 2} %}{{ k }}{% endfor %}",
+"env": "bounded",
+"out": "ba"
+},
+{
+"id": 233,
+"template": "{% for i in l %}{{ loop.depth }}{{ loop.depth0 }}{% endfor %}",
+"env": "bounded",
+"out": "101010"
+},
+{
+"id": 234,
+"template": "{% set a = 1 %}{% set b, c = 2, 3 %}{{ a }}{{ b }}{{ c }}",
+"env": "bounded",
+"out": "123"
+},
+{
+"id": 235,
+"template": "{% set a = [1, 2] %}{% set p, q = a %}{{ q }}",
+"env": "bounded",
+"out": "2"
+},
+{
+"id": 236,
+"template": "{% set a %}block {{ x }}{% endset %}[{{ a }}]",
+"env": "bounded",
+"out": "[block 5]"
+},
+{
+"id": 237,
+"template": "{% set a | upper %}shout{% endset %}{{ a }}",
+"env": "bounded",
+"out": "SHOUT"
+},
+{
+"id": 238,
+"template": "{% set a | trim | upper %}  both  {% endset %}[{{ a }}]",
+"env": "bounded",
+"out": "[BOTH]"
+},
+{
+"id": 239,
+"template": "{% set x = x + 1 %}{{ x }}",
+"env": "bounded",
+"out": "6"
+},
+{
+"id": 240,
+"template": "{% set ns = namespace() %}{% set ns.a = 1 %}{{ ns.a }}",
+"env": "bounded",
+"out": "1"
+},
+{
+"id": 241,
+"template": "{% set ns = namespace({'a': 1}, b=2) %}{{ ns.a }}{{ ns.b }}",
+"env": "bounded",
+"out": "12"
+},
+{
+"id": 242,
+"template": "{% set ns = namespace(a=1) %}{{ ns.missing }}|{{ ns['a'] }}",
+"env": "bounded",
+"out": "|1"
+},
+{
+"id": 243,
+"template": "{% set ns = 5 %}{% set ns.a = 1 %}",
+"env": "bounded",
+"error": "TemplateRuntimeError",
+"message": "cannot assign attribute on non-namespace object"
+},
+{
+"id": 244,
+"template": "{% set undefined_ns.a = 1 %}",
+"env": "bounded",
+"error": "TemplateRuntimeError",
+"message": "cannot assign attribute on non-namespace object"
+},
+{
+"id": 245,
+"template": "{% set ns = namespace(_x=1) %}{{ ns._x }}",
+"env": "bounded",
+"out": ""
+},
+{
+"id": 246,
+"template": "{% set ns = namespace() %}{% set ns._y = 2 %}{{ ns._y }}",
+"env": "bounded",
+"out": ""
+},
+{
+"id": 247,
+"template": "{% set ns = namespace(a=1) %}{{ ns }}",
+"env": "bounded",
+"out": "<Namespace {'a': 1}>"
+},
+{
+"id": 248,
+"template": "{% macro m(a, b=2) %}{{ a }}-{{ b }}{% endmacro %}{{ m(1) }} {{ m(1, 3) }} {{ m(b=5, a=4) }}",
+"env": "bounded",
+"out": "1-2 1-3 4-5"
+},
+{
+"id": 249,
+"template": "{% macro m(a) %}[{{ a }}]{% endmacro %}{{ m() }}",
+"env": "bounded",
+"out": "[]"
+},
+{
+"id": 250,
+"template": "{% macro m(a) %}{{ a }}{% endmacro %}{{ m(1, 2) }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "macro 'm' takes not more than 1 argument(s)"
+},
+{
+"id": 251,
+"template": "{% macro m(a) %}{{ a }}{% endmacro %}{{ m(b=1) }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "macro 'm' takes no keyword argument 'b'"
+},
+{
+"id": 252,
+"template": "{% macro m() %}{{ varargs }}{{ kwargs }}{% endmacro %}{{ m(1, 2, k=3) }}",
+"env": "bounded",
+"out": "(1, 2){'k': 3}"
+},
+{
+"id": 253,
+"template": "{% macro m(a, b=a * 2) %}{{ b }}{% endmacro %}{{ m(4) }}",
+"env": "bounded",
+"out": "8"
+},
+{
+"id": 254,
+"template": "{% macro m() %}<{{ caller() }}>{% endmacro %}{% call m() %}inside {{ x }}{% endcall %}",
+"env": "bounded",
+"out": "<inside 5>"
+},
+{
+"id": 255,
+"template": "{% macro m() %}{{ caller(1, 2) }}{% endmacro %}{% call(a, b) m() %}{{ a + b }}{% endcall %}",
+"env": "bounded",
+"out": "3"
+},
+{
+"id": 256,
+"template": "{% macro m() %}{{ caller() }}{% endmacro %}{{ m() }}",
+"env": "bounded",
+"error": "UndefinedError",
+"message": "No caller defined"
+},
+{
+"id": 257,
+"template": "{% macro m() %}x{% endmacro %}{% call m() %}y{% endcall %}",
+"env": "bounded",
+"error": "TypeError",
+"message": "macro 'm' was invoked with two values for the special caller argument. This is most likely a bug."
+},
+{
+"id": 258,
+"template": "{% macro fact(n) %}{% if n <= 1 %}1{% else %}{{ n * fact(n - 1) | int }}{% endif %}{% endmacro %}{{ fact(6) }}",
+"env": "bounded",
+"out": "720"
+},
+{
+"id": 259,
+"template": "{% macro r(n) %}{{ r(n + 1) }}{% endmacro %}{{ r(0) }}",
+"env": "bounded",
+"error": "RecursionError",
+"message": "nested too deeply"
+},
+{
+"id": 260,
+"template": "{% set v = 1 %}{% macro m() %}{{ v }}{% endmacro %}{% set v = 2 %}{{ m() }}",
+"env": "bounded",
+"out": "2"
+},
+{
+"id": 261,
+"template": "{% macro m(x) %}{% set y = x %}{{ y }}{% endmacro %}{{ m(3) }}{{ y }}|",
+"env": "bounded",
+"out": "32.5|"
+},
+{
+"id": 262,
+"template": "{% filter upper %}hello {{ s }}{% endfilter %}",
+"env": "bounded",
+"out": "HELLO HELLO WORLD"
+},
+{
+"id": 263,
+"template": "{% filter replace('a', 'b') | upper %}banana{% endfilter %}",
+"env": "bounded",
+"out": "BBNBNB"
+},
+{
+"id": 264,
+"template": "{% filter trim %}  x  {% endfilter %}|",
+"env": "bounded",
+"out": "x|"
+},
+{
+"id": 265,
+"template": "{% with a = 1, b = x %}{{ a }}{{ b }}{% endwith %}{{ a }}|",
+"env": "bounded",
+"out": "15|"
+},
+{
+"id": 266,
+"template": "{% with %}{% set q = 1 %}{{ q }}{% endwith %}{{ q }}|",
+"env": "bounded",
+"out": "1it's \"quoted\"|"
+},
+{
+"id": 267,
+"template": "{% generation %}gen {{ x }}{% endgeneration %}",
+"env": "bounded",
+"out": "gen 5"
+},
+{
+"id": 268,
+"template": "{% set x = 0 %}{% for i in [1, 2, 3] %}[{{ x }}]{% set x = i %}({{ x }}){% endfor %}{{ x }}",
+"env": "bounded",
+"out": "[0](1)[0](2)[0](3)0"
+},
+{
+"id": 269,
+"template": "{% for i in [1, 2] %}{{ x }}{% set x = 9 %}{% endfor %}",
+"env": "bounded",
+"out": "55"
+},
+{
+"id": 270,
+"template": "{% if true %}{% set z = 5 %}{% endif %}{{ z }}",
+"env": "bounded",
+"out": "5"
+},
+{
+"id": 271,
+"template": "{% for i in [1, 2] %}{% set w = i %}{% endfor %}{{ w }}|",
+"env": "bounded",
+"out": "|"
+},
+{
+"id": 272,
+"template": "{% set a = 'a' %}{% for i in [1, 2] %}{% if i == 2 %}{% set a = 'b' %}{% endif %}{{ a }}{% endfor %}{{ a }}",
+"env": "bounded",
+"out": "aba"
+},
+{
+"id": 273,
+"template": "{% block b %}in block {{ x }}{% endblock %}",
+"env": "bounded",
+"out": "in block 5"
+},
+{
+"id": 274,
+"template": "{% set g = 1 %}{% block b %}{{ g }}{% endblock b %}",
+"env": "bounded",
+"out": "1"
+},
+{
+"id": 275,
+"template": "{% print x, s %}",
+"env": "bounded",
+"out": "5Hello World"
+},
+{
+"id": 276,
+"template": "{% print %}",
+"env": "bounded",
+"out": ""
+},
+{
+"id": 277,
+"template": "{% include 'x.html' %}",
+"env": "bounded",
+"error": "TypeError",
+"message": "no loader for this environment specified"
+},
+{
+"id": 278,
+"template": "{% import 'x' as y %}",
+"env": "bounded",
+"error": "TypeError",
+"message": "no loader for this environment specified"
+},
+{
+"id": 279,
+"template": "{% from 'x' import a %}",
+"env": "bounded",
+"error": "TypeError",
+"message": "no loader for this environment specified"
+},
+{
+"id": 280,
+"template": "{% extends 'base' %}",
+"env": "bounded",
+"error": "TypeError",
+"message": "no loader for this environment specified"
+},
+{
+"id": 281,
+"template": "{% autoescape true %}{{ html }}{% endautoescape %}",
+"env": "bounded",
+"out": "&lt;a href=&#39;x&#39;&gt;&amp;&lt;/a&gt;"
+},
+{
+"id": 282,
+"template": "{% set a = cycler('x', 'y') %}{{ a.next() }}{{ a.next() }}{{ a.next() }}{{ a.current }}",
+"env": "bounded",
+"out": "xyxy"
+},
+{
+"id": 283,
+"template": "{% set j = joiner(', ') %}{% for i in l %}{{ j() }}{{ i }}{% endfor %}",
+"env": "bounded",
+"out": "3, 1, 2"
+},
+{
+"id": 284,
+"template": "{% set j = joiner() %}{{ j() }}{{ j() }}{{ j() }}",
+"env": "bounded",
+"out": ", , "
+},
+{
+"id": 285,
+"template": "{{ lipsum() }}",
+"env": "bounded",
+"out": "<p>Parturient tortor volutpat ante felis aliquet, id luctus proin pretium ultrices magna posuere, torquent venenatis gravida at. Penatibus sem lacinia consectetuer id, penatibus taciti in habitasse sagittis quam, adipiscing vulputate nostra laoreet libero. Id aliquet bibendum nisl integer amet, volutpat nisl varius nostra platea dictum, pede ante nascetur bibendum, tempor viverra ultrices. Fermentum faucibus per ante, eros odio phasellus sagittis potenti gravida, quis parturient cursus maecenas aenean diam, ligula parturient ut tempor lorem, euismod nec tincidunt venenatis porta. Platea diam ante pede rhoncus, venenatis pellentesque maecenas quis aenean hac, dictumst diam vel habitant. Sem volutpat pulvinar sagittis.</p>\n<p>Potenti litora turpis aptent nisl, conubia nibh hymenaeos gravida tellus, cursus augue dictumst orci, quis nam porta varius ac pellentesque, sit venenatis. Sodales nec risus convallis, tellus ante nec commodo elementum habitasse, morbi vulputate ante lacinia, donec convallis sociosqu mauris, scelerisque bibendum nascetur justo. Per ut cubilia ligula fermentum, ligula taciti facilisi fusce justo, ipsum dictumst etiam proin, volutpat porta tortor in enim. Elit venenatis torquent libero varius, ut rutrum augue parturient, ipsum aliquam libero vivamus a eu nulla, pellentesque class.</p>\n<p>Egestas dui nullam curae nostra eu, facilisis mollis etiam mattis inceptos conubia penatibus, parturient sociosqu ultricies hac. Neque fames rutrum tellus nunc varius pede, nulla facilisis congue semper proin, ut ad donec natoque quam nam, lorem sodales nibh. Ridiculus sapien est quis turpis sed, euismod tristique pulvinar mollis, commodo scelerisque penatibus etiam metus scelerisque, velit nunc quis. Tincidunt eu enim maecenas quisque nostra platea, accumsan molestie fusce luctus donec, vel potenti ridiculus conubia. Mauris elementum tellus habitasse vitae vivamus, ac class lobortis volutpat, class turpis senectus sed semper, tincidunt.</p>\n<p>Elementum torquent suscipit lectus urna sem, suspendisse quisque habitant magna sem, quisque auctor pretium nam ornare lorem, pellentesque dui ut scelerisque ad aenean,. Congue eget potenti semper pharetra facilisi, varius lectus cubilia ipsum tincidunt at, facilisi suspendisse litora habitasse purus, praesent. Nascetur tincidunt ut velit suspendisse, penatibus aenean platea netus tempor, etiam taciti porta eros tellus rhoncus. Ullamcorper nullam luctus venenatis nunc risus sollicitudin, dignissim euismod natoque potenti, in massa proin augue eu.</p>\n<p>Urna varius congue aliquet ipsum sem condimentum per iaculis, montes suscipit velit proin semper venenatis, commodo suscipit commodo blandit. Per inceptos eu lorem, nulla scelerisque tortor est parturient quam, ante diam interdum fringilla in, libero ultricies posuere. Accumsan ullamcorper vitae ornare tempus elementum consequat, dapibus at convallis maecenas orci nisi, commodo habitant hac sagittis tempus imperdiet, potenti mollis arcu tempus,. Fames dignissim eros commodo nonummy.</p>"
+},
+{
+"id": 286,
+"template": "{{ dict(a=1, b=2) }} {{ dict([('x', 1)]) }} {{ dict({'k': 'v'}, z=0) }} {{ dict() }}",
+"env": "bounded",
+"out": "{'a': 1, 'b': 2} {'x': 1} {'k': 'v', 'z': 0} {}"
+},
+{
+"id": 287,
+"template": "{{ range(5) | list }} {{ range(2, 5) | list }} {{ range(10, 0, -3) | list }}",
+"env": "bounded",
+"out": "[0, 1, 2, 3, 4] [2, 3, 4] [10, 7, 4, 1]"
+},
+{
+"id": 288,
+"template": "{{ range(1000001) | length }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 289,
+"template": "{{ range(999999, 2000000) | length }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 290,
+"template": "{{ range(0, 5000000, 1000000) | list }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 291,
+"template": "{{ range(3, 0) | list }}",
+"env": "bounded",
+"out": "[]"
+},
+{
+"id": 292,
+"template": "{{ range(1, 2, 0) }}",
+"env": "bounded",
+"error": "ValueError",
+"message": "range() arg 3 must not be zero"
+},
+{
+"id": 293,
+"template": "{{ range(1.5) }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "'float' object cannot be interpreted as an integer"
+},
+{
+"id": 294,
+"template": "{{ raise_exception('Bad conversation: ' ~ x) }}",
+"env": "bounded",
+"error": "TemplateError",
+"message": "Bad conversation: 5"
+},
+{
+"id": 295,
+"template": "{{ raise_exception(5) }}",
+"env": "bounded",
+"error": "TemplateError",
+"message": "5"
+},
+{
+"id": 296,
+"template": "{{ raise_exception() }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "_bounded_environment.<locals>.raise_exception() missing 1 required positional argument: 'msg'"
+},
+{
+"id": 297,
+"template": "{{ strftime_now('%Y-%m-%d %H:%M:%S %A %B %j') }}",
+"env": "bounded",
+"out": "2026-12-09 14:05:09 Wednesday December 343"
+},
+{
+"id": 298,
+"template": "{{ strftime_now('%d %b %Y') }}",
+"env": "bounded",
+"out": "09 Dec 2026"
+},
+{
+"id": 299,
+"template": "{% set tc = 1 %}{% for i in range(2) %}{% set tc = tc * 2 %}{{ tc }}{% endfor %}{{ tc }}",
+"env": "bounded",
+"out": "221"
+},
+{
+"id": 300,
+"template": "{{ x is defined }} {{ nope is defined }} {{ nope is undefined }} {{ n is none }} {{ x is none }}",
+"env": "bounded",
+"out": "True False True True False"
+},
+{
+"id": 301,
+"template": "{{ 3 is odd }} {{ 4 is even }} {{ 9 is divisibleby 3 }} {{ 9 is divisibleby(4) }}",
+"env": "bounded",
+"out": "True True True False"
+},
+{
+"id": 302,
+"template": "{{ t is true }} {{ 1 is true }} {{ f is false }} {{ t is boolean }} {{ 1 is boolean }}",
+"env": "bounded",
+"out": "True False True True False"
+},
+{
+"id": 303,
+"template": "{{ x is integer }} {{ y is integer }} {{ y is float }} {{ t is integer }} {{ x is number }} {{ t is number }} {{ s is number }}",
+"env": "bounded",
+"out": "True False True False True True False"
+},
+{
+"id": 304,
+"template": "{{ s is string }} {{ x is string }} {{ d is mapping }} {{ l is mapping }} {{ l is sequence }} {{ s is sequence }} {{ x is sequence }} {{ d is sequence }}",
+"env": "bounded",
+"out": "True False True False True True False True"
+},
+{
+"id": 305,
+"template": "{{ l is iterable }} {{ x is iterable }} {{ s is iterable }} {{ d.items() is iterable }} {{ (l | map('string')) is iterable }}",
+"env": "bounded",
+"out": "True False True True True"
+},
+{
+"id": 306,
+"template": "{{ 'abc' is lower }} {{ 'ABC' is upper }} {{ 'Abc' is lower }} {{ '1' is lower }}",
+"env": "bounded",
+"out": "True True False False"
+},
+{
+"id": 307,
+"template": "{{ x is eq 5 }} {{ x is == 5 }} {{ x is equalto 5 }} {{ x is ne 5 }} {{ x is gt 3 }} {{ x is ge 5 }} {{ x is lt 3 }} {{ x is le 5 }} {{ x is greaterthan 1 }} {{ x is lessthan 1 }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "expected token 'name', got '=='"
+},
+{
+"id": 308,
+"template": "{{ 2 is in [1, 2] }} {{ 'a' is in 'abc' }}",
+"env": "bounded",
+"out": "True True"
+},
+{
+"id": 309,
+"template": "{{ 'upper' is filter }} {{ 'nope' is filter }} {{ 'odd' is test }} {{ 'nope' is test }}",
+"env": "bounded",
+"out": "True False True False"
+},
+{
+"id": 310,
+"template": "{{ range is callable }} {{ x is callable }} {{ d.get is callable }}",
+"env": "bounded",
+"out": "True False True"
+},
+{
+"id": 311,
+"template": "{{ n is sameas none }} {{ t is sameas true }} {{ 1 is sameas 1 }}",
+"env": "bounded",
+"out": "True True True"
+},
+{
+"id": 312,
+"template": "{{ html|e is escaped }} {{ html is escaped }}",
+"env": "bounded",
+"out": "True False"
+},
+{
+"id": 313,
+"template": "{{ 'a' is odd }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "not all arguments converted during string formatting"
+},
+{
+"id": 314,
+"template": "{{ x is nope }}",
+"env": "bounded",
+"error": "TemplateAssertionError",
+"message": "No test named 'nope'."
+},
+{
+"id": 315,
+"template": "{{ x is divisibleby }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "test_divisibleby() missing 1 required positional argument: 'num'"
+},
+{
+"id": 316,
+"template": "{{ x is not none }} {{ not x is none }}",
+"env": "bounded",
+"out": "True True"
+},
+{
+"id": 317,
+"template": "{{ l | select('odd') | list }} {{ l | reject('odd') | list }} {{ l | select | list }} {{ [0, 1, '', 'a'] | select | list }}",
+"env": "bounded",
+"out": "[3, 1] [2] [3, 1, 2] [1, 'a']"
+},
+{
+"id": 318,
+"template": "{{ users | selectattr('age', 'gt', 26) | map(attribute='name') | join(',') }}",
+"env": "bounded",
+"out": "bob,cy"
+},
+{
+"id": 319,
+"template": "{{ users | rejectattr('city', 'eq', 'NY') | map(attribute='name') | list }}",
+"env": "bounded",
+"out": "['Al', 'cy']"
+},
+{
+"id": 320,
+"template": "{{ messages | selectattr('role', 'equalto', 'user') | list | length }}",
+"env": "bounded",
+"out": "1"
+},
+{
+"id": 321,
+"template": "{{ messages | selectattr('role', 'in', ['user', 'system']) | map(attribute='content') | join }}",
+"env": "bounded",
+"out": "syshi"
+},
+{
+"id": 322,
+"template": "{{ users | selectattr('missing') | list }}",
+"env": "bounded",
+"out": "[]"
+},
+{
+"id": 323,
+"template": "{{ l | select('nope') | list }}",
+"env": "bounded",
+"error": "TemplateRuntimeError",
+"message": "No test named 'nope'."
+},
+{
+"id": 324,
+"template": "{{ l | select('greaterthan', 1) | first }}",
+"env": "bounded",
+"out": "3"
+},
+{
+"id": 325,
+"template": "{{ -5 | abs }} {{ -2.5 | abs }} {{ 'a' | abs }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "bad operand type for abs(): 'str'"
+},
+{
+"id": 326,
+"template": "{{ d | attr('items') is callable }} {{ d | attr('a') }}| {{ users[0] | attr('name') }}|",
+"env": "bounded",
+"out": "True | |"
+},
+{
+"id": 327,
+"template": "{{ l | batch(2) | list }} {{ l | batch(2, 0) | list }} {{ range(7) | slice(3) | list }} {{ range(7) | slice(3, 'x') | list }}",
+"env": "bounded",
+"out": "[[3, 1], [2]] [[3, 1], [2, 0]] [[0, 1, 2], [3, 4], [5, 6]] [[0, 1, 2], [3, 4, 'x'], [5, 6, 'x']]"
+},
+{
+"id": 328,
+"template": "{{ 'hello WORLD' | capitalize }} {{ u | capitalize }} {{ 'ab' | center(8) }}|{{ 'ab' | center(7) }}|{{ 'abc' | center(2) }}|",
+"env": "bounded",
+"out": "Hello world Héllo wörld ß ǆ σας    ab   |   ab  |abc|"
+},
+{
+"id": 329,
+"template": "{{ l | count }} {{ s | length }} {{ d | length }} {{ u | length }} {{ undefined_v | length }} {{ x | length }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "object of type 'int' has no len()"
+},
+{
+"id": 330,
+"template": "{{ undefined_v | default('dflt') }} {{ n | default('dflt') }} {{ e | default('dflt', true) }} {{ x | d(1) }} {{ undefined_v | default }}|",
+"env": "bounded",
+"out": "dflt None dflt 5 |"
+},
+{
+"id": 331,
+"template": "{{ d | dictsort }} {{ d | dictsort(true) }} {{ d | dictsort(false, 'value') }} {{ d | dictsort(reverse=true) }}",
+"env": "bounded",
+"out": "[('a', 2), ('b', 1), ('C', 3)] [('C', 3), ('a', 2), ('b', 1)] [('b', 1), ('a', 2), ('C', 3)] [('C', 3), ('b', 1), ('a', 2)]"
+},
+{
+"id": 332,
+"template": "{{ d | dictsort(by='x') }}",
+"env": "bounded",
+"error": "FilterArgumentError",
+"message": "You can only sort by either \"key\" or \"value\""
+},
+{
+"id": 333,
+"template": "{{ l | dictsort }}",
+"env": "bounded",
+"error": "AttributeError",
+"message": "'list' object has no attribute 'items'"
+},
+{
+"id": 334,
+"template": "{{ html | e }} {{ html | escape }} {{ q | forceescape }} {{ none | e }}",
+"env": "bounded",
+"out": "&lt;a href=&#39;x&#39;&gt;&amp;&lt;/a&gt; &lt;a href=&#39;x&#39;&gt;&amp;&lt;/a&gt; it&#39;s &#34;quoted&#34; None"
+},
+{
+"id": 335,
+"template": "{{ html | safe }} {{ (html | safe) ~ '!' }}",
+"env": "bounded",
+"out": "<a href='x'>&</a> <a href='x'>&</a>!"
+},
+{
+"id": 336,
+"template": "{{ 1500 | filesizeformat }} {{ 1 | filesizeformat }} {{ 1048576 | filesizeformat(true) }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 337,
+"template": "{{ l | first }} {{ s | first }} {{ el | first }}| {{ d | first }} {{ l | last }} {{ s | last }} {{ el | last }}|",
+"env": "bounded",
+"out": "3 H | b 2 d |"
+},
+{
+"id": 338,
+"template": "{{ l | map('string') | last }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "'generator' object is not reversible"
+},
+{
+"id": 339,
+"template": "{{ l | map('string') | first }}",
+"env": "bounded",
+"out": "3"
+},
+{
+"id": 340,
+"template": "{{ '3.5' | float }} {{ 'x' | float }} {{ 'x' | float(1.5) }} {{ 4 | float }} {{ none | float }} {{ ' 1e3 ' | float }} {{ 'inf' | float }} {{ '1_0.5' | float }}",
+"env": "bounded",
+"out": "3.5 0.0 1.5 4.0 0.0 1000.0 inf 10.5"
+},
+{
+"id": 341,
+"template": "{{ '%s-%s' | format('a', 'b') }} {{ '%(k)s' | format(k='v') }}",
+"env": "bounded",
+"out": "a-b v"
+},
+{
+"id": 342,
+"template": "{{ '%s' | format('a', k='b') }}",
+"env": "bounded",
+"error": "FilterArgumentError",
+"message": "can't handle positional and keyword arguments at the same time"
+},
+{
+"id": 343,
+"template": "{% for g in users | groupby('age') %}{{ g.grouper }}:{{ g.list | map(attribute='name') | join }};{% endfor %}",
+"env": "bounded",
+"out": "25:Al;30:bobcy;"
+},
+{
+"id": 344,
+"template": "{% for city, us in users | groupby('city') %}{{ city }}={{ us | length }};{% endfor %}",
+"env": "bounded",
+"out": "LA=1;NY=2;"
+},
+{
+"id": 345,
+"template": "{% for city, us in users | groupby('city', case_sensitive=true) %}{{ city }}={{ us | length }};{% endfor %}",
+"env": "bounded",
+"out": "LA=1;NY=1;ny=1;"
+},
+{
+"id": 346,
+"template": "{{ users | groupby('age') }}",
+"env": "bounded",
+"out": "[(25, [{'name': 'Al', 'age': 25, 'city': 'ny'}]), (30, [{'name': 'bob', 'age': 30, 'city': 'NY'}, {'name': 'cy', 'age': 30, 'city': 'LA'}])]"
+},
+{
+"id": 347,
+"template": "{{ txt | indent }}|{{ txt | indent(2, true) }}|{{ txt | indent('> ', blank=true) }}|{{ 'one' | indent(first=true) }}",
+"env": "bounded",
+"out": "line1\n    line2\n\n    line4|  line1\n  line2\n\n  line4|line1\n> line2\n> \n> line4|    one"
+},
+{
+"id": 348,
+"template": "{{ 5 | indent }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "unsupported operand type(s) for +=: 'int' and 'str'"
+},
+{
+"id": 349,
+"template": "{{ '42' | int }} {{ '4.7' | int }} {{ 'x' | int }} {{ 'x' | int(7) }} {{ '0x1A' | int(0, 16) }} {{ '0b11' | int(base=0) }} {{ 3.9 | int }} {{ -3.9 | int }} {{ none | int }} {{ ' 12 ' | int }} {{ '1_000' | int }}",
+"env": "bounded",
+"out": "42 4 0 7 26 3 3 -3 0 12 1000"
+},
+{
+"id": 350,
+"template": "{{ l | join }} {{ l | join(', ') }} {{ users | join('|', attribute='name') }} {{ 'abc' | join('-') }} {{ [1, none, true] | join }}",
+"env": "bounded",
+"out": "312 3, 1, 2 bob|Al|cy a-b-c 1NoneTrue"
+},
+{
+"id": 351,
+"template": "{{ (html | e, 'x') | join }}",
+"env": "bounded",
+"out": "&lt;a href=&#39;x&#39;&gt;&amp;&lt;/a&gt;x"
+},
+{
+"id": 352,
+"template": "{{ l | list }} {{ 'ab' | list }} {{ d | list }} {{ undefined_v | list }}",
+"env": "bounded",
+"out": "[3, 1, 2] ['a', 'b'] ['b', 'a', 'C'] []"
+},
+{
+"id": 353,
+"template": "{{ s | lower }} {{ s | upper }} {{ u | upper }} {{ u | lower }} {{ none | upper }}",
+"env": "bounded",
+"out": "hello world HELLO WORLD HÉLLO WÖRLD SS Ǆ ΣΑΣ héllo wörld ß ǆ σας NONE"
+},
+{
+"id": 354,
+"template": "{{ d | items | list }} {{ undefined_v | items | list }}",
+"env": "bounded",
+"out": "[('b', 1), ('a', 2), ('C', 3)] []"
+},
+{
+"id": 355,
+"template": "{{ l | items }}",
+"env": "bounded",
+"out": "<generator object do_items at 0x108f25e50>"
+},
+{
+"id": 356,
+"template": "{{ l | map('string') | list }} {{ users | map(attribute='name') | list }} {{ users | map(attribute='zip', default='?') | list }}",
+"env": "bounded",
+"out": "['3', '1', '2'] ['bob', 'Al', 'cy'] ['?', '?', '?']"
+},
+{
+"id": 357,
+"template": "{{ ls | map('upper') | join }} {{ [' a ', 'b '] | map('trim') | list }} {{ users | map(attribute='nope') | list }}",
+"env": "bounded",
+"out": "BACA ['a', 'b'] [Undefined, Undefined, Undefined]"
+},
+{
+"id": 358,
+"template": "{{ l | map('nope') | list }}",
+"env": "bounded",
+"error": "TemplateRuntimeError",
+"message": "No filter named 'nope'."
+},
+{
+"id": 359,
+"template": "{{ l | map() | list }}",
+"env": "bounded",
+"error": "FilterArgumentError",
+"message": "map requires a filter argument"
+},
+{
+"id": 360,
+"template": "{{ l | min }} {{ l | max }} {{ ls | min }} {{ ls | max }} {{ ls | max(case_sensitive=true) }} {{ users | min(attribute='age') }} {{ el | min }}|",
+"env": "bounded",
+"out": "1 3 A c c {'name': 'Al', 'age': 25, 'city': 'ny'} |"
+},
+{
+"id": 361,
+"template": "{{ [1, 'a'] | max }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "'>' not supported between instances of 'str' and 'int'"
+},
+{
+"id": 362,
+"template": "{{ l | pprint }}",
+"env": "bounded",
+"out": "[3, 1, 2]"
+},
+{
+"id": 363,
+"template": "{{ l | random }}",
+"env": "bounded",
+"out": "2"
+},
+{
+"id": 364,
+"template": "{{ 'aaa' | replace('a', 'b') }} {{ 'aaa' | replace('a', 'b', 2) }} {{ 'abc' | replace('', '-') }} {{ 5 | replace('5', 'five') }}",
+"env": "bounded",
+"out": "bbb bba -a-b-c- five"
+},
+{
+"id": 365,
+"template": "{{ l | reverse | list }} {{ s | reverse }} {{ d | reverse | list }} {{ (l | map('string')) | reverse | list }}",
+"env": "bounded",
+"out": "[2, 1, 3] dlroW olleH ['C', 'a', 'b'] ['2', '1', '3']"
+},
+{
+"id": 366,
+"template": "{{ 5 | reverse }}",
+"env": "bounded",
+"error": "FilterArgumentError",
+"message": "argument must be iterable"
+},
+{
+"id": 367,
+"template": "{{ 2.5 | round }} {{ 3.5 | round }} {{ 2.675 | round(2) }} {{ 1.25 | round(1) }} {{ 7 | round }} {{ 2.1 | round(0, 'ceil') }} {{ 2.9 | round(method='floor') }} {{ -0.4 | round }} {{ 1234.5 | round(-2) }}",
+"env": "bounded",
+"out": "2.0 4.0 2.67 1.2 7 3.0 2.0 -0.0 1200.0"
+},
+{
+"id": 368,
+"template": "{{ 1 | round(0, 'x') }}",
+"env": "bounded",
+"error": "FilterArgumentError",
+"message": "method must be common, ceil or floor"
+},
+{
+"id": 369,
+"template": "{{ 'a' | round }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "type str doesn't define __round__ method"
+},
+{
+"id": 370,
+"template": "{{ l | sort }} {{ ls | sort }} {{ ls | sort(case_sensitive=true) }} {{ ls | sort(reverse=true) }} {{ users | sort(attribute='age') | map(attribute='name') | list }}",
+"env": "bounded",
+"out": "[1, 2, 3] ['A', 'a', 'b', 'c'] ['A', 'a', 'b', 'c'] ['c', 'b', 'A', 'a'] ['Al', 'bob', 'cy']"
+},
+{
+"id": 371,
+"template": "{{ users | sort(attribute='age,name') | map(attribute='name') | list }} {{ users | sort(attribute='city', reverse=true) | map(attribute='name') | list }}",
+"env": "bounded",
+"out": "['Al', 'bob', 'cy'] ['bob', 'Al', 'cy']"
+},
+{
+"id": 372,
+"template": "{{ [1, 'a'] | sort }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "'<' not supported between instances of 'str' and 'int'"
+},
+{
+"id": 373,
+"template": "{{ 5 | string }} {{ none | string }} {{ l | string }} {{ (5 | string) ~ 'x' }}",
+"env": "bounded",
+"out": "5 None [3, 1, 2] 5x"
+},
+{
+"id": 374,
+"template": "{{ l | sum }} {{ users | sum(attribute='age') }} {{ [1.5, 2] | sum(start=10) }} {{ el | sum }}",
+"env": "bounded",
+"out": "6 85 13.5 0"
+},
+{
+"id": 375,
+"template": "{{ ['a'] | sum }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "unsupported operand type(s) for +: 'int' and 'str'"
+},
+{
+"id": 376,
+"template": "{{ 'hello world-foo (bar) [baz] <q>' | title }} {{ u | title }} {{ \"it's o'neil\" | title }}",
+"env": "bounded",
+"out": "Hello World-Foo (Bar) [Baz] <Q> Héllo Wörld SS Ǆ Σας It's O'neil"
+},
+{
+"id": 377,
+"template": "{{ sp | trim }}| {{ 'xxaxx' | trim('x') }} {{ none | trim }}",
+"env": "bounded",
+"out": "pad me| a None"
+},
+{
+"id": 378,
+"template": "{{ 'foo bar baz qux' | truncate(9) }} {{ 'foo bar baz qux' | truncate(9, true) }} {{ 'foo bar baz qux' | truncate(11) }} {{ 'foo bar baz qux' | truncate(11, false, '...', 0) }} {{ s | truncate(5, end='~', leeway=0) }}",
+"env": "bounded",
+"out": "foo... foo ba... foo bar baz qux foo bar... Hell~"
+},
+{
+"id": 379,
+"template": "{{ 'abc' | truncate(2) }}",
+"env": "bounded",
+"error": "AssertionError",
+"message": "expected length >= 3, got 2"
+},
+{
+"id": 380,
+"template": "{{ [1, 2, 1, 3, 2] | unique | list }} {{ ls | unique | list }} {{ ls | unique(case_sensitive=true) | list }} {{ users | unique(attribute='age') | map(attribute='name') | list }}",
+"env": "bounded",
+"out": "[1, 2, 3] ['b', 'A', 'c'] ['b', 'A', 'c', 'a'] ['bob', 'Al']"
+},
+{
+"id": 381,
+"template": "{{ [[1], [1]] | unique | list }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "cannot use 'list' as a set element (unhashable type: 'list')"
+},
+{
+"id": 382,
+"template": "{{ 'a b&c/d' | urlencode }} {{ {'k': 'v w', 'x': 1} | urlencode }} {{ [('a', 'b c')] | urlencode }}",
+"env": "bounded",
+"out": "a%20b%26c/d k=v+w&x=1 a=b+c"
+},
+{
+"id": 383,
+"template": "{{ 'one two  three, four' | wordcount }} {{ u | wordcount }}",
+"env": "bounded",
+"out": "4 5"
+},
+{
+"id": 384,
+"template": "{{ 'x' | wordwrap }}",
+"env": "bounded",
+"out": "x"
+},
+{
+"id": 385,
+"template": "{{ 'x' | striptags }}",
+"env": "bounded",
+"out": "x"
+},
+{
+"id": 386,
+"template": "{{ 'x' | urlize }}",
+"env": "bounded",
+"out": "x"
+},
+{
+"id": 387,
+"template": "{{ {'a': 1} | xmlattr }}",
+"env": "bounded",
+"out": " a=\"1\""
+},
+{
+"id": 388,
+"template": "{{ x | nope }}",
+"env": "bounded",
+"error": "TemplateAssertionError",
+"message": "No filter named 'nope'."
+},
+{
+"id": 389,
+"template": "{{ d | tojson }} {{ l | tojson }} {{ s | tojson }} {{ u | tojson }} {{ n | tojson }} {{ t | tojson }} {{ y | tojson }} {{ html | tojson }}",
+"env": "bounded",
+"out": "{\"b\": 1, \"a\": 2, \"C\": 3} [3, 1, 2] \"Hello World\" \"héllo wörld ß ǅ ΣΑΣ\" null true 2.5 \"<a href='x'>&</a>\""
+},
+{
+"id": 390,
+"template": "{{ nested | tojson(indent=2) }}",
+"env": "bounded",
+"out": "{\n  \"a\": {\n    \"b\": [\n      10,\n      {\n        \"c\": \"deep\"\n      }\n    ]\n  }\n}"
+},
+{
+"id": 391,
+"template": "{{ d | tojson(sort_keys=true) }} {{ u | tojson(ensure_ascii=true) }} {{ d | tojson(separators=(',', ':')) }}",
+"env": "bounded",
+"out": "{\"C\": 3, \"a\": 2, \"b\": 1} \"h\\u00e9llo w\\u00f6rld \\u00df \\u01c5 \\u03a3\\u0391\\u03a3\" {\"b\":1,\"a\":2,\"C\":3}"
+},
+{
+"id": 392,
+"template": "{{ tools | tojson }}",
+"env": "bounded",
+"out": "[{\"type\": \"function\", \"function\": {\"name\": \"f\", \"parameters\": {\"type\": \"object\", \"properties\": {\"a\": {\"type\": \"string\"}}}}}]"
+},
+{
+"id": 393,
+"template": "{{ (1, 2) | tojson }} {{ {1: 'a', none: 'b', true: 'c', 2.5: 'd'} | tojson }} {{ 1e20 | tojson }} {{ -0.0 | tojson }}",
+"env": "bounded",
+"out": "[1, 2] {\"1\": \"c\", \"null\": \"b\", \"2.5\": \"d\"} 1e+20 -0.0"
+},
+{
+"id": 394,
+"template": "{{ undefined_v | tojson }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "Object of type Undefined is not JSON serializable"
+},
+{
+"id": 395,
+"template": "{{ range(2) | tojson }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "Object of type range is not JSON serializable"
+},
+{
+"id": 396,
+"template": "{{ d.items() | tojson }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "Object of type dict_items is not JSON serializable"
+},
+{
+"id": 397,
+"template": "{{ namespace(a=1) | tojson }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "Object of type Namespace is not JSON serializable"
+},
+{
+"id": 398,
+"template": "{{ {(1, 2): 3} | tojson }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "keys must be str, int, float, bool or None, not tuple"
+},
+{
+"id": 399,
+"template": "{{ messages | tojson(indent=4) }}",
+"env": "bounded",
+"out": "[\n    {\n        \"role\": \"system\",\n        \"content\": \"sys\"\n    },\n    {\n        \"role\": \"user\",\n        \"content\": \"hi\"\n    },\n    {\n        \"role\": \"assistant\",\n        \"content\": \"yo\"\n    }\n]"
+},
+{
+"id": 400,
+"template": "{{ 5000000 | tojson }}",
+"env": "bounded",
+"out": "5000000"
+},
+{
+"id": 401,
+"template": "{{ 5000000 | string }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 402,
+"template": "{{ 5000000.0 | int }}",
+"env": "bounded",
+"out": "5000000"
+},
+{
+"id": 403,
+"template": "{{ 1e16 | round }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 404,
+"template": "{{ l | join(5000001) }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 405,
+"template": "{{ 'x' | center(5000000) }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 406,
+"template": "{{ 'x' | center(999999) | length }}",
+"env": "bounded",
+"out": "999999"
+},
+{
+"id": 407,
+"template": "{{ sp.strip() }}|{{ sp.lstrip() }}|{{ sp.rstrip() }}|{{ 'xxaxx'.strip('x') }}|{{ 'abc'.strip('') }}|",
+"env": "bounded",
+"out": "pad me|pad me  |  pad me|a|abc|"
+},
+{
+"id": 408,
+"template": "{{ s.upper() }} {{ s.lower() }} {{ s.title() }} {{ 'hello WORLD'.capitalize() }} {{ s.swapcase() }} {{ u.upper() }} {{ u.title() }}",
+"env": "bounded",
+"out": "HELLO WORLD hello world Hello World Hello world hELLO wORLD HÉLLO WÖRLD SS Ǆ ΣΑΣ Héllo Wörld Ss ǅ Σας"
+},
+{
+"id": 409,
+"template": "{{ 'a,b,,c'.split(',') }} {{ ' a  b '.split() }} {{ 'a b c'.split(' ', 1) }} {{ 'a b c'.rsplit(' ', 1) }} {{ ''.split() }} {{ ''.split(',') }} {{ 'a\\tb\\nc'.split() }}",
+"env": "bounded",
+"out": "['a', 'b', '', 'c'] ['a', 'b'] ['a', 'b c'] ['a b', 'c'] [] [''] ['a', 'b', 'c']"
+},
+{
+"id": 410,
+"template": "{{ 'abc'.split('') }}",
+"env": "bounded",
+"error": "ValueError",
+"message": "empty separator"
+},
+{
+"id": 411,
+"template": "{{ txt.splitlines() }} {{ txt.splitlines(true) }} {{ 'a\\r\\nb\\rc'.splitlines() }}",
+"env": "bounded",
+"out": "['line1', 'line2', '', 'line4'] ['line1\\n', 'line2\\n', '\\n', 'line4'] ['a', 'b', 'c']"
+},
+{
+"id": 412,
+"template": "{{ s.startswith('He') }} {{ s.endswith('ld') }} {{ s.startswith(('x', 'H')) }} {{ s.startswith('W', 6) }} {{ s.endswith('o', 0, 5) }}",
+"env": "bounded",
+"out": "True True True True True"
+},
+{
+"id": 413,
+"template": "{{ s.startswith(1) }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "startswith first arg must be str or a tuple of str, not int"
+},
+{
+"id": 414,
+"template": "{{ s.replace('l', 'L') }} {{ s.replace('l', 'L', 1) }} {{ s.replace('', '.') }}",
+"env": "bounded",
+"out": "HeLLo WorLd HeLlo World .H.e.l.l.o. .W.o.r.l.d."
+},
+{
+"id": 415,
+"template": "{{ s.find('o') }} {{ s.rfind('o') }} {{ s.find('z') }} {{ s.find('o', 5) }} {{ s.index('W') }} {{ s.count('l') }} {{ s.count('') }}",
+"env": "bounded",
+"out": "4 7 -1 7 6 3 12"
+},
+{
+"id": 416,
+"template": "{{ s.index('z') }}",
+"env": "bounded",
+"error": "ValueError",
+"message": "substring not found"
+},
+{
+"id": 417,
+"template": "{{ ', '.join(ls) }} {{ ''.join(['a', 'b']) }} {{ '-'.join('xyz') }}",
+"env": "bounded",
+"out": "b, A, c, a ab x-y-z"
+},
+{
+"id": 418,
+"template": "{{ ','.join([1, 2]) }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "sequence item 0: expected str instance, int found"
+},
+{
+"id": 419,
+"template": "{{ 'ab'.ljust(5, '*') }} {{ 'ab'.rjust(5) }} {{ 'ab'.center(6, '=') }} {{ '42'.zfill(5) }} {{ '-42'.zfill(5) }}",
+"env": "bounded",
+"out": "ab***    ab ==ab== 00042 -0042"
+},
+{
+"id": 420,
+"template": "{{ 'ab'.center(5, '==') }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "The fill character must be exactly one character long"
+},
+{
+"id": 421,
+"template": "{{ 'a=b=c'.partition('=') }} {{ 'a=b=c'.rpartition('=') }} {{ 'abc'.partition('x') }}",
+"env": "bounded",
+"out": "('a', '=', 'b=c') ('a=b', '=', 'c') ('abc', '', '')"
+},
+{
+"id": 422,
+"template": "{{ 'prefix-body'.removeprefix('prefix-') }} {{ 'body.txt'.removesuffix('.txt') }}",
+"env": "bounded",
+"out": "body body"
+},
+{
+"id": 423,
+"template": "{{ 'abc'.isalpha() }} {{ 'a1'.isalnum() }} {{ '12'.isdigit() }} {{ '12'.isdecimal() }} {{ ' \\t'.isspace() }} {{ ''.isspace() }} {{ 'Ab'.istitle() }} {{ 'ab'.islower() }} {{ 'AB'.isupper() }} {{ 'é'.isascii() }} {{ 'x_1'.isidentifier() }}",
+"env": "bounded",
+"out": "True True True True True False True True True False True"
+},
+{
+"id": 424,
+"template": "{{ '{} {}'.format('a', 'b') }} {{ '{1}{0}'.format('a', 'b') }} {{ '{name}!'.format(name='n') }} {{ '{:>5}|{:<5}|{:^5}|{:*^7}'.format('a', 'b', 'c', 'd') }}",
+"env": "bounded",
+"out": "a b ba n!     a|b    |  c  |***d***"
+},
+{
+"id": 425,
+"template": "{{ '{:.2f} {:5d} {:05d} {:+d} {:,} {:_} {:x} {:#x} {:o} {:b} {:e} {:%} {:g}'.format(3.14159, 42, 42, 42, 1234567, 1234567, 255, 255, 8, 5, 12345.678, 0.25, 0.00001) }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 426,
+"template": "{{ '{0[a]} {0[b]} {1.real}'.format({'a': 1, 'b': 2}, 1) }}",
+"env": "bounded",
+"out": "1 2 1"
+},
+{
+"id": 427,
+"template": "{{ '{x[0]}-{x[1]}'.format(x=l) }} {{ '{!r} {!s}'.format('q', 'q') }} {{ '{{literal}}'.format() }}",
+"env": "bounded",
+"out": "3-1 'q' q {literal}"
+},
+{
+"id": 428,
+"template": "{{ '{} {}'.format('a') }}",
+"env": "bounded",
+"error": "IndexError",
+"message": "tuple index out of range"
+},
+{
+"id": 429,
+"template": "{{ '{0} {}'.format('a', 'b') }}",
+"env": "bounded",
+"error": "ValueError",
+"message": "cannot switch from manual field specification to automatic field numbering"
+},
+{
+"id": 430,
+"template": "{{ '{missing}'.format() }}",
+"env": "bounded",
+"error": "KeyError",
+"message": "'missing'"
+},
+{
+"id": 431,
+"template": "{{ '}'.format() }}",
+"env": "bounded",
+"error": "ValueError",
+"message": "Single '}' encountered in format string"
+},
+{
+"id": 432,
+"template": "{{ '{:d}'.format('a') }}",
+"env": "bounded",
+"error": "ValueError",
+"message": "Unknown format code 'd' for object of type 'str'"
+},
+{
+"id": 433,
+"template": "{{ '{:s}'.format(5) }}",
+"env": "bounded",
+"error": "ValueError",
+"message": "Unknown format code 's' for object of type 'int'"
+},
+{
+"id": 434,
+"template": "{{ '{}'.format(none) }} {{ '{}'.format(l) }} {{ '{:>6}'.format(none) }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "unsupported format string passed to NoneType.__format__"
+},
+{
+"id": 435,
+"template": "{{ '{:{w}}'.format('a', w=4) }}|{{ '{:.{p}f}'.format(1.23456, p=2) }}",
+"env": "bounded",
+"out": "a   |1.23"
+},
+{
+"id": 436,
+"template": "{{ '{0.__class__}'.format(s) }}",
+"env": "bounded",
+"out": ""
+},
+{
+"id": 437,
+"template": "{{ '{.upper}'.format(s) }}",
+"env": "bounded",
+"out": "<built-in method upper of str object at 0x100ff48b0>"
+},
+{
+"id": 438,
+"template": "{{ '{:5}'.format(1.5) }} {{ '{:.3}'.format(1.0) }} {{ '{:.3}'.format(1234.5) }} {{ '{}'.format(1e20) }} {{ '{:.1}'.format(0.05) }} {{ '{:g}'.format(100000) }} {{ '{:g}'.format(1e6) }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 439,
+"template": "{{ '%s/%s'.format_map({'a': 1}) }} {{ '{a}'.format_map({'a': 1}) }}",
+"env": "bounded",
+"out": "%s/%s 1"
+},
+{
+"id": 440,
+"template": "{{ 'a\\tb'.expandtabs(4) }}",
+"env": "bounded",
+"out": "a   b"
+},
+{
+"id": 441,
+"template": "{{ 'x'.encode() }}",
+"env": "bounded",
+"out": "b'x'"
+},
+{
+"id": 442,
+"template": "{{ s.translate({}) }}",
+"env": "bounded",
+"out": "Hello World"
+},
+{
+"id": 443,
+"template": "{{ messages[0].content.strip() | upper }}",
+"env": "bounded",
+"out": "SYS"
+},
+{
+"id": 444,
+"template": "{{ (messages | last)['content'].split('o') }}",
+"env": "bounded",
+"out": "['y', '']"
+},
+{
+"id": 445,
+"template": "{{ 'A B'.lower().split() | join('_') }}",
+"env": "bounded",
+"out": "a_b"
+},
+{
+"id": 446,
+"template": "{{ s.split('o')[1].strip() }}",
+"env": "bounded",
+"out": "W"
+},
+{
+"id": 447,
+"template": "{{ }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "Expected an expression, got 'end of print statement'"
+},
+{
+"id": 448,
+"template": "{{ x",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected end of template, expected 'end of print statement'."
+},
+{
+"id": 449,
+"template": "{% if x %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "Unexpected end of template. Jinja was looking for the following tags: 'elif' or 'else' or 'endif'. The innermost block that needs to be closed is 'if'."
+},
+{
+"id": 450,
+"template": "{% if x %}{% endfor %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "Encountered unknown tag 'endfor'. Jinja was looking for the following tags: 'elif' or 'else' or 'endif'. The innermost block that needs to be closed is 'if'."
+},
+{
+"id": 451,
+"template": "{% for %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "Expected an expression, got 'end of statement block'"
+},
+{
+"id": 452,
+"template": "{% endif %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "Encountered unknown tag 'endif'."
+},
+{
+"id": 453,
+"template": "{% nope %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "Encountered unknown tag 'nope'."
+},
+{
+"id": 454,
+"template": "{{ x y }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "expected token 'end of print statement', got 'y'"
+},
+{
+"id": 455,
+"template": "{{ (1, 2 }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected '}', expected ')'"
+},
+{
+"id": 456,
+"template": "{{ [1, 2) }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected ')', expected ']'"
+},
+{
+"id": 457,
+"template": "{{ 1 + }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected 'end of print statement'"
+},
+{
+"id": 458,
+"template": "{% set %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "Expected an expression, got 'end of statement block'"
+},
+{
+"id": 459,
+"template": "{% set 1 = 2 %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "can't assign to 'const'"
+},
+{
+"id": 460,
+"template": "{% set x.y = 1 %}",
+"env": "bounded",
+"error": "TemplateRuntimeError",
+"message": "cannot assign attribute on non-namespace object"
+},
+{
+"id": 461,
+"template": "{% macro m(a=1, b) %}{% endmacro %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "non-default argument follows default argument"
+},
+{
+"id": 462,
+"template": "{% call x %}{% endcall %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "expected call"
+},
+{
+"id": 463,
+"template": "{{ x is is none }}",
+"env": "bounded",
+"error": "TemplateAssertionError",
+"message": "No test named 'is'."
+},
+{
+"id": 464,
+"template": "{{ 'unterminated }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected char \"'\" at 3"
+},
+{
+"id": 465,
+"template": "{# unterminated",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "Missing end of comment tag"
+},
+{
+"id": 466,
+"template": "{% raw %}x",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "Missing end of raw directive"
+},
+{
+"id": 467,
+"template": "{{ x | }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "expected token 'name', got 'end of print statement'"
+},
+{
+"id": 468,
+"template": "{{ x . }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "expected name or number"
+},
+{
+"id": 469,
+"template": "{{ x[ }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected '}', expected ']'"
+},
+{
+"id": 470,
+"template": "{{ f( }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected '}', expected ')'"
+},
+{
+"id": 471,
+"template": "{% for x in %}{% endfor %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "Expected an expression, got 'end of statement block'"
+},
+{
+"id": 472,
+"template": "{% for i in l %}{% else %}{% else %}{% endfor %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "Encountered unknown tag 'else'. Jinja was looking for the following tags: 'endfor'. The innermost block that needs to be closed is 'for'."
+},
+{
+"id": 473,
+"template": "{% if x %}{% else %}{% elif y %}{% endif %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "Encountered unknown tag 'elif'. Jinja was looking for the following tags: 'endif'. The innermost block that needs to be closed is 'if'."
+},
+{
+"id": 474,
+"template": "{% break %}",
+"env": "bounded",
+"error": "SyntaxError",
+"message": "'break' outside loop (<template>, line 11)"
+},
+{
+"id": 475,
+"template": "{% continue %}",
+"env": "bounded",
+"error": "SyntaxError",
+"message": "'continue' not properly in loop (<template>, line 11)"
+},
+{
+"id": 476,
+"template": "{% macro m() %}{% break %}{% endmacro %}",
+"env": "bounded",
+"error": "SyntaxError",
+"message": "'break' outside loop (<template>, line 15)"
+},
+{
+"id": 477,
+"template": "{{ x !y }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected char '!' at 5"
+},
+{
+"id": 478,
+"template": "{{ x @ y }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected char '@' at 5"
+},
+{
+"id": 479,
+"template": "{{ 'a' 1 }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "expected token 'end of print statement', got 'integer'"
+},
+{
+"id": 480,
+"template": "{{ 1 if }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected 'end of print statement'"
+},
+{
+"id": 481,
+"template": "{{ {1: } }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected '}'"
+},
+{
+"id": 482,
+"template": "{{ x.0.1 }}",
+"env": "bounded",
+"error": "UndefinedError",
+"message": "int object has no element 0"
+},
+{
+"id": 483,
+"template": "{% block a-b %}{% endblock %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "Block names in Jinja have to be valid Python identifiers and may not contain hyphens, use an underscore instead."
+},
+{
+"id": 484,
+"template": "{{ (((((((((((((((((((((((((((((((((((((((((((((((((((1))))))))))))))))))))))))))))))))))))))))))))))))))) }}",
+"env": "bounded",
+"out": "1"
+},
+{
+"id": 485,
+"template": "{{ ((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((1)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))) }}",
+"env": "bounded",
+"error": "RecursionError",
+"message": "nested too deeply"
+},
+{
+"id": 486,
+"template": "{{ --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------1 }}",
+"env": "bounded",
+"error": "RecursionError",
+"message": "nested too deeply"
+},
+{
+"id": 487,
+"template": "{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}{% if true %}x{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}{% endif %}",
+"env": "bounded",
+"error": "RecursionError",
+"message": "nested too deeply"
+},
+{
+"id": 488,
+"template": "{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ [{{ []]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]] }}",
+"env": "bounded",
+"error": "RecursionError",
+"message": "nested too deeply"
+},
+{
+"id": 489,
+"template": "{{ x }}}",
+"env": "bounded",
+"out": "5}"
+},
+{
+"id": 490,
+"template": "{{ 'é' }}é",
+"env": "bounded",
+"out": "éé"
+},
+{
+"id": 491,
+"template": "{% for i in l %}{{ i }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "Unexpected end of template. Jinja was looking for the following tags: 'endfor' or 'else'. The innermost block that needs to be closed is 'for'."
+},
+{
+"id": 492,
+"template": "{% endfor %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "Encountered unknown tag 'endfor'."
+},
+{
+"id": 493,
+"template": "{% if %}{% endif %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "Expected an expression, got 'end of statement block'"
+},
+{
+"id": 494,
+"template": "{{ x is }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "expected token 'name', got 'end of print statement'"
+},
+{
+"id": 495,
+"template": "{% with a %}{% endwith %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "expected token '=', got 'end of statement block'"
+},
+{
+"id": 496,
+"template": "{% filter %}{% endfilter %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "expected token 'name', got 'end of statement block'"
+},
+{
+"id": 497,
+"template": "{{ 08 }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "expected token 'end of print statement', got 'integer'"
+},
+{
+"id": 498,
+"template": "{{ 1__0 }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "expected token 'end of print statement', got '__0'"
+},
+{
+"id": 499,
+"template": "{{ 1. }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "expected name or number"
+},
+{
+"id": 500,
+"template": "{{ 9999999999999999999 }}",
+"env": "bounded",
+"out": "9999999999999999999"
+},
+{
+"id": 501,
+"template": "{{ 'a' ~ }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected 'end of print statement'"
+},
+{
+"id": 502,
+"template": "{{ not }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected 'end of print statement'"
+},
+{
+"id": 503,
+"template": "{{ x if y else }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected 'end of print statement'"
+},
+{
+"id": 504,
+"template": "{{ *x }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected '*'"
+},
+{
+"id": 505,
+"template": "{% set a, = 1, %}{{ a }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "unexpected '='"
+},
+{
+"id": 506,
+"template": "{{ l[1:2:3:4] }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "expected token ',', got ':'"
+},
+{
+"id": 507,
+"template": "{{ x = 1 }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "expected token 'end of print statement', got '='"
+},
+{
+"id": 508,
+"template": "{% for a.b in l %}{% endfor %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "expected token 'in', got '.'"
+},
+{
+"id": 509,
+"template": "{% macro m(1) %}{% endmacro %}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "expected token 'name', got 'integer'"
+},
+{
+"id": 510,
+"template": "{{ f(a=1, 2) }}",
+"env": "bounded",
+"error": "TemplateSyntaxError",
+"message": "invalid syntax for function call expression"
+},
+{
+"id": 511,
+"template": "{{ range(*l) | list }}",
+"env": "bounded",
+"out": "[]"
+},
+{
+"id": 512,
+"template": "{{ dict(**d) }}",
+"env": "bounded",
+"out": "{'b': 1, 'a': 2, 'C': 3}"
+},
+{
+"id": 513,
+"template": "{{ range(**d) }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "_bounded_environment.<locals>.bounded_range() got an unexpected keyword argument 'b'"
+},
+{
+"id": 514,
+"template": "{{ x(1) }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "'int' object is not callable"
+},
+{
+"id": 515,
+"template": "{{ s() }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "'str' object is not callable"
+},
+{
+"id": 516,
+"template": "{{ l(1) }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "'list' object is not callable"
+},
+{
+"id": 517,
+"template": "{{ none() }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "'NoneType' object is not callable"
+},
+{
+"id": 518,
+"template": "{{ cycler() }}",
+"env": "bounded",
+"error": "RuntimeError",
+"message": "at least one item has to be provided"
+},
+{
+"id": 519,
+"template": "{{ joiner(1, 2) }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "Joiner.__init__() takes from 1 to 2 positional arguments but 3 were given"
+},
+{
+"id": 520,
+"template": "{{ range() }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "range expected at least 1 argument, got 0"
+},
+{
+"id": 521,
+"template": "{{ range(1, 2, 3, 4) }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "range expected at most 3 arguments, got 4"
+},
+{
+"id": 522,
+"template": "{{ s.zfill() }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "str.zfill() takes exactly one argument (0 given)"
+},
+{
+"id": 523,
+"template": "{{ s.split(1) }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "must be str or None, not int"
+},
+{
+"id": 524,
+"template": "{{ d.get() }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "get expected at least 1 argument, got 0"
+},
+{
+"id": 525,
+"template": "{{ d.keys(1) }}",
+"env": "bounded",
+"error": "TypeError",
+"message": "dict.keys() takes no arguments (1 given)"
+},
+{
+"id": 526,
+"template": "{% for i in range(1000000) %}{% endfor %}done",
+"env": "bounded",
+"out": "done"
+},
+{
+"id": 527,
+"template": "{{ 'x' * 1000001 }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "the template repeats a value too many times"
+},
+{
+"id": 528,
+"template": "{{ [0] * 2000000 }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "the template repeats a value too many times"
+},
+{
+"id": 529,
+"template": "{{ 2 ** 100 }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 530,
+"template": "{{ 2 ** 65 }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 531,
+"template": "{{ 99999999 ** 2 }}",
+"env": "bounded",
+"out": "9999999800000001"
+},
+{
+"id": 532,
+"template": "{{ 3 ** 0.5 }}",
+"env": "bounded",
+"out": "1.7320508075688772"
+},
+{
+"id": 533,
+"template": "{{ '%1000000d' % 1 }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a format width in the template is too large"
+},
+{
+"id": 534,
+"template": "{{ '%*d' % (5, 1) }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a format width in the template is too large"
+},
+{
+"id": 535,
+"template": "{{ f(2000000) }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 536,
+"template": "{{ range(1000001) }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 537,
+"template": "{{ (s * 50000) + (s * 50000) | length }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "the template builds a value that is too long"
+},
+{
+"id": 538,
+"template": "{{ x | default(2000000) }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 539,
+"template": "{{ 1.5e15 | string }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 540,
+"template": "{{ 999999.5 | round }}",
+"env": "bounded",
+"out": "1000000.0"
+},
+{
+"id": 541,
+"template": "{{ -1000001 | abs }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 542,
+"template": "{{ namespace(a=1000001) }}",
+"env": "bounded",
+"error": "SecurityError",
+"message": "a number in the template is too large"
+},
+{
+"id": 543,
+"template": "{{ '{:>1000000}'.format(1) | length }}",
+"env": "bounded",
+"out": "1000000"
+},
+{
+"id": 544,
+"template": "{% set ns = namespace(s='') %}{% for i in range(20) %}{% set ns.s = ns.s ~ 'ab' %}{% endfor %}{{ ns.s | length }}",
+"env": "bounded",
+"out": "40"
+},
+{
+"id": 545,
+"template": "{{ range(100001) | length }}",
+"env": "transformers",
+"error": "OverflowError",
+"message": "Range too big. The sandbox blocks ranges larger than MAX_RANGE (100000)."
+},
+{
+"id": 546,
+"template": "{{ range(100000) | length }}",
+"env": "transformers",
+"out": "100000"
+},
+{
+"id": 547,
+"template": "{% set ns = namespace(_x=1) %}",
+"env": "transformers",
+"error": "SecurityError",
+"message": "Chat templates cannot store underscore-prefixed attributes on a namespace, but got '_x'. Please rename the attribute."
+},
+{
+"id": 548,
+"template": "{% set ns = namespace() %}{% set ns._y = 2 %}",
+"env": "transformers",
+"error": "SecurityError",
+"message": "Chat templates cannot store underscore-prefixed attributes on a namespace, but got '_y'. Please rename the attribute."
+},
+{
+"id": 549,
+"template": "{{ 'x' * 1000001 | length }}",
+"env": "transformers",
+"error": "TypeError",
+"message": "object of type 'int' has no len()"
+},
+{
+"id": 550,
+"template": "{{ 2 ** 100 | string | length }}",
+"env": "transformers",
+"out": "8"
+},
+{
+"id": 551,
+"template": "{{ dict(a=1) }} {{ dict.fromkeys(['a']) }}",
+"env": "transformers",
+"out": "{'a': 1} {'a': None}"
+},
+{
+"id": 552,
+"template": "{{ '%1000000d' % 1 | length }}",
+"env": "transformers",
+"error": "TypeError",
+"message": "object of type 'int' has no len()"
+},
+{
+"id": 553,
+"template": "{{ x | string }}{{ 5000000 | string }}",
+"env": "transformers",
+"out": "55000000"
+},
+{
+"id": 554,
+"template": "{% set ns = namespace(a=1) %}{% set ns.b = 2 %}{{ ns.a + ns.b }}",
+"env": "transformers",
+"out": "3"
+},
+{
+"id": 555,
+"template": "{{ raise_exception('tx') }}",
+"env": "transformers",
+"error": "TemplateError",
+"message": "tx"
+},
+{
+"id": 556,
+"template": "{{ strftime_now('%Y') }}",
+"env": "transformers",
+"out": "2026"
+}
+]
+}

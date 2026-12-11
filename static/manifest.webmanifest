@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "Astrala",
+  "short_name": "Astrala",
+  "description": "Local models, charted by starlight",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "background_color": "#0d0b22",
+  "theme_color": "#131318",
+  "categories": ["productivity", "developer"],
+  "icons": [
+    {"src": "/static/brand/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "/static/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/static/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/static/brand/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "New chat", "url": "/#/chat", "icons": [{"src": "/static/brand/icon-192.png", "sizes": "192x192", "type": "image/png"}]},
+    {"name": "Agents", "url": "/#/agents"},
+    {"name": "Models", "url": "/#/models"}
+  ]
+}

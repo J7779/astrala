@@ -1,0 +1,245 @@
+# Astrala configuration. Copy to `astrala.toml` (in the program folder, or pass --config FILE) and edit.
+#
+# Search order: --config PATH  ->  $ASTRALA_CONFIG  ->  ./astrala.toml  ->  built-in defaults.
+# Every value below is the default unless marked "example". Unknown keys are reported at
+# start-up and ignored; invalid values stop the server with a clear message.
+#
+# SECRETS NEVER GO IN THIS FILE. Wherever a secret is needed you give the NAME of an
+# environment variable (…_env) or the path of a file (…_file) that holds it.
+#
+# Environment overrides (win over this file):
+#   ASTRALA_MODE  ASTRALA_HOST  ASTRALA_PORT  ASTRALA_PUBLIC_URL
+#   ASTRALA_DATABASE_URL  ASTRALA_TLS_CERT  ASTRALA_TLS_KEY
+
+# "local"  : this computer only. Loopback, no login, one implicit owner (admin) account.
+# "server" : LAN / internet. Login required. Roles: admin > builder > user.
+mode = "local"
+
+
+[server]
+host = "127.0.0.1"          # local mode must stay on loopback; server mode usually "0.0.0.0"
+port = 8080
+
+# The address people type into their browser (origin only: scheme://host[:port]).
+# Required in server mode for invitations and single sign-on (it forms the redirect URI
+# {public_url}/auth/oidc/{id}/callback). Requests whose Host header is not this host,
+# the bind host or loopback are refused.
+public_url = ""             # example: "https://ai.example.com"
+
+# Reverse proxies whose X-Forwarded-For / -Proto / -Host headers may be believed.
+# IP addresses or CIDR ranges. Leave empty when clients connect directly: forwarded
+# headers from anyone else are ignored.
+trusted_proxies = []        # example: ["127.0.0.1", "10.0.0.0/8"]
+
+# Serve HTTPS directly (both or neither). Alternatively terminate TLS in a proxy.
+tls_cert = ""               # example: "/etc/astrala/fullchain.pem"
+tls_key = ""                # example: "/etc/astrala/privkey.pem"
+# With built-in HTTPS: a plain-HTTP port that only redirects to HTTPS (0 = off). Nothing else is served there.
+http_redirect_port = 0      # example: 80
+
+log_format = "text"         # "text" | "json"
+max_body_mb = 25            # largest request body accepted
+max_upload_mb = 10          # largest single uploaded file (<= max_body_mb)
+
+
+[database]
+# Empty = SQLite inside the data folder. "postgresql://user@host/db" is reserved for the
+# PostgreSQL backend (put the password in ASTRALA_DATABASE_URL, not here).
+url = ""
+
+
+[auth]                      # everything in this section applies to server mode only
+local_accounts = true       # email + password sign-in. false = single sign-on only.
+
+# How new LOCAL accounts appear:
+#   "invite" : an admin sends an invitation link (default)
+#   "closed" : admins create accounts by hand; invitation links are refused
+#   "open"   : anyone may register at /auth/register (addresses are NOT verified by
+#              email; combine with allowed_email_domains only as a courtesy filter)
+registration = "invite"
+
+# These addresses are admins whenever they sign in through a provider that VERIFIES
+# the address (single sign-on), or when their local account is created by an admin,
+# an invitation pinned to the address, or `--create-admin`.
+admin_emails = []           # example: ["you@example.com"]
+
+# If non-empty, only addresses in these domains may hold an account (local or SSO).
+allowed_email_domains = []  # example: ["example.com"]
+
+# Single sign-on: create the account on first sign-in (true) or require that an admin
+# created / invited the address beforehand (false).
+auto_provision = true
+default_role = "user"       # role of new accounts: "user" | "builder" | "admin"
+
+session_idle_minutes = 30      # signed out after this long without activity (background polling does not count)
+session_absolute_hours = 12    # signed out this long after signing in, regardless
+session_active_while_running = true   # an agent answering in the open tab counts as activity; false = strict
+
+login_max_attempts = 5      # failed sign-ins per address inside the window …
+login_window_minutes = 15
+lockout_minutes = 15        # … then the address is locked for this long
+password_min_length = 10    # 8 – 128
+totp = true                 # let users add an authenticator app (second factor)
+
+# Secure attribute on cookies: "auto" (when the request or public_url is https), true, false.
+cookie_secure = "auto"
+
+
+# ---- Single sign-on providers -------------------------------------------------------
+# One [[auth.oidc]] block per provider. `id` appears in the URL; register this redirect
+# URI with the provider:   {public_url}/auth/oidc/{id}/callback
+#
+# Common keys:
+#   id                 short name, a-z 0-9 - _            (required, unique)
+#   preset             entra | google | github | gitlab | okta | auth0 | keycloak |
+#                      cognito | apple | discord | slack | generic   (default: id, else generic)
+#   name               button label ("Continue with …")
+#   enabled            false keeps the block but hides the provider
+#   client_id          from the provider                 (required)
+#   client_secret_env  NAME of the env var holding the client secret   } one of these,
+#   client_secret_file path of a file holding the client secret        } or neither (PKCE-only public client)
+#   issuer             issuer URL (okta, auth0, keycloak, cognito, generic, self-hosted gitlab)
+#   scopes             override the preset's scopes
+#   allowed_domains    only these email domains may use this provider
+#   group_claim        claim listing groups (dotted path allowed, e.g. "realm_access.roles")
+#   role_map           { "<group or roles claim value>" = "admin" | "builder" | "user" }
+#                      When set, the provider is authoritative: the role is re-evaluated
+#                      at every sign-in (highest match wins, else default_role).
+#   trust_email        true = treat this provider's email as verified even when it sends
+#                      no `email_verified` claim (corporate IdPs that only hold work mail)
+#   auth_url / token_url / userinfo_url / jwks_uri
+#                      manual endpoints for providers without OIDC discovery
+#
+# Accounts are linked by (provider, subject) first, then by VERIFIED email address.
+
+# -- Microsoft Entra ID (Azure AD) ----------------------------------------------------
+# [[auth.oidc]]
+# id = "entra"
+# preset = "entra"
+# name = "Microsoft"
+# client_id = "00000000-0000-0000-0000-000000000000"
+# client_secret_env = "ASTRALA_ENTRA_SECRET"
+# tenant = "11111111-2222-3333-4444-555555555555"   # single tenant: your tenant id or domain
+# # Multi-tenant: tenant = "organizations" (work/school) or "common" (+ personal) and list
+# # the tenant ids you accept; ["*"] accepts every tenant (then only owner-verified
+# # email domains, claim xms_edov, are believed).
+# # allowed_tenants = ["11111111-2222-3333-4444-555555555555"]
+# group_claim = "groups"                             # group object ids; app roles ("roles") are read too
+# role_map = { "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee" = "admin", "Astrala.Builder" = "builder" }
+
+# -- Google ---------------------------------------------------------------------------
+# [[auth.oidc]]
+# id = "google"
+# client_id = "….apps.googleusercontent.com"
+# client_secret_env = "ASTRALA_GOOGLE_SECRET"
+# allowed_domains = ["example.com"]     # also enforced against Google's hosted-domain (hd) claim
+
+# -- GitHub (OAuth2; uses the verified primary email) ----------------------------------
+# [[auth.oidc]]
+# id = "github"
+# client_id = "Iv1.…"
+# client_secret_env = "ASTRALA_GITHUB_SECRET"
+
+# -- GitLab (gitlab.com, or set issuer for self-hosted) -------------------------------
+# [[auth.oidc]]
+# id = "gitlab"
+# client_id = "…"
+# client_secret_env = "ASTRALA_GITLAB_SECRET"
+# # issuer = "https://gitlab.example.com"
+
+# -- Okta -----------------------------------------------------------------------------
+# [[auth.oidc]]
+# id = "okta"
+# issuer = "https://dev-123456.okta.com/oauth2/default"
+# client_id = "…"
+# client_secret_env = "ASTRALA_OKTA_SECRET"
+
+# -- Auth0 ----------------------------------------------------------------------------
+# [[auth.oidc]]
+# id = "auth0"
+# issuer = "https://your-tenant.eu.auth0.com/"
+# client_id = "…"
+# client_secret_env = "ASTRALA_AUTH0_SECRET"
+
+# -- Keycloak -------------------------------------------------------------------------
+# [[auth.oidc]]
+# id = "keycloak"
+# issuer = "https://sso.example.com/realms/main"
+# client_id = "astrala"
+# client_secret_env = "ASTRALA_KEYCLOAK_SECRET"
+# group_claim = "realm_access.roles"
+# role_map = { "astrala-admin" = "admin" }
+
+# -- Amazon Cognito -------------------------------------------------------------------
+# [[auth.oidc]]
+# id = "cognito"
+# issuer = "https://cognito-idp.eu-west-1.amazonaws.com/eu-west-1_AbCdEfGhI"
+# client_id = "…"
+# client_secret_env = "ASTRALA_COGNITO_SECRET"
+# group_claim = "cognito:groups"
+
+# -- Sign in with Apple ---------------------------------------------------------------
+# Apple's "client secret" is a JWT you sign yourself (ES256, with the .p8 key of your
+# Services ID; valid for at most 6 months). Generate it, store it in a file readable
+# only by the server, and renew it before it expires. Apple posts the result back
+# (response_mode=form_post), so public_url must be https.
+# [[auth.oidc]]
+# id = "apple"
+# client_id = "com.example.astrala.web"              # the Services ID
+# client_secret_file = "/etc/astrala/apple-client-secret.jwt"
+
+# -- Discord (OAuth2; verified email only) --------------------------------------------
+# [[auth.oidc]]
+# id = "discord"
+# client_id = "…"
+# client_secret_env = "ASTRALA_DISCORD_SECRET"
+
+# -- Slack (OpenID Connect) -----------------------------------------------------------
+# [[auth.oidc]]
+# id = "slack"
+# client_id = "…"
+# client_secret_env = "ASTRALA_SLACK_SECRET"
+
+# -- Any other OpenID Connect provider ------------------------------------------------
+# [[auth.oidc]]
+# id = "sso"
+# preset = "generic"
+# name = "Company SSO"
+# issuer = "https://idp.example.com"                 # must serve /.well-known/openid-configuration
+# client_id = "…"
+# client_secret_env = "ASTRALA_SSO_SECRET"
+# trust_email = true
+
+
+[tools]
+# Which tools each role may use. "*" = every tool, including shell, file and code tools.
+admin = ["*"]
+builder = ["web_search", "web_fetch", "knowledge", "todo_write"]
+user = ["web_search", "web_fetch", "knowledge", "todo_write"]
+builders_can_author_code = false    # may builders write custom (JavaScript) tools?
+allow_auto_mode = ["admin"]         # roles allowed to run tools without per-call approval
+allow_mcp = ["admin"]               # roles allowed to attach MCP servers
+
+
+[scheduler]
+memory_budget_gb = 0            # 0 = automatic (from the machine's memory)
+max_concurrent_per_model = 1    # simultaneous generations per loaded model
+per_user_concurrent = 1         # simultaneous generations per user
+queue_max = 64                  # waiting requests before new ones are refused
+requests_per_minute = 30        # per user; 0 = unlimited (per-user override in Admin)
+tokens_per_day = 0              # per user; 0 = unlimited (per-user override in Admin)
+
+
+[branding]
+app_name = "Astrala"
+logo = ""       # same-origin path to an image, e.g. "/static/brand/custom.svg"
+accent = ""     # hex colour, e.g. "#5847c8"
+
+
+# ---- External inference backends (optional) -----------------------------------------
+# OpenAI-compatible servers that serve a model instead of (or beside) this machine.
+# Several urls = replicas of the same model.
+# [[backends]]
+# model = "qwen3-coder-30b"
+# urls = ["http://10.0.0.21:8000/v1", "http://10.0.0.22:8000/v1"]
+# api_key_env = "ASTRALA_BACKEND_KEY"

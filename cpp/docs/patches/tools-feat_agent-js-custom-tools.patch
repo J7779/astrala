@@ -1,0 +1,210 @@
+--- a/cpp/src/feat_agent/studio.cpp
++++ b/cpp/src/feat_agent/studio.cpp
+@@ -9,6 +9,7 @@
+ #include <fstream>
+ #include <set>
+ 
++#include "astrala/helperkit/customtool.hpp"
+ #include "astrala/base/ids.hpp"
+ #include "astrala/base/text.hpp"
+ #include "astrala/db/database.hpp"
+@@ -126,12 +127,14 @@
+     return v;
+ }
+ std::string_view custom_tool_template() noexcept {
+-    return "def run(text: str, times: int = 1) -> str:\n"
+-           "    \"\"\"Return the text repeated. Replace this with your own logic.\n\n"
+-           "    Arguments arrive as keyword arguments matching the JSON schema.\n"
+-           "    Return a string, or anything JSON can represent.\n"
+-           "    \"\"\"\n"
+-           "    return \" \".join([text] * times)\n";
++    // JavaScript since the no-Python move (helperkit/customtool.hpp): one object argument, a JSON-representable result.
++    return "function run(args) {\n"
++           "  // Return the text repeated. Replace this with your own logic.\n"
++           "  // Arguments arrive as one object matching the JSON schema (args.text, args.times).\n"
++           "  // Return a string, or anything JSON can represent. console.log output goes to the tool log;\n"
++           "  // http.get(url) / http.post(url, body) reach public web addresses.\n"
++           "  return Array(args.times || 1).fill(args.text).join(\" \");\n"
++           "}\n";
+ }
+ const Json& custom_tool_template_schema() {
+     static const Json v = Json::object(
+@@ -166,8 +169,10 @@
+     if (checker != nullptr) {
+         if (auto why = checker->syntax_problem(code)) return fail("invalid", name + ": " + *why, 400);
+     }
+-    if (!rx(R"(^def\s+run\s*\()", textlib::kMultiline).search(code).value_or(std::nullopt))
+-        return fail("invalid", name + ": the code must define run(...).", 400);
++    if (helperkit::customtool::looks_like_python(code))
++        return fail("invalid", name + ": " + std::string(helperkit::customtool::kPythonToolMessage), 400);
++    if (!helperkit::customtool::defines_run(code))
++        return fail("invalid", name + ": the code must define function run(args).", 400);
+     std::int64_t timeout = kCustomToolDefaultTimeout;
+     if (tool["timeout"].truthy()) {
+         auto t = detail::py_int(tool["timeout"]);
+--- a/cpp/src/feat_agent/adapters.cpp
++++ b/cpp/src/feat_agent/adapters.cpp
+@@ -6,6 +6,8 @@
+ 
+ #include "astrala/app/helper.hpp"
+ #include "astrala/base/text.hpp"
++#include "astrala/helperkit/customtool.hpp"
++#include "astrala/helperkit/customtool_http.hpp"
+ #include "internal.hpp"
+ #include "service.hpp"
+ 
+@@ -58,6 +60,8 @@
+         proc::CallOptions opts;
+         opts.timeout = std::chrono::milliseconds(static_cast<std::int64_t>(timeout_seconds * 1000));
+         opts.stop = stop;
++        // The tool reaches the network only through ask("http"), answered by the guarded client (public addresses).
++        opts.on_ask = helperkit::customtool::on_ask({}, stop);
+         const auto t0 = std::chrono::steady_clock::now();
+         auto r = (*helper)->call("run", Json::object({{"code", std::string(code)}, {"args", args}}), opts);
+         const double duration =
+@@ -84,17 +88,10 @@
+         return out;
+     }
+ 
+-    // customtools.validate's compile(code, "<custom tool>", "exec") at save time, done in a one-shot custom_tool helper
+-    // process (never in the server). The checker only compiles the author's code; it never runs it. Fails closed: when
+-    // the helper cannot answer, the tool is refused (not stored as runnable).
++    // customtools.validate's compile(code) at save time, done by the custom_tool helper's "check" method in a one-shot
++    // process (never in the server): JavaScriptCore parses the code and nothing runs. Fails closed: when the helper
++    // cannot answer, the tool is refused (not stored as runnable).
+     std::optional<std::string> syntax_problem(std::string_view code) override {
+-        static constexpr std::string_view kChecker =
+-            "def run(src):\n"
+-            "    try:\n"
+-            "        compile(src, '<custom tool>', 'exec')\n"
+-            "    except SyntaxError as e:\n"
+-            "        return {'lineno': e.lineno, 'msg': e.msg}\n"
+-            "    return None\n";
+         auto& host = svc_->helpers();
+         app::HelperSpec spec;
+         spec.name = "custom_tool";
+@@ -104,12 +101,12 @@
+         if (!helper) return "the code could not be checked (" + helper.error().message + ")";
+         proc::CallOptions opts;
+         opts.timeout = std::chrono::milliseconds(kSyntaxCheckMs);
+-        auto r = (*helper)->call("run", Json::object({{"code", std::string(kChecker)}, {"args", Json::object({{"src", std::string(code)}})}}), opts);
++        auto r = (*helper)->call("check", Json::object({{"code", std::string(code)}}), opts);
+         if (!r) return "the code could not be checked (" + r.error().message + ")";
+-        if (!(*r)["ok"].truthy()) return "the code could not be checked (" + std::string((*r)["error"].string_or("")) + ")";
+-        const Json& res = (*r)["result"];
++        if ((*r)["python"].truthy()) return std::string(helperkit::customtool::kPythonToolMessage);
++        const Json& res = (*r)["problem"];
+         if (!res.is_object()) return std::nullopt;
+-        // Python: f"syntax error on line {e.lineno}: {e.msg}" (lineno may be None).
++        // As Python's f"syntax error on line {e.lineno}: {e.msg}" (lineno may be None).
+         const std::string line = res["lineno"].is_null() ? std::string("None") : res["lineno"].dump();
+         return "syntax error on line " + line + ": " + std::string(res["msg"].string_or(""));
+     }
+--- a/cpp/src/feat_agent/CMakeLists.txt
++++ b/cpp/src/feat_agent/CMakeLists.txt
+@@ -1,6 +1,6 @@
+ astrala_library(feat_agent
+   SOURCES register.cpp routes.cpp util.cpp guard.cpp tools.cpp studio.cpp support.cpp loop.cpp adapters.cpp integrations.cpp
+-  DEPS app crypto netclient textlib proc db)
++  DEPS app crypto netclient textlib proc db helperkit_net)
+ target_include_directories(astrala_feat_agent PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+ # Optional neighbours: when their libraries are in the build, their stores back the agent's seams.
+ target_compile_definitions(astrala_feat_agent PRIVATE
+@@ -27,7 +27,6 @@
+   ${CMAKE_SOURCE_DIR}/tests/feat_agent/seams_test.cpp
+   ${CMAKE_SOURCE_DIR}/tests/feat_agent/via_test.cpp
+   ${CMAKE_SOURCE_DIR}/tests/feat_agent/flows_test.cpp
+-  ${CMAKE_SOURCE_DIR}/tests/feat_agent/topics_ported_test.cpp
+   ${CMAKE_SOURCE_DIR}/tests/app/support.cpp)
+ # src/app first: support.cpp includes the core's "internal.hpp" (feat_agent has its own private one).
+ target_include_directories(test_feat_agent PRIVATE ${CMAKE_SOURCE_DIR}/src/app ${CMAKE_SOURCE_DIR}/tests
+--- a/cpp/tests/feat_agent/routes_test.cpp
++++ b/cpp/tests/feat_agent/routes_test.cpp
+@@ -50,7 +50,7 @@
+     Json run(std::string_view, const Json&, double, std::string_view, std::stop_token) override { return Json::object({{"ok", false}}); }
+     std::optional<std::string> syntax_problem(std::string_view code) override {
+         ++checks;
+-        if (code.find("def run(:") != std::string_view::npos) return "syntax error on line 1: invalid syntax";
++        if (code.find("function run(:") != std::string_view::npos) return "syntax error on line 1: invalid syntax";
+         return std::nullopt;
+     }
+ };
+@@ -121,7 +121,7 @@
+     REQUIRE(s.app.ok());
+     auto checker = std::make_shared<FakeChecker>();
+     REQUIRE(s.app.services().provide<CustomToolRunner>(checker).has_value());
+-    const Json tool = Json::object({{"name", "t1"}, {"code", "def run():\n    return 1\n"}});
++    const Json tool = Json::object({{"name", "t1"}, {"code", "function run(args) {\n    return 1;\n}\n"}});
+     auto r = s.post("builder", "/api/agents", Json::object({{"name", "x"}, {"custom_tools", Json(Json::Array{tool})}}));
+     CHECK_EQ(r.status, 403);
+     CHECK_EQ(str(r.json()["detail"]), std::string("Only an administrator can add or change custom tool code."));
+@@ -141,7 +141,7 @@
+     CHECK_EQ(r.status, 200);
+     // A builder may keep (not change) an admin-written tool on an agent it owns.
+     // Custom tool test runs: admin only.
+-    CHECK_EQ(s.post("builder", "/api/tools/test", Json::object({{"code", "def run():\n  return 1\n"}})).status, 403);
++    CHECK_EQ(s.post("builder", "/api/tools/test", Json::object({{"code", "function run(args) { return 1; }\n"}})).status, 403);
+     // Admin-only routes by policy.
+     CHECK_EQ(s.get("builder", "/api/files").status, 403);
+     CHECK_EQ(s.post("builder", "/api/checkpoints/1/undo", Json::object()).status, 403);
+@@ -175,7 +175,7 @@
+         {{"astrala_agent", 1},
+          {"agent", Json::object({{"name", "Imp"}, {"permission_mode", "auto"}, {"cwd", "/etc"}, {"visibility", "org"},
+                                  {"tools", Json(Json::Array{"read_file", "astrala_users"})},
+-                                 {"custom_tools", Json(Json::Array{Json::object({{"name", "t"}, {"code", "def run():\n  return 1\n"}})})},
++                                 {"custom_tools", Json(Json::Array{Json::object({{"name", "t"}, {"code", "function run(args) { return 1; }\n"}})})},
+                                  {"knowledge", Json(Json::Array{Json::object({{"name", "K"}, {"sources", Json(Json::Array{Json::object({{"kind", "file"}, {"ref", "/etc/passwd"}})})}})})}})}});
+     auto r = s.post("builder", "/api/agents/import", file);
+     REQUIRE(r.status == 200);
+@@ -282,7 +282,7 @@
+     r = s.get("", "/api/files?cwd=" + s.app.services().paths().data);
+     CHECK_EQ(r.json()["files"].size(), std::size_t{0});   // never lists the data folder
+     auto list = s.get("", "/api/agents").json();
+-    CHECK(list["tool_template"]["code"].string_or("").starts_with("def run(text: str, times: int = 1) -> str:"));
++    CHECK(list["tool_template"]["code"].string_or("").starts_with("function run(args) {"));
+     CHECK_EQ(list["colors"].size(), std::size_t{8});
+ }
+ 
+@@ -292,7 +292,7 @@
+         REQUIRE(s.app.ok());
+         auto checker = std::make_shared<FakeChecker>();
+         REQUIRE(s.app.services().provide<CustomToolRunner>(checker).has_value());
+-        const Json bad = Json::object({{"name", "bad"}, {"code", "def run(:\n    return 1\n"}});
++        const Json bad = Json::object({{"name", "bad"}, {"code", "function run(:\n    return 1\n"}});
+         auto r = s.post("admin", "/api/agents", Json::object({{"name", "x"}, {"custom_tools", Json(Json::Array{bad})}}));
+         CHECK_EQ(r.status, 400);
+         CHECK_EQ(str(r.json()["detail"]), std::string("bad: syntax error on line 1: invalid syntax"));
+@@ -304,7 +304,7 @@
+         // No runner provided and no helper in this build: fails closed (the tool is not stored as runnable).
+         Server s;
+         REQUIRE(s.app.ok());
+-        const Json good = Json::object({{"name", "good"}, {"code", "def run():\n    return 1\n"}});
++        const Json good = Json::object({{"name", "good"}, {"code", "function run(args) {\n    return 1;\n}\n"}});
+         auto r = s.post("admin", "/api/agents", Json::object({{"name", "x"}, {"custom_tools", Json(Json::Array{good})}}));
+         CHECK_EQ(r.status, 400);
+         CHECK(str(r.json()["detail"]).starts_with("good: the code could not be checked ("));
+--- a/cpp/tests/feat_agent/studio_test.cpp
++++ b/cpp/tests/feat_agent/studio_test.cpp
+@@ -31,16 +31,16 @@
+ }
+ 
+ TEST(custom_tool_validation) {
+-    CHECK(!validate_custom_tool(Json::object({{"name", "read_file"}, {"code", "def run():\n  return 1\n"}}), {}, nullptr).has_value());
+-    CHECK(!validate_custom_tool(Json::object({{"name", "1bad"}, {"code", "def run():\n  return 1\n"}}), {}, nullptr).has_value());
++    CHECK(!validate_custom_tool(Json::object({{"name", "read_file"}, {"code", "function run(args) { return 1; }\n"}}), {}, nullptr).has_value());
++    CHECK(!validate_custom_tool(Json::object({{"name", "1bad"}, {"code", "function run(args) { return 1; }\n"}}), {}, nullptr).has_value());
+     CHECK(!validate_custom_tool(Json::object({{"name", "ok"}, {"code", "print(1)"}}), {}, nullptr).has_value());
+-    CHECK(!validate_custom_tool(Json::object({{"name", "ok"}, {"code", "def run():\n  1"}}), {"ok"}, nullptr).has_value());
+-    CHECK(!validate_custom_tool(Json::object({{"name", "ok"}, {"code", "def run():\n  1"}, {"parameters", "{not json"}}), {}, nullptr)
++    CHECK(!validate_custom_tool(Json::object({{"name", "ok"}, {"code", "function run(args) { return 1; }"}}), {"ok"}, nullptr).has_value());
++    CHECK(!validate_custom_tool(Json::object({{"name", "ok"}, {"code", "function run(args) { return 1; }"}, {"parameters", "{not json"}}), {}, nullptr)
+                .has_value());
+-    CHECK(!validate_custom_tool(Json::object({{"name", "ok"}, {"code", "def run():\n  1"}, {"parameters", Json::object({{"type", "array"}})}}),
++    CHECK(!validate_custom_tool(Json::object({{"name", "ok"}, {"code", "function run(args) { return 1; }"}, {"parameters", Json::object({{"type", "array"}})}}),
+                                 {}, nullptr)
+                .has_value());
+-    auto t = validate_custom_tool(Json::object({{"name", "ok"}, {"code", "def run():\n  1"}, {"timeout", 99999}}), {}, nullptr);
++    auto t = validate_custom_tool(Json::object({{"name", "ok"}, {"code", "function run(args) { return 1; }"}, {"timeout", 99999}}), {}, nullptr);
+     REQUIRE(t.has_value());
+     CHECK_EQ((*t)["timeout"].int_or(0), std::int64_t{600});
+     CHECK((*t)["needs_approval"].truthy());

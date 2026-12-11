@@ -1,0 +1,123 @@
+# Astrala — example SERVER-MODE configuration (behind a reverse proxy).
+#
+# Copy it, edit the example values, and start with:
+#     astrala-server --config /path/to/astrala.toml
+# (in the app: /Applications/Astrala.app/Contents/MacOS/astrala-server; from a checkout:
+# cpp/build-release/src/server/astrala-server)
+# Every key is explained in astrala.example.toml; the walkthrough is docs/DEPLOYMENT.md.
+#
+# Layout assumed here: Caddy or nginx terminates HTTPS on https://ai.example.com and forwards
+# to Astrala on 127.0.0.1:8080 on the same machine. People sign in with Microsoft Entra ID,
+# Google, or an email + password account created by invitation.
+#
+# SECRETS ARE NOT IN THIS FILE. Before starting, provide:
+#     ASTRALA_ENTRA_SECRET   Entra ID client secret   (environment variable)
+#     ASTRALA_GOOGLE_SECRET  Google client secret     (environment variable)
+# e.g. in the launchd plist (EnvironmentVariables) or a systemd unit (EnvironmentFile=).
+
+mode = "server"
+
+
+[server]
+# Only the proxy on this machine talks to Astrala, so stay on loopback.
+host = "127.0.0.1"
+port = 8080
+
+# What people type into the browser. Forms the single-sign-on redirect URIs:
+#   https://ai.example.com/auth/oidc/entra/callback
+#   https://ai.example.com/auth/oidc/google/callback
+public_url = "https://ai.example.com"
+
+# Only these peers may set X-Forwarded-For / -Proto / -Host. The proxy runs on this machine.
+# A proxy on another host: list exactly its address.
+trusted_proxies = ["127.0.0.1", "::1"]
+
+log_format = "json"         # one JSON object per line: easy to ship to a log collector
+max_body_mb = 25            # keep the proxy's body limit (client_max_body_size / max_size) equal
+max_upload_mb = 10
+
+# ---- Alternative: built-in TLS, no proxy (e.g. a Mac on the LAN) -------------------------
+# Remove trusted_proxies, listen on the network and give Astrala a certificate:
+# host = "0.0.0.0"
+# port = 8443
+# public_url = "https://astrala.lan:8443"
+# trusted_proxies = []
+# tls_cert = "/Users/you/astrala-tls/cert.pem"     # deploy/make-dev-cert.sh makes a test pair
+# tls_key = "/Users/you/astrala-tls/key.pem"
+# http_redirect_port = 8080                           # plain HTTP here only redirects to HTTPS
+
+
+[database]
+url = ""    # SQLite (WAL) in the data folder. PostgreSQL is NOT implemented yet: leave empty.
+
+
+[auth]
+local_accounts = true
+registration = "invite"                 # admins invite people; no self-service sign-up
+admin_emails = ["it-admin@example.com"] # admin whenever they sign in through a verifying provider
+allowed_email_domains = ["example.com"]
+auto_provision = true                   # first SSO sign-in creates the account …
+default_role = "user"                   # … with this role unless role_map says otherwise
+session_idle_minutes = 30
+session_absolute_hours = 12
+session_active_while_running = true   # an agent answering in the open tab counts as activity; false = strict
+login_max_attempts = 5
+login_window_minutes = 15
+lockout_minutes = 15
+password_min_length = 12
+totp = true
+cookie_secure = "auto"                  # https public_url -> Secure, __Host- cookies
+
+
+# Microsoft Entra ID, single tenant (only accounts of example.com's directory).
+[[auth.oidc]]
+id = "entra"
+preset = "entra"
+name = "Microsoft"
+client_id = "00000000-0000-0000-0000-000000000000"          # Application (client) ID
+client_secret_env = "ASTRALA_ENTRA_SECRET"
+tenant = "11111111-2222-3333-4444-555555555555"             # Directory (tenant) ID
+group_claim = "groups"                                      # app roles ("roles") are read as well
+role_map = { "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee" = "admin", "Astrala.Builder" = "builder" }
+trust_email = true      # work accounts: the directory owns the address
+# Multi-tenant instead (several organisations):
+# tenant = "organizations"
+# allowed_tenants = ["11111111-2222-3333-4444-555555555555", "66666666-7777-8888-9999-000000000000"]
+
+# Google Workspace, restricted to the example.com domain (checked against the hd claim too).
+[[auth.oidc]]
+id = "google"
+client_id = "123456789012-abcdefghijklmnopqrstuvwxyz012345.apps.googleusercontent.com"
+client_secret_env = "ASTRALA_GOOGLE_SECRET"
+allowed_domains = ["example.com"]
+
+
+[tools]
+admin = ["*"]                                               # shell, files, code: admins only
+builder = ["web_search", "web_fetch", "knowledge", "todo_write"]
+user = ["web_search", "web_fetch", "knowledge", "todo_write"]
+builders_can_author_code = false
+allow_auto_mode = ["admin"]
+allow_mcp = ["admin"]
+
+
+[scheduler]
+memory_budget_gb = 0            # 0 = automatic; external endpoints use no local memory
+max_concurrent_per_model = 2    # simultaneous generations per managed (local) model
+per_user_concurrent = 1         # one running generation per person; the rest wait in the queue
+queue_max = 128                 # waiting requests before new ones get "busy, try again"
+requests_per_minute = 20        # per user (per-user override in Admin)
+tokens_per_day = 200000         # per user; 0 = unlimited
+
+
+[branding]
+app_name = "Example AI"
+accent = "#5847c8"
+
+
+# External OpenAI-compatible inference servers serving one model name, load-balanced with
+# failover. Several URLs = replicas of the same model.
+[[backends]]
+model = "qwen3-coder-30b"
+urls = ["http://10.0.0.21:8000/v1", "http://10.0.0.22:8000/v1"]
+api_key_env = "ASTRALA_BACKEND_KEY"

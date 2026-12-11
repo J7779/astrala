@@ -1,0 +1,6 @@
+{
+  "_comment": "Written by the release build: the vendor's licence public keys (SPKI PEM, ECDSA P-256) and whether a licence is required. Empty in the source tree: licensing is not enforced. See astrala/license.py.",
+  "required": false,
+  "released": null,
+  "keys": []
+}

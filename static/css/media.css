@@ -1,0 +1,17 @@
+/* Voice & images: mic / read-aloud buttons, model task chips, the media settings section. */
+.media-mic.recording { color: var(--on-error); background: var(--error); animation: media-pulse 1.2s ease-in-out infinite; }
+.media-mic.busy { opacity: .7; cursor: progress; }
+.icon-btn.speaking { color: var(--primary); }
+@keyframes media-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--error) 25%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .media-mic.recording { animation: none; } }
+
+.chip.task-stt, .chip.task-tts { background: color-mix(in srgb, var(--chart-4, var(--primary)) 22%, transparent); border-color: transparent; color: var(--on-surface); }
+.chip.task-image { background: color-mix(in srgb, var(--chart-5, var(--primary)) 22%, transparent); border-color: transparent; color: var(--on-surface); }
+.chip.task-reranker, .chip.task-embedding { background: color-mix(in srgb, var(--chart-1, var(--primary)) 18%, transparent); border-color: transparent; color: var(--on-surface); }
+
+.media-settings .row.media-pick { align-items: flex-end; flex-wrap: wrap; gap: 8px; }
+.media-settings .row.media-pick > .field { flex: 1 1 220px; min-width: 0; }
+.media-settings select { max-width: 100%; }
+.media-settings .media-rec { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.media-settings .media-state { display: inline-flex; align-items: center; gap: 4px; }
+.media-models .model-row .ms { flex: none; }

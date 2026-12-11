@@ -1,0 +1,58 @@
+# Cross-build environment for the Windows build of Astrala (x86-64), usable on any Linux or macOS machine with Docker:
+# llvm-mingw (Clang, libc++, the mingw-w64 headers and the Universal C Runtime) and the libraries of MSYS2's CLANG64
+# environment (the same compiler family and runtime, so the C++ ABI matches). The native Windows CI job uses the same
+# MSYS2 CLANG64 packages (.github/workflows/windows.yml), so both builds compile against the same libraries.
+#
+#   docker build -t astrala-windows-cross -f deploy/windows/Dockerfile.cross deploy/windows
+#   docker run --rm -v "$PWD":/src -w /src astrala-windows-cross \
+#     bash -c 'cmake -S cpp -B cpp/build-win -G Ninja -DCMAKE_TOOLCHAIN_FILE=/src/deploy/windows/toolchain-mingw-clang.cmake && ninja -C cpp/build-win'
+#
+# Downloads are verified: llvm-mingw by its pinned SHA-256, the MSYS2 keyring by its pinned SHA-256, and every MSYS2
+# package by its PGP signature against that keyring (pacman SigLevel Required).
+
+# ---- 1. the MSYS2 CLANG64 libraries, fetched with pacman (Arch Linux publishes x86-64 images only; this stage only
+#         downloads and unpacks files, so it runs under emulation on arm64 hosts)
+FROM --platform=linux/amd64 archlinux:latest AS msys2
+ARG KEYRING=msys2-keyring-1~20261203-1-any.pkg.tar.zst
+ARG KEYRING_SHA256=6a06d25ea320bb9626aec103f63383c975e12434b56f3846cc88f665a3cac431
+RUN curl -fsSL -o /tmp/keyring.pkg.tar.zst "https://repo.msys2.org/msys/x86_64/${KEYRING}" \
+ && echo "${KEYRING_SHA256}  /tmp/keyring.pkg.tar.zst" | sha256sum -c - \
+ && tar --zstd -xf /tmp/keyring.pkg.tar.zst -C / usr/share/pacman/keyrings \
+ && pacman-key --init && pacman-key --populate msys2
+RUN printf '[options]\nArchitecture = any\nDisableDownloadTimeout\nParallelDownloads = 4\nSigLevel = Required\nLocalFileSigLevel = Required\n\n[clang64]\nServer = https://mirror.msys2.org/mingw/clang64/\n' > /etc/pacman-msys2.conf \
+ && mkdir -p /sysroot/var/lib/pacman /sysroot/var/cache/pacman \
+ && pacman --config /etc/pacman-msys2.conf --root /sysroot --dbpath /sysroot/var/lib/pacman \
+      --cachedir /sysroot/var/cache/pacman -Sy --noconfirm --noscriptlet --needed \
+      mingw-w64-clang-x86_64-openssl mingw-w64-clang-x86_64-icu mingw-w64-clang-x86_64-curl \
+      mingw-w64-clang-x86_64-libxml2 mingw-w64-clang-x86_64-sqlite3 mingw-w64-clang-x86_64-zlib \
+      mingw-w64-clang-x86_64-libarchive mingw-w64-clang-x86_64-poppler mingw-w64-clang-x86_64-tesseract-ocr \
+      mingw-w64-clang-x86_64-tesseract-data-eng mingw-w64-clang-x86_64-leptonica mingw-w64-clang-x86_64-libheif \
+      mingw-w64-clang-x86_64-ffmpeg \
+ && rm -rf /sysroot/var/cache/pacman
+
+# ---- 2. the cross compiler (native on the host's architecture)
+FROM ubuntu:26.04
+ARG TARGETARCH
+ARG LLVM_MINGW=20261202
+ARG LLVM_MINGW_SHA256_arm64=b2cf20bc5e8ca2a1c9a15b4d060ab8de51cde47df4c98dd3eb4e7fab755bf4b7
+ARG LLVM_MINGW_SHA256_amd64=a6e2251b0e80035795726afe6b8f5be7c095826ff28434188ce18c4b82f0802b
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      cmake ninja-build pkg-config git ca-certificates curl xz-utils file zsh \
+    && rm -rf /var/lib/apt/lists/*
+RUN case "$TARGETARCH" in arm64) a=aarch64; s="$LLVM_MINGW_SHA256_arm64";; amd64) a=x86_64; s="$LLVM_MINGW_SHA256_amd64";; *) exit 1;; esac \
+ && f="llvm-mingw-${LLVM_MINGW}-ucrt-ubuntu-22.04-${a}.tar.xz" \
+ && curl -fsSL -o "/tmp/$f" "https://github.com/mstorsjo/llvm-mingw/releases/download/${LLVM_MINGW}/$f" \
+ && echo "$s  /tmp/$f" | sha256sum -c - \
+ && mkdir -p /opt/llvm-mingw && tar -xJf "/tmp/$f" -C /opt/llvm-mingw --strip-components=1 && rm "/tmp/$f"
+COPY --from=msys2 /sysroot/clang64 /clang64
+# pacman's record of the installed packages (file lists, versions, licences): deploy/windows/package.sh uses it to ship
+# the licence texts of the DLLs it bundles.
+COPY --from=msys2 /sysroot/var/lib/pacman/local /clang64-pkgdb
+# MSYS2's OpenSSL .pc files say `prefix=${prefix}` after the real prefix; pkgconf on Linux reads that as an empty
+# prefix (-I/include). Drop the self-reference.
+RUN sed -i '/^prefix=\${prefix}$/d' /clang64/lib/pkgconfig/*.pc
+ENV PATH=/opt/llvm-mingw/bin:$PATH \
+    PKG_CONFIG_LIBDIR=/clang64/lib/pkgconfig:/clang64/share/pkgconfig \
+    PKG_CONFIG_SYSROOT_DIR=/
+WORKDIR /src

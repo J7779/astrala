@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark"><title>Astrala is locked</title>
+<link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/tokens.css"><link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/appx.css">
+</head><body class="lock-body">
+<main class="lock-card" aria-labelledby="lock-title">
+  <img src="/static/brand/icon.svg" alt="" width="64" height="64">
+  <h1 id="lock-title" class="title-l">Astrala is locked</h1>
+  <p class="body-m muted">Enter your passphrase to continue.</p>
+  <form id="lock-form" class="lock-form" autocomplete="off">
+    <input class="input" id="lock-pass" type="password" name="passphrase" aria-label="Passphrase" autocomplete="current-password" required autofocus>
+    <button class="btn filled" type="submit">Unlock</button>
+  </form>
+  <p class="lock-msg body-s" id="lock-msg" role="alert"></p>
+</main>
+<script nonce="NONCE" src="/static/js/applock.js"></script>
+</body></html>

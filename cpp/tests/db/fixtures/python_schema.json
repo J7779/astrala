@@ -1,0 +1,7972 @@
+{
+ "user_version": 3,
+ "sqlite_version": "3.50.4",
+ "tables": {
+  "act_actions": {
+   "owners": [
+    "astrala/actions.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "connection_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "description",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "method",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "path",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "params",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "extract",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "max_chars",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "4000",
+     "pk": 0
+    },
+    {
+     "name": "needs_approval",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "1",
+     "pk": 0
+    },
+    {
+     "name": "enabled",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "1",
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "act_actions_agent",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "agent_id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_act_actions_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_act_actions_2",
+     "unique": 1,
+     "origin": "u",
+     "partial": 0,
+     "columns": [
+      "agent_id",
+      "name"
+     ]
+    }
+   ]
+  },
+  "act_audit": {
+   "owners": [
+    "astrala/vault.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "kind",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "target",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "detail",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "act_audit_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "ts"
+     ]
+    }
+   ]
+  },
+  "act_connections": {
+   "owners": [
+    "astrala/actions.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "scope",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'user'",
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "base_url",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "auth",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "headers",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "allow_local",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "timeout",
+     "type": "REAL",
+     "notnull": 0,
+     "default": "20",
+     "pk": 0
+    },
+    {
+     "name": "max_bytes",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "1048576",
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "act_connections_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_act_connections_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "act_handoffs": {
+   "owners": [
+    "astrala/features/actions.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "target_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 2
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_act_handoffs_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "agent_id",
+      "target_id"
+     ]
+    }
+   ]
+  },
+  "act_runs": {
+   "owners": [
+    "astrala/triggers.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "trigger_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "session_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "status",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "source",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "started",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "finished",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "output",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "error",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "act_runs_trigger",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "trigger_id",
+      "started"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_act_runs_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "act_secrets": {
+   "owners": [
+    "astrala/vault.py"
+   ],
+   "columns_added_by": [
+    "astrala/vault.py"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "scope",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "owner",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "blob",
+     "type": "BLOB",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "last4",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "used",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "short",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_act_secrets_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_act_secrets_2",
+     "unique": 1,
+     "origin": "u",
+     "partial": 0,
+     "columns": [
+      "scope",
+      "owner",
+      "name"
+     ]
+    }
+   ]
+  },
+  "act_triggers": {
+   "owners": [
+    "astrala/triggers.py"
+   ],
+   "columns_added_by": [
+    "astrala/triggers.py"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "kind",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "enabled",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "1",
+     "pk": 0
+    },
+    {
+     "name": "prompt",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "schedule",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "folder",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "token_hash",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "hmac_blob",
+     "type": "BLOB",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "preapproved",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "state",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "next_run",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "last_run",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "paused_reason",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "act_triggers_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_act_triggers_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "agent_icons": {
+   "owners": [
+    "astrala/publish.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "ref",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_agent_icons_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "agent_id"
+     ]
+    }
+   ]
+  },
+  "agent_publish": {
+   "owners": [
+    "astrala/publish.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "slug",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "live_version",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "enabled",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "1",
+     "pk": 0
+    },
+    {
+     "name": "branding",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'{}'",
+     "pk": 0
+    },
+    {
+     "name": "host_tools",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'[]'",
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_agent_publish_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "agent_id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_agent_publish_2",
+     "unique": 1,
+     "origin": "u",
+     "partial": 0,
+     "columns": [
+      "slug"
+     ]
+    }
+   ]
+  },
+  "agent_versions": {
+   "owners": [
+    "astrala/publish.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "version",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": null,
+     "pk": 2
+    },
+    {
+     "name": "snapshot",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "note",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created_by",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_agent_versions_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "agent_id",
+      "version"
+     ]
+    }
+   ]
+  },
+  "agents": {
+   "owners": [
+    "astrala/db.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "owner_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'owner'",
+     "pk": 0
+    },
+    {
+     "name": "visibility",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'private'",
+     "pk": 0
+    },
+    {
+     "name": "data",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "agents_owner",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "owner_id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_agents_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "api_keys": {
+   "owners": [
+    "astrala/auth/schema.py"
+   ],
+   "columns_added_by": [
+    "astrala/auth/schema.py"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "''",
+     "pk": 0
+    },
+    {
+     "name": "prefix",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "key_hash",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "DOUBLE PRECISION",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "last_used",
+     "type": "DOUBLE PRECISION",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "expires",
+     "type": "DOUBLE PRECISION",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "disabled",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "rpm",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "tokens_day",
+     "type": "BIGINT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "models",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "surfaces",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "requests",
+     "type": "BIGINT",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "tokens",
+     "type": "BIGINT",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "api_keys_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_api_keys_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_api_keys_2",
+     "unique": 1,
+     "origin": "u",
+     "partial": 0,
+     "columns": [
+      "key_hash"
+     ]
+    }
+   ]
+  },
+  "api_requests": {
+   "owners": [
+    "astrala/features/apicompat.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "ts",
+     "type": "DOUBLE PRECISION",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "key_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "surface",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "method",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "path",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "status",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "prompt_tokens",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "output_tokens",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "duration_ms",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "stream",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "error",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_agent",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "api_requests_key_ts",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "key_id",
+      "ts"
+     ]
+    },
+    {
+     "name": "api_requests_ts",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "ts"
+     ]
+    },
+    {
+     "name": "api_requests_user_ts",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "ts"
+     ]
+    }
+   ]
+  },
+  "approvals": {
+   "owners": [
+    "astrala/db.py"
+   ],
+   "columns_added_by": [
+    "astrala/db.py"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "session_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "tool",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "decision",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "mode",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'owner'",
+     "pk": 0
+    },
+    {
+     "name": "channel",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "end_user",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "approvals_ts",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "ts"
+     ]
+    }
+   ]
+  },
+  "appx_prefs": {
+   "owners": [
+    "astrala/features/appx.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "data",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_appx_prefs_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "user_id"
+     ]
+    }
+   ]
+  },
+  "audiogen_items": {
+   "owners": [
+    "astrala/audiogen.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "kind",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "title",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "text",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "lyrics",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "voice_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "voice_name",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "params",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "file_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "has_m4a",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "seconds",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "sample_rate",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "rms_db",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "peak_db",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "bytes",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "gen_seconds",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "peak_gb",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "audiogen_items_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "created"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_audiogen_items_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "audiogen_voices": {
+   "owners": [
+    "astrala/audiogen.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "seconds",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "sample_rate",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "rms_db",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ref_text",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "consent",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "consent_at",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "consent_text",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "source",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "audiogen_voices_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "created"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_audiogen_voices_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "audioin_clips": {
+   "owners": [
+    "astrala/audioin.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "fmt",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "seconds",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "bytes",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "transcript",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "stt_model",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "stt_error",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "used",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "audioin_clips_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "created"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_audioin_clips_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "audioin_ledger": {
+   "owners": [
+    "astrala/audioin.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "fid",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "owner",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_audioin_ledger_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "fid"
+     ]
+    }
+   ]
+  },
+  "audit_log": {
+   "owners": [
+    "astrala/rules.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "session_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "tool",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "source",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "arguments",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "decision",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "how",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ok",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "duration",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "result_size",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "cwd",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "audit_log_user_ts",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "ts"
+     ]
+    }
+   ]
+  },
+  "auth_sessions": {
+   "owners": [
+    "astrala/auth/schema.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id_hash",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "csrf",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "DOUBLE PRECISION",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "last_seen",
+     "type": "DOUBLE PRECISION",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "expires",
+     "type": "DOUBLE PRECISION",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ip",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_agent",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "auth_sessions_expires",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "expires"
+     ]
+    },
+    {
+     "name": "auth_sessions_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_auth_sessions_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id_hash"
+     ]
+    }
+   ]
+  },
+  "checkpoints": {
+   "owners": [
+    "astrala/db.py"
+   ],
+   "columns_added_by": [
+    "astrala/db.py"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "session_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "path",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "existed",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "before",
+     "type": "BLOB",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "after_hash",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "tool",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "undone",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'owner'",
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "checkpoints_session",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "session_id"
+     ]
+    }
+   ]
+  },
+  "compare_runs": {
+   "owners": [
+    "astrala/features/chatx.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "prompt",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "system",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "''",
+     "pk": 0
+    },
+    {
+     "name": "models",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'[]'",
+     "pk": 0
+    },
+    {
+     "name": "answers",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'[]'",
+     "pk": 0
+    },
+    {
+     "name": "stats",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'{}'",
+     "pk": 0
+    },
+    {
+     "name": "council",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "votes",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'{}'",
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "compare_runs_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "created"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_compare_runs_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "devtools_review": {
+   "owners": [
+    "astrala/devtools.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "session_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 2
+    },
+    {
+     "name": "path",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 3
+    },
+    {
+     "name": "existed",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "base",
+     "type": "BLOB",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_devtools_review_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "session_id",
+      "path"
+     ]
+    }
+   ]
+  },
+  "devtools_roots": {
+   "owners": [
+    "astrala/devtools.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "path",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "devtools_roots_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id"
+     ]
+    }
+   ]
+  },
+  "downloads": {
+   "owners": [
+    "astrala/db.py"
+   ],
+   "columns_added_by": [
+    "astrala/db.py"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "repo",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "files",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "bytes",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "seconds",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "status",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'owner'",
+     "pk": 0
+    }
+   ],
+   "indexes": []
+  },
+  "engine_history": {
+   "owners": [
+    "astrala/features/engines.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "component",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "from_version",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "to_version",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "result",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "detail",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "engine_history_ts",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "ts"
+     ]
+    }
+   ]
+  },
+  "feedback": {
+   "owners": [
+    "astrala/publish.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "session_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "message_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "channel",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "end_user",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "rating",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "comment",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "feedback_agent",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "agent_id",
+      "ts"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_feedback_1",
+     "unique": 1,
+     "origin": "u",
+     "partial": 0,
+     "columns": [
+      "session_id",
+      "message_id"
+     ]
+    }
+   ]
+  },
+  "flow_state": {
+   "owners": [
+    "astrala/flows.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "session_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 2
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 3
+    },
+    {
+     "name": "data",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "flow_state_updated",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "updated"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_flow_state_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "session_id",
+      "agent_id"
+     ]
+    }
+   ]
+  },
+  "identities": {
+   "owners": [
+    "astrala/auth/schema.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "provider",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "subject",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 2
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "email",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "DOUBLE PRECISION",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "identities_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_identities_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "provider",
+      "subject"
+     ]
+    }
+   ]
+  },
+  "imagegen_images": {
+   "owners": [
+    "astrala/imagegen.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "file_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "prompt",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "negative",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "kind",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "width",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "height",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "steps",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "cfg",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "seed",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "seconds",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "bytes",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "source_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "imagegen_images_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "created"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_imagegen_images_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "insight_alert_state": {
+   "owners": [
+    "astrala/insights.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "alert_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "firing",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "value",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "message",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_insight_alert_state_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "alert_id"
+     ]
+    }
+   ]
+  },
+  "insight_alerts": {
+   "owners": [
+    "astrala/insights.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "kind",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "threshold",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "window_hours",
+     "type": "REAL",
+     "notnull": 1,
+     "default": "24",
+     "pk": 0
+    },
+    {
+     "name": "enabled",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "1",
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "insight_alerts_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_insight_alerts_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "insight_memory": {
+   "owners": [
+    "astrala/insights.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "used_gb",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "total_gb",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "swap_gb",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "models_gb",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "insight_memory_ts",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "ts"
+     ]
+    }
+   ]
+  },
+  "insight_model_events": {
+   "owners": [
+    "astrala/insights.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "action",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "seconds",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "reason",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "freed_bytes",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "context",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "insight_model_events_ts",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "ts"
+     ]
+    }
+   ]
+  },
+  "invitations": {
+   "owners": [
+    "astrala/auth/schema.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "token_hash",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "email",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "role",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'user'",
+     "pk": 0
+    },
+    {
+     "name": "created_by",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "DOUBLE PRECISION",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "expires",
+     "type": "DOUBLE PRECISION",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "used_at",
+     "type": "DOUBLE PRECISION",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "invitations_expires",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "expires"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_invitations_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "token_hash"
+     ]
+    }
+   ]
+  },
+  "kb_chunks": {
+   "owners": [
+    "astrala/db.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "kb_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "source_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "title",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "locator",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ord",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "text",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "emb",
+     "type": "BLOB",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "kb_chunks_kb",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "kb_id"
+     ]
+    },
+    {
+     "name": "kb_chunks_source",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "source_id"
+     ]
+    }
+   ]
+  },
+  "kb_sources": {
+   "owners": [
+    "astrala/db.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "kb_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "kind",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ref",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "title",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "status",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "chunks",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "bytes",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "error",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "kb_sources_kb",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "kb_id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_kb_sources_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "kbx_chunks": {
+   "owners": [
+    "astrala/knowledgex.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "chunk_id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "kb_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "source_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "doc",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "url",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "pos_start",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "pos_end",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "page",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "heading",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "disabled",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "edited",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "kbx_chunks_kb",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "kb_id"
+     ]
+    },
+    {
+     "name": "kbx_chunks_src",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "source_id"
+     ]
+    }
+   ]
+  },
+  "kbx_docs": {
+   "owners": [
+    "astrala/knowledgex.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "source_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "doc",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 2
+    },
+    {
+     "name": "kb_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "type",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "date",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "tags",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "url",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "sig",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_kbx_docs_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "source_id",
+      "doc"
+     ]
+    }
+   ]
+  },
+  "kbx_edits": {
+   "owners": [
+    "astrala/knowledgex.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "source_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "doc",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 2
+    },
+    {
+     "name": "ord",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": null,
+     "pk": 3
+    },
+    {
+     "name": "orig",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "text",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "disabled",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_kbx_edits_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "source_id",
+      "doc",
+      "ord"
+     ]
+    }
+   ]
+  },
+  "kbx_pages": {
+   "owners": [
+    "astrala/knowledgex.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "source_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "url",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 2
+    },
+    {
+     "name": "etag",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "modified",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "hash",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "title",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "body",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "links",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "fetched",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_kbx_pages_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "source_id",
+      "url"
+     ]
+    }
+   ]
+  },
+  "kbx_sources": {
+   "owners": [
+    "astrala/knowledgex.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "source_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "kb_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "tags",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "options",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "watch",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "state",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_kbx_sources_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "source_id"
+     ]
+    }
+   ]
+  },
+  "kbx_temp": {
+   "owners": [
+    "astrala/knowledgex.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "kb_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "chat_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "kbx_temp_chat",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "chat_id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_kbx_temp_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "kb_id"
+     ]
+    }
+   ]
+  },
+  "kbx_testsets": {
+   "owners": [
+    "astrala/knowledgex.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "kb_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "items",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "runs",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_kbx_testsets_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "kb_id"
+     ]
+    }
+   ]
+  },
+  "kv": {
+   "owners": [
+    "astrala/db.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "k",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "v",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_kv_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "k"
+     ]
+    }
+   ]
+  },
+  "mcpx_audit": {
+   "owners": [
+    "astrala/mcp_server.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "key_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "method",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "tool",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ok",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ms",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "detail",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "mcpx_audit_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "ts"
+     ]
+    }
+   ]
+  },
+  "mcpx_files": {
+   "owners": [
+    "astrala/features/mcpx.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "mime",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "size",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "source",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "mcpx_files_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "ts"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_mcpx_files_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "mcpx_pins": {
+   "owners": [
+    "astrala/mcpx.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "server",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "tool",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 2
+    },
+    {
+     "name": "hash",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "pending_hash",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "pending_desc",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "first_seen",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "approved",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "changed",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_mcpx_pins_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "server",
+      "tool"
+     ]
+    }
+   ]
+  },
+  "mcpx_serve": {
+   "owners": [
+    "astrala/mcp_server.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "enabled",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "tools",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_mcpx_serve_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "user_id"
+     ]
+    }
+   ]
+  },
+  "mx_arena": {
+   "owners": [
+    "astrala/features/modelsx.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "prompt",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model_left",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model_right",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "answer_left",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "answer_right",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "vote",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "voted_ts",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "mx_arena_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "ts"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_mx_arena_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "mx_bench": {
+   "owners": [
+    "astrala/bench.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "quant",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "load_s",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ttft_short",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "pp_short",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "tg_short",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ttft_long",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "pp_long",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "tg_long",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "prompt_tokens_long",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "peak_bytes",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ok",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "1",
+     "pk": 0
+    },
+    {
+     "name": "error",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "mx_bench_model",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "model",
+      "ts"
+     ]
+    }
+   ]
+  },
+  "mx_events": {
+   "owners": [
+    "astrala/features/modelsx.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "kind",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "detail",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "mx_events_ts",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "ts"
+     ]
+    }
+   ]
+  },
+  "mx_loads": {
+   "owners": [
+    "astrala/features/modelsx.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "provider",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "context",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "loaded_at",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "est_raw",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "measured",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "mx_loads_model",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "model",
+      "ts"
+     ]
+    }
+   ]
+  },
+  "mx_notes": {
+   "owners": [
+    "astrala/features/modelsx.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 2
+    },
+    {
+     "name": "favorite",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "tags",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "note",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "alias",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_mx_notes_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "model"
+     ]
+    }
+   ]
+  },
+  "oidc_states": {
+   "owners": [
+    "astrala/auth/schema.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "state_hash",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "provider",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "nonce",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "code_verifier",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "next_url",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'/'",
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "DOUBLE PRECISION",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "oidc_states_created",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "created"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_oidc_states_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "state_hash"
+     ]
+    }
+   ]
+  },
+  "permission_rules": {
+   "owners": [
+    "astrala/rules.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "effect",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "tool",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "pattern",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "permission_rules_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id"
+     ]
+    }
+   ]
+  },
+  "prompts": {
+   "owners": [
+    "astrala/features/chatx.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "title",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "text",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "tags",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'[]'",
+     "pk": 0
+    },
+    {
+     "name": "shared",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "prompts_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "updated"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_prompts_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "rate_events": {
+   "owners": [
+    "astrala/auth/schema.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "bucket",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ts",
+     "type": "DOUBLE PRECISION",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "rate_events_bucket_ts",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "bucket",
+      "ts"
+     ]
+    },
+    {
+     "name": "rate_events_ts",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "ts"
+     ]
+    }
+   ]
+  },
+  "replies": {
+   "owners": [
+    "astrala/db.py"
+   ],
+   "columns_added_by": [
+    "astrala/db.py"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "session_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "agent_name",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "provider",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "subagent",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "step",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "prompt_tokens",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "cached_tokens",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "output_tokens",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "tps",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "prompt_tps",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ttft",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "elapsed",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "context_size",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "context_used",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "memory_gb",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "finish_reason",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "tool_calls",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "error",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'owner'",
+     "pk": 0
+    },
+    {
+     "name": "channel",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "end_user",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "queue_wait",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "insight_replies_model_ts",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "model",
+      "ts"
+     ]
+    },
+    {
+     "name": "replies_agent",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "agent_id",
+      "ts"
+     ]
+    },
+    {
+     "name": "replies_session",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "session_id"
+     ]
+    },
+    {
+     "name": "replies_ts",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "ts"
+     ]
+    },
+    {
+     "name": "replies_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "ts"
+     ]
+    }
+   ]
+  },
+  "runs_batches": {
+   "owners": [
+    "astrala/runs.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "title",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "total",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "columns",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "inputs",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_runs_batches_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "runs_events": {
+   "owners": [
+    "astrala/runs.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "run_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "seq",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": null,
+     "pk": 2
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "data",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_runs_events_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "run_id",
+      "seq"
+     ]
+    }
+   ]
+  },
+  "runs_runs": {
+   "owners": [
+    "astrala/runs.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "kind",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'run'",
+     "pk": 0
+    },
+    {
+     "name": "title",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "session_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "mode",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "status",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "started",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "finished",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "prompt_tokens",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "output_tokens",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "summary",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "result",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "error",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "spec",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "pending",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "batch_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "batch_index",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "schedule_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "retry_of",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "last_seq",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "seen",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "runs_runs_batch",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "batch_id",
+      "batch_index"
+     ]
+    },
+    {
+     "name": "runs_runs_sched",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "schedule_id",
+      "created"
+     ]
+    },
+    {
+     "name": "runs_runs_status",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "status"
+     ]
+    },
+    {
+     "name": "runs_runs_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "created"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_runs_runs_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "runs_schedules": {
+   "owners": [
+    "astrala/runs.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "prompt",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "cwd",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "mode",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'ask'",
+     "pk": 0
+    },
+    {
+     "name": "schedule",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "tz",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "preapproved",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'[]'",
+     "pk": 0
+    },
+    {
+     "name": "enabled",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "1",
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "next_run",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "last_run",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "last_run_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "last_status",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "missed",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "session_mode",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'new'",
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "runs_schedules_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_runs_schedules_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "selftools_audit": {
+   "owners": [
+    "astrala/selftools.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "via",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "session_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "tool",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "target",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "outcome",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "summary",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "selftools_audit_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "ts"
+     ]
+    }
+   ]
+  },
+  "selftools_prefs": {
+   "owners": [
+    "astrala/selftools.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "app",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "mcp",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "mcp_destructive",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_selftools_prefs_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "user_id"
+     ]
+    }
+   ]
+  },
+  "sessions": {
+   "owners": [
+    "astrala/db.py"
+   ],
+   "columns_added_by": [
+    "astrala/db.py"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "title",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'default'",
+     "pk": 0
+    },
+    {
+     "name": "agent_name",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "provider",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "message_count",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "transcript",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'{}'",
+     "pk": 0
+    },
+    {
+     "name": "text",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "''",
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'owner'",
+     "pk": 0
+    },
+    {
+     "name": "channel",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "end_user",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "origin",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "pinned",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "archived",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "folder",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "tags",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'[]'",
+     "pk": 0
+    },
+    {
+     "name": "keep",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sessions_agent",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "agent_id"
+     ]
+    },
+    {
+     "name": "sessions_channel",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "agent_id",
+      "channel",
+      "updated"
+     ]
+    },
+    {
+     "name": "sessions_sidebar",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "archived",
+      "pinned",
+      "updated"
+     ]
+    },
+    {
+     "name": "sessions_updated",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "updated"
+     ]
+    },
+    {
+     "name": "sessions_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "updated"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_sessions_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    }
+   ]
+  },
+  "st_env": {
+   "owners": [
+    "astrala/features/studiotest.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "env",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 2
+    },
+    {
+     "name": "version",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated_by",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_st_env_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "agent_id",
+      "env"
+     ]
+    }
+   ]
+  },
+  "st_env_history": {
+   "owners": [
+    "astrala/features/studiotest.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "env",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "version",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "previous",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "action",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "by",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": []
+  },
+  "st_env_vars": {
+   "owners": [
+    "astrala/features/studiotest.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "env",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 2
+    },
+    {
+     "name": "data",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_st_env_vars_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "agent_id",
+      "env"
+     ]
+    }
+   ]
+  },
+  "st_guardrail_events": {
+   "owners": [
+    "astrala/features/studiotest.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "session_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "channel",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "test",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "stage",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "kind",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "rule",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "action",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "detail",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "question",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "st_guardrail_events_agent",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "agent_id",
+      "ts"
+     ]
+    }
+   ]
+  },
+  "st_guardrails": {
+   "owners": [
+    "astrala/features/studiotest.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "config",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated_by",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_st_guardrails_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "agent_id"
+     ]
+    }
+   ]
+  },
+  "st_runs": {
+   "owners": [
+    "astrala/features/studiotest.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "suite_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "target",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "status",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "started",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "finished",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "passed",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "failed",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "total",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "results",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "diff",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "error",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_st_runs_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "st_runs_suite",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "suite_id",
+      "started"
+     ]
+    }
+   ]
+  },
+  "st_suites": {
+   "owners": [
+    "astrala/features/studiotest.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "data",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_st_suites_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "st_suites_agent",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "agent_id"
+     ]
+    }
+   ]
+  },
+  "threed_ledger": {
+   "owners": [
+    "astrala/threed.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "threed_ledger_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "ts"
+     ]
+    }
+   ]
+  },
+  "threed_models": {
+   "owners": [
+    "astrala/threed.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "kind",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "prompt",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "source_image_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "input_file",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "preview_file",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "quality",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "steps",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "guidance",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "octree",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "seed",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "max_faces",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "vertices",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "faces",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "bbox",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "seconds",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "peak_rss",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "bytes",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "formats",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "note",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_threed_models_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "threed_models_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "created"
+     ]
+    }
+   ]
+  },
+  "tool_events": {
+   "owners": [
+    "astrala/db.py"
+   ],
+   "columns_added_by": [
+    "astrala/db.py"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "session_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ts",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "source",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "ok",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "duration",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "subagent",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'owner'",
+     "pk": 0
+    },
+    {
+     "name": "channel",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "end_user",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "insight_tool_events_ts_session",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "session_id",
+      "ts"
+     ]
+    },
+    {
+     "name": "insight_tool_events_user_ts",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "ts"
+     ]
+    },
+    {
+     "name": "tool_events_session",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "session_id"
+     ]
+    },
+    {
+     "name": "tool_events_ts",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "ts"
+     ]
+    }
+   ]
+  },
+  "usage_ledger": {
+   "owners": [
+    "astrala/usage.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "bucket",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": null,
+     "pk": 2
+    },
+    {
+     "name": "tokens",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "images",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_usage_ledger_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "bucket"
+     ]
+    }
+   ]
+  },
+  "users": {
+   "owners": [
+    "astrala/auth/schema.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "email",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "''",
+     "pk": 0
+    },
+    {
+     "name": "role",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'user'",
+     "pk": 0
+    },
+    {
+     "name": "password_hash",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "totp_secret",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "disabled",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "DOUBLE PRECISION",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "last_login",
+     "type": "DOUBLE PRECISION",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "failed_logins",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "locked_until",
+     "type": "DOUBLE PRECISION",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "quota_tokens_day",
+     "type": "BIGINT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "quota_requests_min",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "settings",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'{}'",
+     "pk": 0
+    },
+    {
+     "name": "email_verified",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_users_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_users_2",
+     "unique": 1,
+     "origin": "u",
+     "partial": 0,
+     "columns": [
+      "email"
+     ]
+    },
+    {
+     "name": "users_created",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "created"
+     ]
+    },
+    {
+     "name": "users_role",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "role"
+     ]
+    }
+   ]
+  },
+  "videogen_usage": {
+   "owners": [
+    "astrala/videogen.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "videogen_usage_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "created"
+     ]
+    }
+   ]
+  },
+  "videogen_videos": {
+   "owners": [
+    "astrala/videogen.py"
+   ],
+   "columns_added_by": [
+    "astrala/features/videogen.py"
+   ],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "file_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "poster_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "prompt",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "negative",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "model",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "kind",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "width",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "height",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "frames",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "fps",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "steps",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "cfg",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "flow_shift",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "seed",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "seconds",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "bytes",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "peak_rss",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "audio",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "audio_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_videogen_videos_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "videogen_videos_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "created"
+     ]
+    }
+   ]
+  },
+  "web_key_usage": {
+   "owners": [
+    "astrala/publish.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "key_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "day",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 2
+    },
+    {
+     "name": "requests",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_web_key_usage_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "key_id",
+      "day"
+     ]
+    }
+   ]
+  },
+  "web_keys": {
+   "owners": [
+    "astrala/publish.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "agent_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "kind",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'api'",
+     "pk": 0
+    },
+    {
+     "name": "prefix",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "key_hash",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "allowed_origins",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'[]'",
+     "pk": 0
+    },
+    {
+     "name": "rate_per_min",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "60",
+     "pk": 0
+    },
+    {
+     "name": "quota_per_day",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "quota_tokens_day",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "0",
+     "pk": 0
+    },
+    {
+     "name": "expires",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "enabled",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "1",
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "created_by",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "last_used",
+     "type": "REAL",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "rotated_from",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_web_keys_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "sqlite_autoindex_web_keys_2",
+     "unique": 1,
+     "origin": "u",
+     "partial": 0,
+     "columns": [
+      "key_hash"
+     ]
+    },
+    {
+     "name": "web_keys_agent",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "agent_id"
+     ]
+    }
+   ]
+  },
+  "ws_commands": {
+   "owners": [
+    "astrala/workspace.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "project_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "description",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "''",
+     "pk": 0
+    },
+    {
+     "name": "body",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "''",
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_ws_commands_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "ws_commands_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "project_id"
+     ]
+    }
+   ]
+  },
+  "ws_memory": {
+   "owners": [
+    "astrala/workspace.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "INTEGER",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "project_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "text",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "source",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'user'",
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "ws_memory_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "project_id"
+     ]
+    }
+   ]
+  },
+  "ws_project_chats": {
+   "owners": [
+    "astrala/workspace.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "session_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "project_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "added",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_ws_project_chats_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "session_id"
+     ]
+    },
+    {
+     "name": "ws_project_chats_p",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "project_id"
+     ]
+    }
+   ]
+  },
+  "ws_projects": {
+   "owners": [
+    "astrala/workspace.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "description",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "''",
+     "pk": 0
+    },
+    {
+     "name": "icon",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'folder'",
+     "pk": 0
+    },
+    {
+     "name": "color",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "''",
+     "pk": 0
+    },
+    {
+     "name": "cwd",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "''",
+     "pk": 0
+    },
+    {
+     "name": "instructions",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "''",
+     "pk": 0
+    },
+    {
+     "name": "default_model",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "''",
+     "pk": 0
+    },
+    {
+     "name": "default_agent",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "''",
+     "pk": 0
+    },
+    {
+     "name": "default_mode",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "''",
+     "pk": 0
+    },
+    {
+     "name": "knowledge",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'[]'",
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_ws_projects_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "ws_projects_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id"
+     ]
+    }
+   ]
+  },
+  "ws_skills": {
+   "owners": [
+    "astrala/workspace.py"
+   ],
+   "columns_added_by": [],
+   "columns": [
+    {
+     "name": "id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 1
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "project_id",
+     "type": "TEXT",
+     "notnull": 0,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "description",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "''",
+     "pk": 0
+    },
+    {
+     "name": "allowed_tools",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "'[]'",
+     "pk": 0
+    },
+    {
+     "name": "body",
+     "type": "TEXT",
+     "notnull": 1,
+     "default": "''",
+     "pk": 0
+    },
+    {
+     "name": "enabled",
+     "type": "INTEGER",
+     "notnull": 1,
+     "default": "1",
+     "pk": 0
+    },
+    {
+     "name": "created",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    },
+    {
+     "name": "updated",
+     "type": "REAL",
+     "notnull": 1,
+     "default": null,
+     "pk": 0
+    }
+   ],
+   "indexes": [
+    {
+     "name": "sqlite_autoindex_ws_skills_1",
+     "unique": 1,
+     "origin": "pk",
+     "partial": 0,
+     "columns": [
+      "id"
+     ]
+    },
+    {
+     "name": "ws_skills_user",
+     "unique": 0,
+     "origin": "c",
+     "partial": 0,
+     "columns": [
+      "user_id",
+      "project_id"
+     ]
+    }
+   ]
+  }
+ },
+ "triggers": [
+  {
+   "name": "usage_ledger_replies",
+   "table": "replies"
+  }
+ ]
+}

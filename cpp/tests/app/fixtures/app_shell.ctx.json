@@ -1,0 +1,38 @@
+{
+ "template": "app.html",
+ "context": {
+  "app_name": "Astrala",
+  "logo": "",
+  "accent": "",
+  "on_accent": "",
+  "title": "",
+  "nonce": "Tn0nce-BBBBBBBBBBBBBBBB",
+  "bootstrap": {
+   "me": {
+    "id": "owner",
+    "name": "O'Neil <&>"
+   },
+   "settings": {
+    "temperature": 1.0,
+    "top_p": 0.95,
+    "z": null,
+    "a": [
+     1,
+     2.5,
+     true,
+     "é ✓ </script>"
+    ]
+   },
+   "app": {
+    "name": "Astrala",
+    "version": "3.0.0",
+    "tagline": "Local models"
+   }
+  },
+  "me": {
+   "id": "owner"
+  },
+  "version": "3.0.0",
+  "tagline": "Local models"
+ }
+}

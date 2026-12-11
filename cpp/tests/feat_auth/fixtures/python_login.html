@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" style="--brand-accent: #3366cc; --brand-on-accent: #ffffff">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="same-origin">
+<meta name="color-scheme" content="light dark">
+<title>Sign in · Acme &lt;AI&gt;</title>
+<link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/pages.css">
+</head>
+<body class="page">
+<main class="page-card">
+  <header class="page-brand">
+    <img class="page-logo page-mark" src="/static/brand/mark.svg" alt="" width="44" height="44">
+    <span class="page-name">Acme &lt;AI&gt;</span>
+  </header>
+  <h1 class="page-title">Sign in</h1>
+  <p class="page-notice" role="status">You were signed out because nothing happened for a while. Sign in to continue.</p>
+  <p class="page-error" role="alert">Incorrect email or password.</p>
+
+  <div class="page-providers">
+    <a class="btn outlined page-wide page-provider" data-preset="okta"
+       href="/auth/oidc/corp/start?next=/chat%3Fx%3D1%26y%3D%C3%BC">Continue with Corp &amp; Co</a>
+  </div>
+
+  <div class="page-divider" role="separator"><span>or</span></div>
+
+  <form class="page-form" method="post" action="/auth/login" autocomplete="on">
+    <input type="hidden" name="form_token" value="tok-123_abc">
+    <input type="hidden" name="next" value="/chat?x=1&amp;y=ü">
+    <label class="field">
+      <span class="lab">Email</span>
+      <input class="input" type="email" name="email" value="&#34;&gt;&lt;script&gt;x&lt;/script&gt;@example.com" autocomplete="username" required
+             maxlength="254" inputmode="email" autocapitalize="none" spellcheck="false">
+    </label>
+    <label class="field">
+      <span class="lab">Password</span>
+      <input class="input" type="password" name="password" autocomplete="current-password" required maxlength="1024">
+    </label>
+    <label class="field">
+      <span class="lab">Authenticator code</span>
+      <input class="input mono" type="text" name="totp" autocomplete="one-time-code" inputmode="numeric"
+             pattern="[0-9 ]*" maxlength="8" required autofocus>
+      <span class="help">Enter your password again together with the 6-digit code from your authenticator app.</span>
+    </label>
+    <button class="btn filled page-wide page-primary" type="submit">Sign in</button>
+  </form>
+
+
+  <p class="page-foot">New here? <a href="/auth/register">Create an account</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,64 @@
+# macOS: builds and tests the C++ tree, then builds Astrala.app and the .dmg with an ad-hoc signature (no Apple
+# developer account, no certificates, no secrets). The result is unsigned for distribution: macOS Gatekeeper asks
+# users to confirm the first launch (right-click > Open, or System Settings > Privacy & Security > Open Anyway).
+name: macOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build tools
+        run: brew install ninja
+      - name: Configure (Debug)
+        run: cmake -S cpp -B cpp/build-ci -G Ninja -DCMAKE_BUILD_TYPE=Debug
+      - name: Build
+        run: cmake --build cpp/build-ci -j 4
+      - name: Test
+        env:
+          ASTRALA_DATA: ${{ runner.temp }}/astrala-data
+        run: ctest --test-dir cpp/build-ci --output-on-failure -j 3 --timeout 900
+      # The licence generator (an internal macOS tool, never shipped) is built and tested on its own: it shares
+      # the verification library with the app.
+      - name: Licence generator
+        run: |
+          cmake -S licensing -B licensing/build-ci -G Ninja
+          cmake --build licensing/build-ci -j 4
+          ctest --test-dir licensing/build-ci --output-on-failure
+
+  app:
+    runs-on: macos-26
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build tools
+        run: brew install ninja
+      - name: Build Astrala.app and the disk image (ad-hoc signature)
+        env:
+          ASTRALA_BUILD_JOBS: "4"
+        run: deploy/macos/build_app.sh "$RUNNER_TEMP/dist"
+      - name: Check the bundle
+        run: cpp/build-release/src/buildtools/astrala-pack --check "$RUNNER_TEMP/dist/Astrala.app"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Astrala-macos-arm64
+          path: ${{ runner.temp }}/dist/*.dmg
+          if-no-files-found: error

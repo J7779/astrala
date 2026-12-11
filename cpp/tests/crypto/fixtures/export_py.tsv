@@ -1,0 +1,4 @@
+# file	plaintext size	sha256 of plaintext (password: 'export pässword')
+export_py_empty.zip.enc	0	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+export_py_small.zip.enc	100	8ccfe0e9682941c3451db3606c96dfdde905896fd071c0bb2d58d01b8c6daf7d
+export_py_twochunks.zip.enc	1048577	e42cda7f3d5f4472e6a826c1ae97c1d3933ba23ef486e8df5814889b7af6f7c4

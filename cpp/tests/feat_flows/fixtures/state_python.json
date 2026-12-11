@@ -1,0 +1,21 @@
+{
+ "note": "Made once on 2026-12-10 by astrala.flows.StateStore (removed state_interop.py): rows Python wrote, and what Python's load / clean_state(load, runnable(clean_flows(flows))) printed for the first row.",
+ "written": {
+  "user_id": "alice",
+  "session_id": "s1",
+  "agent_id": "ag1",
+  "data": "{\"flow\": \"order\", \"awaiting\": \"q\", \"vars\": {\"x\": \"Zoë ✓\"}, \"globals\": {\"tier\": \"gold\"}, \"agent\": null, \"retries\": 1, \"updated\": 1700000000.5}",
+  "updated": 1796932330.681993
+ },
+ "written_continue": {
+  "user_id": "alice",
+  "session_id": "s1",
+  "agent_id": "ag1",
+  "data": "{\"flow\": \"order\", \"awaiting\": \"q\", \"vars\": {}, \"globals\": {\"tier\": \"gold\"}, \"agent\": null, \"retries\": 0, \"updated\": 1.0}",
+  "updated": 1796932330.944122
+ },
+ "read": [
+  "{\"flow\": \"order\", \"awaiting\": \"q\", \"vars\": {\"x\": \"Zo\\u00eb \\u2713\"}, \"globals\": {\"tier\": \"gold\"}, \"agent\": null, \"retries\": 1, \"updated\": 1700000000.5}",
+  "{\"v\": 1, \"flow\": \"order\", \"node\": \"q\", \"awaiting\": \"q\", \"retries\": 1, \"vars\": {\"x\": \"Zo\\u00eb \\u2713\"}, \"globals\": {\"tier\": \"gold\"}, \"agent\": null}"
+ ]
+}

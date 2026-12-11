@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+  <p class="page-code" aria-hidden="true">{{ code }}</p>
+  <h1 class="page-title">{{ title }}</h1>
+  <p class="page-text">{{ message }}</p>
+  {% if action_url %}
+  <p class="page-actions"><a class="btn tonal" href="{{ action_url }}">{{ action_label }}</a></p>
+  {% endif %}
+{% endblock %}

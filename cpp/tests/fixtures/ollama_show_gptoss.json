@@ -1,0 +1,15 @@
+{
+  "parameters": "temperature                    1",
+  "template": "<|start|>system<|message|>You are ChatGPT, a large language model trained by OpenAI.\nKnowledge cutoff: 2024-06\nCurrent date: {{ currentDate }}\n{{- if and .IsThinkSet .Think (ne .ThinkLevel \"\") }}\n\nReasoning: {{ .ThinkLevel }}\n{{- else if or (not .IsThinkSet) (and .IsThinkSet .Think) }}\n\nReasoning: medium\n{{- end }}\n{{- if .Tools }}\n# Tools\n{{- range .Tools }}\n{{ .Function.Name }}\n{{- end }}{{- end }}<|end|>",
+  "details": {"family": "gptoss", "parameter_size": "20.9B", "quantization_level": "MXFP4"},
+  "model_info": {
+    "general.architecture": "gptoss",
+    "gptoss.context_length": 131072,
+    "gptoss.block_count": 24,
+    "gptoss.embedding_length": 2880,
+    "gptoss.attention.head_count": 64,
+    "gptoss.attention.head_count_kv": 8,
+    "gptoss.attention.key_length": 64
+  },
+  "capabilities": ["completion", "tools", "thinking"]
+}

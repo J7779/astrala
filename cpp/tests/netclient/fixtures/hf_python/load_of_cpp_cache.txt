@@ -1,0 +1,1 @@
+{ROOT}/models--org--model/snapshots/f070b1c86ea0b2d762dd72484c49c818c6ccad90/sub/dir/weights.gguf

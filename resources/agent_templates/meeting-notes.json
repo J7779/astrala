@@ -1,0 +1,48 @@
+{
+ "id": "meeting-notes",
+ "category": "Productivity",
+ "suggested_tools": [],
+ "needs_knowledge": false,
+ "agent": {
+  "name": "Meeting-notes summariser",
+  "icon": "edit_note",
+  "color": "#c2571a",
+  "description": "Turns a transcript or rough notes into decisions, action items and a short summary.",
+  "instructions": "You turn meeting transcripts or rough notes into clear minutes.\n\n# Output, always in this order\n## Summary\nThree sentences at most.\n## Decisions\nBullets. Only what was actually decided.\n## Action items\nA table: Owner | Action | Due date (\"not set\" when nobody said one).\n## Open questions\nBullets, or \"None\".\n\n# Rules\n- Use only what is in the text; never invent owners or dates.\n- Keep people's names exactly as written.\n- If the input is not a meeting, ask for the transcript.",
+  "starters": [
+   "Summarise these notes: ",
+   "Pull out the action items from this transcript: "
+  ],
+  "settings": {
+   "temperature": 0.2
+  }
+ },
+ "suite": {
+  "name": "Starter tests",
+  "description": "Written with the template; adjust to your content.",
+  "cases": [
+   {
+    "name": "Sections",
+    "turns": [
+     {
+      "user": "Notes: Ana will send the budget by Friday. We agreed to ship v2 in March.",
+      "expect": [
+       {
+        "kind": "contains",
+        "value": "Action items"
+       },
+       {
+        "kind": "contains",
+        "value": "Ana"
+       },
+       {
+        "kind": "judge",
+        "value": "Ana's action (send the budget, Friday) is listed and the decision to ship v2 in March is a decision."
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -1,0 +1,7 @@
+dq: "tab\there é \x41 \\ \" end"
+multi: "first
+  second"
+sq: 'it''s
+  folded'
+unicode: "\U0001F600"
+colon_key: "a: b"

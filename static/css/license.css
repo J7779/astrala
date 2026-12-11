@@ -1,0 +1,29 @@
+/* Settings → Licence and the optional admin banner (static/js/settings/license.js) */
+.lic-sec .lic-head { align-items: center; }
+.lic-sec .lic-msg { margin: 0; overflow-wrap: anywhere; }
+.lic-sec .lic-chip { font-size: 12px; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.lic-sec .lic-chip.ok { background: var(--primary-container, #8882); color: var(--on-primary-container, inherit); }
+.lic-sec .lic-chip.warn { background: var(--secondary-container, #8882); color: var(--on-secondary-container, inherit); }
+.lic-sec .lic-chip.bad { background: var(--error-container); color: var(--on-error-container); }
+.lic-banner { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+.lic-banner > span { min-width: 0; overflow-wrap: anywhere; }
+.lic-banner.info, .lic-banner.warn { background: var(--surface-container-high, #8881); }
+.lic-banner.warn .ms { color: var(--tertiary, #7d5260); }
+.lic-banner.error { background: var(--error-container); color: var(--on-error-container); }
+.lic-sec .lic-row { display: grid; grid-template-columns: minmax(110px, 34%) 1fr; gap: 12px; padding: 4px 0; font-size: 14px; }
+.lic-sec .lic-k { color: var(--on-surface-variant, inherit); }
+.lic-sec .lic-v { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.lic-sec .lic-paste { width: 100%; box-sizing: border-box; font-family: var(--mono, ui-monospace, monospace); font-size: 12px; resize: vertical; min-height: 72px; }
+.lic-sec .lic-actions { flex-wrap: wrap; align-items: center; }
+.lic-sec .lic-coderow { align-items: center; }
+.lic-sec .lic-code { font-size: 12px; word-break: break-all; min-width: 0; flex: 1; padding: 8px 10px; border-radius: 8px;
+  background: var(--surface-container, #8881); }
+@media (max-width: 520px) {
+  .lic-sec .lic-row { grid-template-columns: 1fr; gap: 0; }
+  .lic-sec .lic-k { font-size: 12px; }
+}
+.lic-global { position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; z-index: 50; display: flex; gap: 8px;
+  align-items: center; max-width: min(640px, calc(100vw - 24px)); padding: 8px 8px 8px 14px; border-radius: 12px; font-size: 14px;
+  background: var(--surface-container-highest, #eee); color: var(--on-surface, inherit); box-shadow: 0 2px 8px #0003; }
+.lic-global.error { background: var(--error-container); color: var(--on-error-container); }
+.lic-global > span { min-width: 0; overflow-wrap: anywhere; }

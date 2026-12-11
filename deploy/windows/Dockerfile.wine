@@ -1,0 +1,10 @@
+# Runs Windows x86-64 test programs of the cross build (deploy/windows/Dockerfile.cross) under Wine, for a quick check
+# on a Linux or macOS machine. Wine is not Windows: the sandbox (AppContainer, job objects) and some system calls behave
+# differently or are missing, so the real Windows test run is the native CI job (.github/workflows/windows.yml).
+#   docker build -t astrala-windows-run -f deploy/windows/Dockerfile.wine deploy/windows
+FROM --platform=linux/amd64 ubuntu:26.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends wine wine64 ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+ENV WINEDEBUG=-all WINEPREFIX=/wine
+RUN wineboot --init >/dev/null 2>&1; wineserver -w; true

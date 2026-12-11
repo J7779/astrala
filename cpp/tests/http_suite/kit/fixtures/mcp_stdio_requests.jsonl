@@ -1,0 +1,17 @@
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"t","version":"1"}}}
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"echo","arguments":{"text":"hi"}}}
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"add","arguments":{"a":2,"b":3}}}
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"env_value","arguments":{"name":"NOPE_X"}}}
+{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"nosuch","arguments":{}}}
+{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"add","arguments":{"a":"x"}}}
+{"jsonrpc":"2.0","id":8,"method":"resources/list"}
+{"jsonrpc":"2.0","id":9,"method":"resources/read","params":{"uri":"note://hello"}}
+{"jsonrpc":"2.0","id":10,"method":"prompts/list"}
+{"jsonrpc":"2.0","id":11,"method":"prompts/get","params":{"name":"review","arguments":{"topic":"x"}}}
+{"jsonrpc":"2.0","id":12,"method":"ping"}
+{"jsonrpc":"2.0","id":13,"method":"bogus/method"}
+{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"look","arguments":{"path":"."}}}
+{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"describe_me","arguments":{}}}
+{"jsonrpc":"2.0","id":16,"method":"resources/read","params":{"uri":"note://none"}}

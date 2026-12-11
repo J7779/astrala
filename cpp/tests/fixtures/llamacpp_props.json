@@ -1,0 +1,27 @@
+{
+  "default_generation_settings": {
+    "id": 0,
+    "id_task": -1,
+    "n_ctx": 16384,
+    "speculative": false,
+    "is_processing": false,
+    "params": {"n_predict": -1, "temperature": 0.8, "top_k": 40, "top_p": 0.95}
+  },
+  "total_slots": 1,
+  "model_path": "/models/Qwen3-8B-Q4_K_M.gguf",
+  "modalities": {"vision": false, "audio": false},
+  "chat_template": "{%- for message in messages %}{{- '<|im_start|>' + message.role + '\\n' + message.content + '<|im_end|>\\n' }}{%- endfor %}{%- if add_generation_prompt %}{{- '<|im_start|>assistant\\n' }}{%- if enable_thinking is defined and enable_thinking is false %}{{- '<think>\\n\\n</think>\\n\\n' }}{%- endif %}{%- endif %}",
+  "chat_template_caps": {
+    "supports_object_arguments": false,
+    "supports_parallel_tool_calls": true,
+    "supports_preserve_reasoning": true,
+    "supports_string_content": true,
+    "supports_system_role": true,
+    "supports_tool_calls": true,
+    "supports_tools": true,
+    "supports_typed_content": false
+  },
+  "bos_token": "",
+  "eos_token": "<|im_end|>",
+  "build_info": "b6000-abcdef0"
+}

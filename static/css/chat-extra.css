@@ -1,0 +1,63 @@
+/* Chat page additions: sidebar filters and organisation, branches, attachments, pictures, advanced options. */
+
+.cx-side-filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 8px; }
+.cx-side-filters[hidden] { display: none; }
+.cx-side-filters .chip.on { background: var(--secondary-container); }
+.cx-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.cx-tag { font-size: 11px; line-height: 16px; padding: 0 6px; border-radius: 8px; background: var(--surface-container); }
+.side-item .cx-pin { vertical-align: -3px; margin-right: 4px; opacity: .7; }
+.side-item .cx-chat-menu { opacity: 1; }
+.cx-more { margin: 6px auto 12px; display: flex; }
+.cx-temp-item { cursor: default; }
+
+.cx-banner { display: flex; align-items: center; gap: 8px; padding: 8px 16px; font-size: 13px;
+  background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.cx-banner[hidden] { display: none; }
+#temp-toggle.on, #composer-adv.on { background: var(--secondary-container); }
+#composer-adv.on .t::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 2px;
+  background: var(--primary); }
+.cx-mic { display: inline-flex; }
+.cx-mic[hidden] { display: none; }
+#composer-more { position: relative; }
+#composer-more.cx-dot::after { content: ''; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+@media (min-width: 601px) { #composer-more.cx-dot::after { display: none; } }
+@media (max-width: 600px) {
+  /* the phone composer row has no room: Advanced and Temporary live in the + menu (a dot on + shows options are set) */
+  #composer-adv, #temp-toggle:not(.on) { display: none; }
+  #temp-toggle .t { display: none; }
+}
+
+/* attachments */
+.cx-file-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 260px; padding: 4px 4px 4px 10px; border-radius: 10px;
+  border: 1px solid var(--outline-variant); font-size: 13px; }
+.cx-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.cx-file-size { opacity: .7; white-space: nowrap; font-size: 12px; }
+.cx-files { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+.cx-file { border-radius: 10px; border: 1px solid var(--outline-variant); max-width: 100%; }
+.cx-file > summary { display: flex; align-items: center; gap: 6px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+.cx-file > pre { max-height: 260px; overflow: auto; margin: 0; padding: 8px 10px; font-size: 12px; white-space: pre-wrap; border-top: 1px solid var(--outline-variant); }
+
+/* pictures (image generation) */
+.cx-pictures { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.cx-picture { margin: 0; max-width: min(420px, 100%); }
+.cx-picture img { display: block; max-width: 100%; border-radius: 12px; }
+.cx-picture figcaption { margin-top: 4px; }
+.tool > .cx-pictures { padding: 0 12px 10px; }
+
+/* branches */
+.cx-branch-nav { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; opacity: .85; }
+.msg.user .cx-branch-nav { align-self: flex-end; }
+.cx-branch-pos { min-width: 30px; text-align: center; font-variant-numeric: tabular-nums; }
+.cx-branches { display: flex; flex-direction: column; gap: 4px; max-height: 60vh; overflow: auto; }
+.cx-branch-row { display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px 10px; border-radius: 10px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.cx-branch-row:hover:not(:disabled) { background: rgba(127, 127, 127, .12); }
+.cx-branch-row.on { background: var(--secondary-container); cursor: default; }
+.cx-branch-label { font-variant-numeric: tabular-nums; opacity: .7; min-width: 32px; }
+.cx-branch-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* advanced */
+.cx-adv-schema[hidden], .cx-adv-grammar[hidden] { display: none; }
+.cx-adv-err { color: var(--error); }
+.cx-adv-err:empty { display: none; }
+.cx-continue { margin-right: 4px; }
+.perm .perm-rule { white-space: nowrap; }

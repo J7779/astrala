@@ -1,0 +1,1 @@
+{"settings": {"hf_token": "hf_abcdefghijklmnopqrstuvwxyzABCDEF", "theme": "dark", "max_tokens": 512}, "providers": {"p1": {"kind": "custom", "url": "http://127.0.0.1:1", "api_key": "provider-key-1"}}, "mcp_servers": [{"name": "m1", "url": "http://127.0.0.1:2", "headers": {"Authorization": "Bearer zzz"}}]}

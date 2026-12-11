@@ -1,0 +1,25 @@
+/* Admin page (static/js/pages/admin.js) and the Account settings section (static/js/settings/account.js). */
+.admin-page .tabs { margin-bottom: 16px; }
+.admin-list { display: flex; flex-direction: column; gap: 8px; }
+.admin-user { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; }
+.admin-user-head { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.admin-user-id { min-width: 0; }
+.admin-chips { margin-top: 4px; align-items: center; }
+.admin-user-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.admin-ctl { display: inline-flex; align-items: center; gap: 8px; }
+.admin-ctl select { min-width: 110px; }
+.admin-quota { max-width: 100%; white-space: normal; text-align: left; }
+.admin-user-meta { overflow-wrap: anywhere; }
+.admin-pager { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.admin-invite { display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-width: 0; }
+.admin-invite > .grow { min-width: 0; }
+.admin-invite-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.admin-copy { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.admin-copy input { flex: 1; min-width: 0; font-family: var(--font-mono); font-size: .8125rem; }
+.acct-secret { font-family: var(--font-mono); font-size: .875rem; letter-spacing: .08em; overflow-wrap: anywhere; }
+.acct-code { max-width: 12ch; font-family: var(--font-mono); letter-spacing: .2em; }
+@media (max-width: 600px) {
+  .admin-invite-fields { grid-template-columns: minmax(0, 1fr); }
+  .admin-user { padding: 12px; }
+  .admin-invite { flex-wrap: wrap; }
+}

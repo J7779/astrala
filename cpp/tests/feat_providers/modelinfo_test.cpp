@@ -1,0 +1,366 @@
+// astrala/modelinfo.py in C++: differential tests against golden data written by golden_modelinfo.py (the Python
+// module run over cpp/tests/fixtures and synthetic inputs), ports of test_modelinfo.py's folder / cache cases, and a
+// fixed-seed mutation loop over the GGUF reader.
+#include <filesystem>
+#include <format>
+#include <fstream>
+#include <map>
+#include <random>
+
+#include "astrala/base/fs.hpp"
+#include "astrala/feat_providers/modelinfo.hpp"
+#include "test.hpp"
+
+using astrala::Json;
+namespace fp = astrala::feat_providers;
+namespace stdfs = std::filesystem;
+
+namespace {
+
+const stdfs::path kGolden = stdfs::path(ASTRALA_REPO_ROOT) / "cpp/tests/feat_providers/golden";
+const stdfs::path kFixtures = stdfs::path(ASTRALA_REPO_ROOT) / "cpp/tests/fixtures";
+
+Json load(const stdfs::path& p) {
+    auto text = astrala::fs::read_file(p);
+    if (!text) return Json();
+    auto j = Json::parse(*text);
+    return j ? *j : Json();
+}
+
+const Json& golden() {
+    static const Json g = load(kGolden / "modelinfo.json");
+    return g;
+}
+
+std::string template_text(const std::string& name) {
+    auto t = astrala::fs::read_file(kFixtures / "templates" / name);
+    return t ? *t : std::string();
+}
+
+Json detect_json(const std::optional<std::string>& t) {
+    auto [r, tools] = fp::detect_from_template(t);
+    return Json::object({{"reasoning", r.to_json()}, {"tools", tools ? Json(*tools) : Json()}});
+}
+
+// Python json.dumps writes 1.0 for float values the C++ side may hold as 1: compare numerically, keys unordered.
+bool same(const Json& a, const Json& b) {
+    if (a.is_number() && b.is_number() && !a.is_bool() && !b.is_bool()) return a.double_or(0) == b.double_or(1);
+    if (a.is_object() && b.is_object()) {
+        if (a.size() != b.size()) return false;
+        for (const auto& [k, v] : a.members())
+            if (!b.contains(k) || !same(v, b[k])) return false;
+        return true;
+    }
+    if (a.is_array() && b.is_array()) {
+        if (a.size() != b.size()) return false;
+        for (std::size_t i = 0; i < a.size(); ++i)
+            if (!same(a[i], b[i])) return false;
+        return true;
+    }
+    return a == b;
+}
+
+void write(const stdfs::path& p, const std::string& text) {
+    stdfs::create_directories(p.parent_path());
+    std::ofstream(p, std::ios::binary) << text;
+}
+
+stdfs::path scratch(const std::string& name) {
+    const stdfs::path d = stdfs::path(ASTRALA_FP_SCRATCH) / "modelinfo" / name;
+    stdfs::remove_all(d);
+    stdfs::create_directories(d);
+    return d;
+}
+
+}   // namespace
+
+TEST(modelinfo_golden_exists) { REQUIRE(golden().is_object()); }
+
+TEST(modelinfo_fixture_templates_match_python) {
+    int n = 0;
+    for (const auto& [name, want] : golden()["templates"].members()) {
+        const Json got = detect_json(template_text(name));
+        if (!same(got, want)) std::fprintf(stderr, "template %s: got %s want %s\n", name.c_str(), got.dump().c_str(), want.dump().c_str());
+        CHECK(same(got, want));
+        ++n;
+    }
+    CHECK(n >= 12);
+}
+
+TEST(modelinfo_synthetic_templates_match_python) {
+    for (const auto& c : golden()["synthetic"].items()) {
+        const Json got = detect_json(c["template"].str());
+        const Json want = Json::object({{"reasoning", c["reasoning"]}, {"tools", c["tools"]}});
+        if (!same(got, want)) std::fprintf(stderr, "template %s: got %s want %s\n", c["template"].dump().c_str(), got.dump().c_str(), want.dump().c_str());
+        CHECK(same(got, want));
+    }
+    auto [r, tools] = fp::detect_from_template(std::nullopt);
+    CHECK(!tools.has_value());
+    CHECK(!r.supported);
+}
+
+TEST(modelinfo_server_metadata_matches_python) {
+    const Json& s = golden()["servers"];
+    for (const std::string name : {"ollama_show_gptoss.json", "ollama_show_plain.json", "ollama_show_thinking_tools.json"}) {
+        const Json got = fp::from_ollama_show(load(kFixtures / name)).to_dict();
+        if (!same(got, s[name])) std::fprintf(stderr, "%s: got %s want %s\n", name.c_str(), got.dump().c_str(), s[name].dump().c_str());
+        CHECK(same(got, s[name]));
+    }
+    CHECK(same(fp::from_llamacpp_props(load(kFixtures / "llamacpp_props.json")).to_dict(), s["llamacpp_props.json"]));
+    for (const std::string name : {"lmstudio_models.json", "vllm_models.json", "llamacpp_v1_models.json"}) {
+        const Json data = load(kFixtures / name);
+        const Json list = data.is_array() ? data : data["data"];
+        REQUIRE(list.size() == s[name].size());
+        for (std::size_t i = 0; i < list.size(); ++i) {
+            const Json got = (name.starts_with("lmstudio") ? fp::from_lmstudio_model(list[i]) : fp::from_openai_model(list[i])).to_dict();
+            if (!same(got, s[name][i])) std::fprintf(stderr, "%s[%zu]: got %s want %s\n", name.c_str(), i, got.dump().c_str(), s[name][i].dump().c_str());
+            CHECK(same(got, s[name][i]));
+        }
+    }
+}
+
+TEST(modelinfo_gguf_reader_matches_python) {
+    for (const auto& [name, want] : golden()["gguf"].members()) {
+        if (want.contains("error")) {
+            auto r = fp::read_gguf_metadata(kGolden / name);
+            CHECK_EQ(!r.has_value(), !want["error"].is_null());
+            continue;
+        }
+        for (const std::string limit : {"64", "1000000"}) {
+            auto r = fp::read_gguf_metadata(kGolden / name, static_cast<std::uint64_t>(std::stoull(limit)));
+            REQUIRE(r.has_value());
+            if (!same(*r, want[limit])) std::fprintf(stderr, "%s/%s: got %s\nwant %s\n", name.c_str(), limit.c_str(), r->dump().substr(0, 600).c_str(), want[limit].dump().substr(0, 600).c_str());
+            CHECK(same(*r, want[limit]));
+        }
+        auto info = fp::from_gguf(kGolden / name, std::nullopt);
+        REQUIRE(info.has_value());
+        if (!same(info->to_dict(), want["info"])) std::fprintf(stderr, "%s info: got %s\nwant %s\n", name.c_str(), info->to_dict().dump().c_str(), want["info"].dump().c_str());
+        CHECK(same(info->to_dict(), want["info"]));
+    }
+}
+
+TEST(modelinfo_reasoning_params_match_python) {
+    std::map<std::string, fp::ModelInfo> infos;
+    auto with = [](bool sup, std::string mode, std::vector<std::string> levels, std::string control) {
+        fp::ModelInfo i;
+        i.reasoning = fp::Reasoning{sup, std::move(mode), std::move(levels), std::move(control), ""};
+        return i;
+    };
+    infos["none"] = fp::ModelInfo{};
+    infos["toggle"] = with(true, "toggle", {}, "enable_thinking");
+    infos["always"] = with(true, "always", {}, "");
+    infos["effort"] = with(true, "effort", {"low", "medium", "high"}, "reasoning_effort");
+    infos["effort_none"] = with(true, "effort", {"none", "low", "high"}, "reasoning_effort");
+    infos["effort_min"] = with(true, "effort", {"minimal", "medium", "xhigh"}, "reasoning_effort");
+    infos["effort_odd"] = with(true, "effort", {"weird"}, "reasoning_effort");
+    for (const auto& c : golden()["reasoning_params"].items()) {
+        const Json got = fp::reasoning_params(infos[c["info"].str()], c["req"].str());
+        if (!same(got, c["out"])) std::fprintf(stderr, "%s/%s: got %s want %s\n", c["info"].str().c_str(), c["req"].str().c_str(), got.dump().c_str(), c["out"].dump().c_str());
+        CHECK(same(got, c["out"]));
+    }
+}
+
+TEST(modelinfo_clamp_and_estimate_match_python) {
+    for (const auto& c : golden()["clamp"].items()) {
+        fp::ModelInfo i;
+        if (!c["max"].is_null()) i.context_max = c["max"].int_or(0);
+        auto [v, problem] = fp::clamp_context(c["n"].int_or(0), i);
+        CHECK_EQ(v, c["value"].int_or(-1));
+        CHECK(same(problem ? Json(*problem) : Json(), c["problem"]));
+    }
+    for (const auto& c : golden()["estimate"].items()) {
+        fp::ModelInfo i;
+        i.arch = c["arch"];
+        const auto got = fp::estimate_context_memory(i, c["n"].int_or(0), static_cast<int>(c["bits"].int_or(16)));
+        if (!same(got ? Json(static_cast<long long>(*got)) : Json(), c["out"])) std::fprintf(stderr, "estimate %s: got %lld want %s\n", c.dump().c_str(), static_cast<long long>(got.value_or(-1)), c["out"].dump().c_str());
+        CHECK(same(got ? Json(static_cast<long long>(*got)) : Json(), c["out"]));
+    }
+}
+
+TEST(modelinfo_mlx_dirs) {
+    auto d = scratch("basic");
+    write(d / "config.json", R"({"model_type": "qwen3", "max_position_embeddings": 40960, "sliding_window": 4096, "num_hidden_layers": 36, "hidden_size": 4096, "num_attention_heads": 32, "num_key_value_heads": 8, "head_dim": 128, "quantization": {"group_size": 64, "bits": 4}})");
+    Json tok = Json::object({{"model_max_length", 131072}, {"chat_template", template_text("qwen3.jinja")}});
+    write(d / "tokenizer_config.json", tok.dump());
+    write(d / "generation_config.json", R"({"temperature": 0.6})");
+    auto info = fp::from_mlx_dir(d);
+    CHECK(info.context_max == std::optional<std::int64_t>(40960));
+    CHECK_EQ(info.reasoning.mode, std::string("toggle"));
+    CHECK(info.tools == std::optional<bool>(true));
+    CHECK(info.vision == std::optional<bool>(false));
+    CHECK(info.audio == std::optional<bool>(false));
+    CHECK(info.arch["n_layer"] == Json(36));
+    CHECK(info.arch["quant_bits"] == Json(4));
+    CHECK(fp::estimate_context_memory(info, 1024) == std::optional<std::int64_t>(2LL * 36 * 1024 * 8 * 128 * 2));
+
+    d = scratch("sentinel");
+    write(d / "config.json", R"({"model_type": "x", "sliding_window": 4096})");
+    write(d / "tokenizer_config.json", R"({"model_max_length": 1000000000000000019884624838656})");
+    write(d / "chat_template.jinja", template_text("deepseek_r1.jinja"));
+    info = fp::from_mlx_dir(d);
+    CHECK(!info.context_max.has_value());
+    CHECK_EQ(info.reasoning.mode, std::string("always"));
+
+    d = scratch("list");
+    write(d / "config.json", R"({"model_type": "x"})");
+    Json list = Json::array();
+    list.push_back(Json::object({{"name", "tool_use"}, {"template", template_text("hermes.jinja")}}));
+    list.push_back(Json::object({{"name", "default"}, {"template", template_text("chatml_plain.jinja")}}));
+    write(d / "tokenizer_config.json", Json::object({{"model_max_length", 8192}, {"chat_template", list}}).dump());
+    info = fp::from_mlx_dir(d);
+    CHECK(info.context_max == std::optional<std::int64_t>(8192));
+    CHECK(info.tools == std::optional<bool>(false));
+
+    d = scratch("vlm");
+    write(d / "config.json", R"({"model_type": "gemma3", "vision_config": {"hidden_size": 1152}, "text_config": {"max_position_embeddings": 131072, "num_hidden_layers": 34, "hidden_size": 2560, "num_attention_heads": 8, "num_key_value_heads": 4, "head_dim": 256}})");
+    write(d / "chat_template.json", Json::object({{"chat_template", template_text("gemma.jinja")}}).dump());
+    write(d / "preprocessor_config.json", "{}");
+    info = fp::from_mlx_dir(d);
+    CHECK(info.context_max == std::optional<std::int64_t>(131072));
+    CHECK(info.vision == std::optional<bool>(true));
+    CHECK(info.tools == std::optional<bool>(false));
+    CHECK(info.arch["n_layer"] == Json(34));
+
+    d = scratch("audio");
+    write(d / "config.json", R"({"model_type": "omni", "audio_config": {"d_model": 768}, "n_positions": 2048})");
+    write(d / "processor_config.json", "{}");
+    info = fp::from_mlx_dir(d);
+    CHECK(info.audio == std::optional<bool>(true));
+    CHECK(info.vision == std::optional<bool>(true));
+    CHECK(info.context_max == std::optional<std::int64_t>(2048));
+    CHECK(!info.tools.has_value());
+
+    d = scratch("corrupt");
+    write(d / "config.json", "{not json");
+    info = fp::from_mlx_dir(d);
+    CHECK(!info.context_max.has_value());
+    CHECK(!info.tools.has_value());
+}
+
+TEST(modelinfo_info_cache_and_fingerprint) {
+    const auto d = scratch("cache");
+    const auto path = d / "sub" / "cache.json";
+    fp::InfoCache c(path);
+    CHECK(!c.get("m", "fp1").has_value());
+    fp::ModelInfo info;
+    info.context_max = 4096;
+    info.template_ = "{{ enable_thinking }}";
+    info.tools = true;
+    info.reasoning = fp::Reasoning{true, "toggle", {}, "enable_thinking", "e"};
+    info.arch = Json::object({{"n_layer", 2}});
+    info.sources = {"gguf"};
+    REQUIRE(c.put("m", info, "fp1"));
+    auto got = fp::InfoCache(path).get("m", "fp1");
+    REQUIRE(got.has_value());
+    CHECK(same(got->to_dict(), info.to_dict()));
+    CHECK(!fp::InfoCache(path).get("m", "fp2").has_value());
+    REQUIRE(c.invalidate("m"));
+    CHECK(!fp::InfoCache(path).get("m", "fp1").has_value());
+    REQUIRE(c.put("a", info, std::nullopt));
+    REQUIRE(c.invalidate(std::nullopt));
+    CHECK(!fp::InfoCache(path).get("a", std::nullopt).has_value());
+    for (const auto& e : stdfs::directory_iterator(path.parent_path())) CHECK(!e.path().string().ends_with(".tmp"));
+
+    const auto bad = d / "bad.json";
+    write(bad, "{garbage");
+    fp::InfoCache c2(bad);
+    CHECK(!c2.get("m", "x").has_value());
+    fp::ModelInfo one;
+    one.context_max = 1;
+    REQUIRE(c2.put("m", one, "x"));
+    CHECK(fp::InfoCache(bad).get("m", "x")->context_max == std::optional<std::int64_t>(1));
+    write(bad, R"({"version": 1, "entries": {"m": {"fingerprint": "x", "info": "nope"}}})");
+    CHECK(!fp::InfoCache(bad).get("m", "x").has_value());
+    write(bad, "[1, 2]");
+    CHECK(!fp::InfoCache(bad).get("m", "x").has_value());
+
+    const auto f = d / "a.gguf";
+    write(f, "1");
+    const auto fp1 = fp::fingerprint_path(f);
+    write(f, "12");
+    CHECK(fp::fingerprint_path(f) != fp1);
+    CHECK(fp::fingerprint_path(d)->starts_with("d"));
+    CHECK(!fp::fingerprint_path(d / "missing").has_value());
+}
+
+TEST(modelinfo_merge_and_observe) {
+    fp::ModelInfo a;
+    a.context_max = 100;
+    a.tools = false;
+    fp::ModelInfo b;
+    b.context_max = 200;
+    b.context_default = 50;
+    b.tools = true;
+    b.reasoning = fp::Reasoning{true, "effort", {"low", "high"}, "reasoning_effort", "x"};
+    b.arch = Json::object({{"n_layer", 4}});
+    b.sources = {"props"};
+    const auto m = a.merge(b);
+    CHECK(m.context_max == std::optional<std::int64_t>(100));
+    CHECK(m.context_default == std::optional<std::int64_t>(50));
+    CHECK(m.tools == std::optional<bool>(true));
+    CHECK_EQ(m.reasoning.mode, std::string("effort"));
+    CHECK(m.has_source("props"));
+    fp::ModelInfo t;
+    t.template_ = "plain";
+    const auto o = fp::observe(t, true, true);
+    CHECK_EQ(o.reasoning.mode, std::string("always"));
+    CHECK(o.tools == std::optional<bool>(true));
+    CHECK(o.has_source("observed"));
+}
+
+// Fixed-seed mutation loop: every mutated GGUF header parses or fails cleanly (run under ASan).
+TEST(modelinfo_gguf_mutation_loop) {
+    auto base = astrala::fs::read_file(kGolden / "perlayer.gguf");
+    REQUIRE(base.has_value());
+    std::mt19937_64 rng(0x5EED0404);
+    int ok = 0;
+    constexpr int kIterations = 20000;
+    for (int i = 0; i < kIterations; ++i) {
+        std::string b = *base;
+        const int edits = 1 + static_cast<int>(rng() % 8);
+        for (int e = 0; e < edits; ++e) {
+            const std::size_t at = rng() % b.size();
+            switch (rng() % 4) {
+            case 0: b[at] = static_cast<char>(rng()); break;
+            case 1: b.resize(at); break;
+            case 2: b.insert(at, 1, static_cast<char>(rng())); break;
+            default: b[at] = static_cast<char>(0xFF); break;
+            }
+            if (b.size() < 2) b = *base;
+        }
+        if (fp::parse_gguf_metadata(b, 64)) ++ok;
+    }
+    CHECK(ok > 0);
+}
+
+// Regression (2026-12-10, the owner's Mac fell to 0.1 GB free): a running llama-server wires its model's file pages for
+// Metal, and a MAP_PRIVATE (copy-on-write) mapping of the same file in the Astrala server made macOS copy the whole
+// 36 GB file into anonymous memory a few seconds after the first model-info read. Model files are mapped read-only
+// and MAP_SHARED; nothing in the server may map a file MAP_PRIVATE (the build tools, which read app binaries, may).
+TEST(no_copy_on_write_file_mappings_in_the_server) {
+    const stdfs::path src = stdfs::path(__FILE__).parent_path().parent_path().parent_path() / "src";
+    REQUIRE(stdfs::is_directory(src));
+    std::vector<std::string> offenders;
+    std::size_t scanned = 0;
+    for (const auto& e : stdfs::recursive_directory_iterator(src)) {
+        if (!e.is_regular_file()) continue;
+        const auto ext = e.path().extension().string();
+        if (ext != ".cpp" && ext != ".hpp" && ext != ".mm" && ext != ".h") continue;
+        const auto rel = stdfs::relative(e.path(), src).string();
+        if (rel.starts_with("buildtools/")) continue;
+        std::ifstream in(e.path());
+        std::string line;
+        ++scanned;
+        for (int n = 1; std::getline(in, line); ++n) {
+            const auto at = line.find("MAP_PRIVATE");
+            if (at == std::string::npos) continue;
+            const auto comment = line.find("//");
+            if (comment != std::string::npos && comment < at) continue;   // mentioned in a comment only
+            offenders.push_back(std::format("{}:{}", rel, n));
+        }
+    }
+    CHECK(scanned > 100u);
+    std::string list;
+    for (const auto& o : offenders) list += o + " ";
+    CHECK_EQ(list, std::string());   // MAP_PRIVATE file mappings found at these places
+}

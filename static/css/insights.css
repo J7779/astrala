@@ -1,0 +1,34 @@
+/* Analytics insights tabs (static/js/pages/analytics.js): banners, sortable tables, heatmap, live tiles, forms. */
+#page-analytics .tabs { margin: 4px 0 14px; overflow-x: auto; scrollbar-width: none; }
+#page-analytics .tabs::-webkit-scrollbar { display: none; }
+.ins-banners:empty { display: none; }
+.ins-banner { display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 12px; border-radius: 12px;
+  background: var(--error-container); color: var(--on-error-container); }
+.ins-note { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 12px;
+  background: var(--surface-container); color: var(--on-surface); font-size: 13px; line-height: 1.45; }
+.ins-note.warn { background: var(--warning-container, var(--surface-high)); }
+.ins-loading { padding: 24px 4px; }
+.ins-table th { white-space: nowrap; }
+.th-sort { all: unset; cursor: pointer; font: inherit; color: inherit; display: inline-flex; gap: 4px; align-items: center; }
+.th-sort:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+th[aria-sort="ascending"] .th-sort::after { content: "▲"; font-size: 9px; }
+th[aria-sort="descending"] .th-sort::after { content: "▼"; font-size: 9px; }
+.chart.heat .heat-l { font-size: 11px; fill: var(--on-surface-variant); }
+.live-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 10px 0 12px; }
+.live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--chart-2); animation: ins-pulse 2s ease-in-out infinite; }
+@keyframes ins-pulse { 50% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+.quota { display: inline-flex; align-items: center; gap: 6px; }
+.quota-bar { display: inline-block; width: 64px; height: 6px; border-radius: 3px; background: var(--surface-highest); overflow: hidden; }
+.quota-bar i { display: block; height: 100%; }
+.watts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 12px; }
+.price-row { display: grid; grid-template-columns: minmax(120px, 2fr) minmax(70px, 1fr) minmax(70px, 1fr) auto auto; gap: 8px; align-items: center; }
+.alert-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.alert-form .input.dense[type="number"] { width: 110px; }
+.alert-row { gap: 10px; align-items: center; }
+.alert-row .tx { min-width: 0; }
+@media (max-width: 600px) {
+  .price-row { grid-template-columns: 1fr 1fr; }
+  .price-row > :first-child { grid-column: 1 / -1; }
+  .alert-row { flex-wrap: wrap; }
+}

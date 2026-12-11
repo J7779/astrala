@@ -1,0 +1,5 @@
+name = { first = "Tom", last = "Preston-Werner" }
+point = { x = 1, y = 2 }
+animal = { type.name = "pug" }
+nested = { a = { b = { c = [1, { d = 2 }] } } }
+empty = {}

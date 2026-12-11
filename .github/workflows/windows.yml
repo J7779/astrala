@@ -1,0 +1,62 @@
+# Windows: builds and tests the C++ tree natively in MSYS2's CLANG64 environment (Clang, libc++, UCRT and the same
+# open-source libraries the Docker cross build uses: deploy/windows/Dockerfile.cross), then builds the package
+# Astrala-<version>-windows-x86_64.zip with astrala-engine (CPU backend). No code signing and no secrets: Windows
+# SmartScreen warns on the first start of an unsigned program.
+name: Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: msys2 {0}
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 240
+    steps:
+      - name: Keep line endings as they are in the repository
+        shell: pwsh
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: CLANG64
+          update: true
+          install: git zsh
+          pacboy: >-
+            clang:p lld:p cmake:p ninja:p pkgconf:p
+            openssl:p icu:p curl:p libxml2:p sqlite3:p zlib:p libarchive:p
+            poppler:p tesseract-ocr:p tesseract-data-eng:p leptonica:p libheif:p ffmpeg:p
+      - name: Configure (Debug)
+        run: cmake -S cpp -B cpp/build-ci -G Ninja -DCMAKE_BUILD_TYPE=Debug
+      - name: Build
+        run: cmake --build cpp/build-ci -j 4
+      - name: Test
+        run: |
+          export ASTRALA_DATA="$(cygpath -m "$RUNNER_TEMP")/astrala-data"
+          ctest --test-dir cpp/build-ci --output-on-failure -j 2 --timeout 900
+      - name: Package (Release, with astrala-engine)
+        env:
+          ASTRALA_BUILD_JOBS: "4"
+        run: deploy/windows/package.sh "$(pwd)/dist"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Astrala-windows-x86_64
+          path: |
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error

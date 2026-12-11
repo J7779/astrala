@@ -1,0 +1,4 @@
+[fruit.physical]
+color = "red"
+[[fruit]]
+name = "apple"

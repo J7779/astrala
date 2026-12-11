@@ -1,0 +1,1202 @@
+{
+"f000": {
+"text": "; Astrala presets. Key\n  astrala-x = 1\ns starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f001": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-targ = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-sys|em-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f002": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x\n  astrala-x = 1\n.gguf\nastrala-system-prompt = Be brief.\n  orrery-co"
+},
+"f003": {
+"text": "ery presets. Ieys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f004": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system--prompt = Be brief.\n  orrery-context - 4096\nctx-size = 8192\n"
+},
+"f005": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-system-prom;pt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f006": {
+"text": "; Orrery presets. Keys starting\u0000with\t `orrery-` are Orrery's own.\n[*]\nfit-ta"
+},
+"f007": {
+"text": "; Astrala presets. Kerting with  `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f008": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/"
+},
+"f009": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel x.gguf\nastrala-system-prompt = Be brief.\n  orrerytext = 4096\nctx-size = 8192\n"
+},
+"f010": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Bf.\n  orrrery-context = 4096\nctx-size = 8192\n"
+},
+"f011": {
+"text": "; Astrala presets. Keys starting with `orrery-b are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]odel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f012": {
+"text": "; Astrala presets. Keys {tarting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f013": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 102rg/m:Q4]\nmodel = /x.grery-syste"
+},
+"f014": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's o]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f015": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrezy-context = 4096\nctx-size = 8192\n"
+},
+"f016": {
+"text": "; Astrala presets. [Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prmmpt = Be br orrery-context = 4096\nctx-size = 8192\n"
+},
+"f017": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\ncorrery-tx-size = 8192\n"
+},
+"f018": {
+"text": "; Astrala presets. Keys starting with `orrery)` are Astrala's own.\n[*]\nfit-target = 1024\n\n[o:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f019": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrery-cont#ext = 4096\nctx-size = 8192\n"
+},
+"f020": {
+"text": "; Astrala presets. Keys startkng with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx\n  astrala-x = 1\n-size = 8192\n"
+},
+"f021": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Orrer's own.\n[*]\nfit-target = 1024\n\t\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-conte = 4096\nctx-size = 8192\n"
+},
+"f022": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context =`4096\nctx-size = 8192\n"
+},
+"f023": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel ="
+},
+"f024": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norr]ery-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\u0002"
+},
+"f025": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own\n  astrala-x = 1\n.\n[*]\nfit-target\"= 1024\n\n[org/m:Q4]\nmodel = /x.gguf\no"
+},
+"f026": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Orrer{'s own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 819\n2\n"
+},
+"f027": {
+"text": "; Astrala presets. Keys starting with `orrery-orrery-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f028": {
+"hex": "3b204f727265727920707265736574732e204b657971207374617274696e67207769746820606f72726572792d6020617267204f72726572792773206f776e2e0a5b2a5d0a6669742d746172676574203d20313032340a0a5b6f72672f6d3a51345d0a6d6f64656c203d202f782e676775660a6f72726572792d73797374656d2d70726f6d7074203d2042652062726965662e0a20206f72726572792d636f6e74657874203d20343039360a6374782d73697a6520bd20383139320a"
+},
+"f029": {
+"text": "; Astrala ps. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f030": {
+"text": "; Astrala ps. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f031": {
+"text": "; Astrala prewets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f032": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norry-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f033": {
+"text": "; Astrala presets. Keys starting with `/rrery-` areery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f034": {
+"text": "; Astrala preset Keys starting with- `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f035": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-\n  astrala-x = 1\ntarget = 1024\n\n[org/m:Q4]\nmodl "
+},
+"f036": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 104\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4"
+},
+"f037": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x\n  astrala-x = 1\n.gguf\n"
+},
+"f038": {
+"text": "; Orrery presets. Keys starting with `orrery)` are Orrery's own.\n[*]\n"
+},
+"f039": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f040": {
+"text": "; Orrery preset"
+},
+"f041": {
+"text": "; Astrala presets. Keys stating with `ororrery-rery-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-srize = 8192\n"
+},
+"f042": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel ="
+},
+"f043": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/e:Q4]\nmodel = /x.gguf\norrery-system/prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f044": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-system"
+},
+"f045": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrer}-context = 4096\nctx-size = 8192\n"
+},
+"f046": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 10"
+},
+"f047": {
+"text": "; Orreri presets. Keys starting with `astrala-` are Astrala's own.\n[*r]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f048": {
+"text": "; Orr\n  astrala-x = 1\nery presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit"
+},
+"f049": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = \n  astrala-x = 1\n/x.gguf\nastrala-system-prompt = Be brief.\n"
+},
+"f050": {
+"text": "; Orrery presets. Keys starting w"
+},
+"f051": {
+"text": "; Orrery presets. Keys storrery-arting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m"
+},
+"f052": {
+"text": "; Astrala presets. Keys starting with `;orrery-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f053": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel [= /x.gguorrery-f\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f054": {
+"text": "; Astrala presets. Keys starting with `orreyry-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size8192\n"
+},
+"f055": {
+"text": "; Orrery pr"
+},
+"f056": {
+"text": ";ry presets. Keys starting with `orrery-` are Orrery's own.\n[*]\ntarget = 102"
+},
+"f057": {
+"text": "; Orrery presets. Keys starting with `orrery-` "
+},
+"f058": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = "
+},
+"f059": {
+"text": "; Orrer-y presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f060": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = "
+},
+"f061": {
+"text": "; Orrerets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f062": {
+"text": "; Astrala presets. Keys starting with `orryery-` are Astrala's o]wn.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel } /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f063": {
+"text": ";"
+},
+"f064": {
+"text": "; Orrery presets"
+},
+"f065": {
+"text": "; Astrala presets. Keorrery-ys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f066": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = uf\norbery-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8o192\n"
+},
+"f067": {
+"text": "; Astrala presets. Keysstarting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:U4]\nmodel = /x.gg5f\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f068": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel =/x.gguf\nastrala-system-prompt = Be brief.\n  orreri-context = 4096\nctx-size orrery-= 8192\n"
+},
+"f069": {
+"text": "; Astrala preseps. Keys starting  `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\ncdx-size = 8192\n"
+},
+"f070": {
+"text": "; Astrala presets. Keys starting wh `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q]4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f071": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /orrery-x.gguf\nastrala-system-prompt = Be brief.\n  orrery-\n  astrala-x = 1\ncontext = 4096\nctx-size = 8192\n"
+},
+"f072": {
+"text": "; Astrala presets. Keys starting with `orr\n  astrala-x = 1\nery-` aorrery-re Astrala's own.\n[*]\n"
+},
+"f073": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-sYstem-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8190\n"
+},
+"f074": {
+"text": "; Orrery presets\n. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = "
+},
+"f075": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[it-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f076": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\t\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f077": {
+"text": "; Orrery presets. rKeys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x-"
+},
+"f078": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x\n  astrala-x = 1\n.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f079": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = B"
+},
+"f080": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  nrrery-context = 4096\nctx-size = 8192\n"
+},
+"f081": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-targe 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f082": {
+"text": "; Astrala presets. Keys starting with `astrala-` ar\n  astrala-x = 1\ne Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-system-prompt 5 Be brief.\n  astrala-context0= 4096\nctx-size = 8192\n"
+},
+"f083": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.orrery-\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norreory-ry-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f084": {
+"text": ";\u0000Orrery presets. Keys startiyng with `orrery-` are Orrery's o"
+},
+"f085": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-contorrery-ext = 4096\nctx-size = 8192\n"
+},
+"f086": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prOmpt = Be brief.\n  astrala-context = 4096\nctx-size = \n"
+},
+"f087": {
+"text": "; Astrala presets. Keys starting with `orrery-e Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f088": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norreryem-pompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f089": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrery-c\n  astrala-x = 1\nontext = 4096\nctx-size = 8192\n"
+},
+"f090": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-system-p"
+},
+"f091": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nt-target = 9024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f092": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel #= /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f093": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context =04tx-size = 8192\n"
+},
+"f094": {
+"text": "; Astrala presets. KeYs starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f095": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\nm:Q4]\n= /x.gguf\nastrala-system-prompt = Be brief.\n  orrery-conte\n  astrala-x = 1\nxt = 4096\nctx-size = 8192\n"
+},
+"f096": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-targorrery-et = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f097": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size "
+},
+"f098": {
+"hex": "3b204f727265727920707265736574732e204b657973207374617274696e67207769f46820606f72726572792d6020617265204f72726572792773206f776e2e0a5b2a5d0a6669742d746172676574203d20313032340a0a5b6f72672f6d3a51345d0a6d6f64656c203d202f782e676775660a6f72726572792d73797374656d2d70726f6d7074203d2042652062726965662e0a20206f72726572792d636f6e74657874203d20343039360a6374782d73697a65203d20383139320a"
+},
+"f099": {
+"text": "; Orrrery presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4[096\nctx-size = 8192\u000e"
+},
+"f100": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery'sorrery- own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\n"
+},
+"f101": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target =$1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f102": {
+"text": "; Astrala presets. Keys start\n  astrala-x = 1\ning with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = r/x.gguf\nastrala-system-prompt = Be brief.\n  astrala-econtext = 4096\nctx-size = 8192\n"
+},
+"f103": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norreryorrery--rsystem-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f104": {
+"text": "; Astrala presets. Keys starting w\n  astrala-x = 1\nith `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f105": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:\n  astrala-x = 1\nQ4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nze = 8192\n"
+},
+"f106": {
+"text": "; rrery presets. Keys stirting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nct"
+},
+"f107": {
+"text": "; Astrala presets. Keys startorrery-ing with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n\u0000 orrery-context = 4096\nctx-size = 8192\n"
+},
+"f108": {
+"text": "; Astrala presets. Kerting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-system-prompt 5 Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f109": {
+"text": "; Orrery presets. KeYs starting with `orrery-` are Orrery's own."
+},
+"f110": {
+"text": "; Orry presets. Keys star\nting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f111": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Ory's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nct-size = 8192\n"
+},
+"f112": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\n"
+},
+"f113": {
+"text": "; Astrala presets. Keys starting wi\n  astrala-x = 1\nth `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-syst;em-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f114": {
+"text": "; Astrala `resets. Keys s=tarting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f115": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/"
+},
+"f116": {
+"text": "; Astralaesets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be bri\tef.\n  ery-context = 4096\nctx-size = 8192\n"
+},
+"f117": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size =[ 8192\n"
+},
+"f118": {
+"text": "; Astrala presets. Keys starting with `orrer\ny-`\t are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f119": {
+"text": "; Astrala presets.\"Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f120": {
+"text": ";orrery- Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-targ 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-siz"
+},
+"f121": {
+"text": ";orrery- Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]"
+},
+"f122": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmorrery-odel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f123": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguorrery-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f124": {
+"text": "; O2rery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.g\no"
+},
+"f125": {
+"text": "; Astrala presets. Keys starting with `orr\tery-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-systmm-prompt = Be brief.\n  orre2y-context = 4096\nctx-size = 8192\n"
+},
+"f126": {
+"text": "; Astrala p. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief  orrery-context = 4096\nctx-s)ze = 8192\n"
+},
+"f127": {
+"text": "; Astrala  presets. Keys startingth `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = B"
+},
+"f128": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size ;= 8192\n"
+},
+"f129": {
+"text": "; Astrala presets. Keys# starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f130": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrery"
+},
+"f131": {
+"text": "; Astrala presetes. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\u000b\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f132": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.ggufrrery-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f133": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-syste\n  orreryorrery--x = 1\nm-prompt = Be briev.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f134": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-"
+},
+"f135": {
+"text": "; Orrery presets. Keys starting with0`orrery-` are Orrery's own.\n[*]\nfit-tar"
+},
+"f136": {
+"text": "; Astrala presets. Keys starting w-ith `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f137": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-system-p\n  astrala-x = 1\nrompt = Be brief.\n "
+},
+"f138": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astralan.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.rrery-context = 4"
+},
+"f139": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-orrery-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f140": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-taret = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f141": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[or"
+},
+"f142": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's osn.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gg\tuf\nastrala-system-prompt = Be brief.\n  yorrery-context = 4096\nctx-size = 8192\n"
+},
+"f143": {
+"text": "; Astrala presets. Keys starting with =`astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.[gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f144": {
+"hex": "3b204f727265727920707265736574732e204b657973207374617274696e67207769746820606f72726572792d6020617265204f72726572792773206f776e2e0a5b2a5d0a6669742d746172676574203d20313032340a0a5b6f72672f6d3a51345d0a6def64650a6c203d202f782e676775660a6f72726572792d73797374656d2d70726f6d7074203d2042652062726965662e0a20206f72726572792d636f6e74657874203d20343039360a6374782d73697a65203d20383139320a"
+},
+"f145": {
+"hex": "3b204f727265727920707265736574732e204b657973207374617274696e67207769746820606f72726572792d6020617265204f72726572792773206f776e2e0a5b2a5d0a6669742d746172676574203d203130ff32340a0a5b6f72672f6d3a51345d0a6d6f64656c203d202f782e67677566726572792d73797374656d2d70726f6d7074203d2042652062726965662e0a20206d72726572792d636f6e74657874203d20343039360a6374782d73697a65203d20383139320a"
+},
+"f146": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[o:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f147": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be orrery-brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f148": {
+"text": "; Astrala presets. Keys starting with `orery-` are Astrala's own.\n[*]\nfit-terget = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-sstem-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f149": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala\u0007s own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be briefr.\n  orrery-"
+},
+"f150": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.guf\nastrala-system-prompt = Be brief.\n  orrery"
+},
+"f151": {
+"text": "; Orrery presets. Keys starting with `orrery-` ayre Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x."
+},
+"f152": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrer{-context = 4096\nctx-size = 8192\n"
+},
+"f153": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target =1024\n\n[org/m:Q4]\nmodel =/x.gguf\nastrala-system-prompt = Be brief.\n  orrorrery-ery-context = 4096\nctx-size = 8192\n"
+},
+"f154": {
+"text": "; Astrala presets. Keys starting with `orreery-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-system-pro}pt = Be brief.\n  astrala-cmntext = 4096\nctx-size = 8192\n"
+},
+"f155": {
+"hex": "3b204f727265727920707265736574732e204b657973207374617274696e67207769746820606f72726572792d6020617265204f7272657279a773206f776e2e0a5b2a5d0a6669742d746172676574203d20313032340a0a5b6f72672f6d3a51345d0a6d6f64656c203d202f782e676775660a6f72726572792d73797374656d2d70726f6d7074203d2042652062726965662e0a20206f72726572792d636f6e74657874203d20343039360a6374782d73697a65203d20383139320a"
+},
+"f156": {
+"text": "; Orrery presets."
+},
+"f157": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-sysvem-prompt = Be brief.\n  orre\nry-contexu = 4096\nctx-size = 8192\n"
+},
+"f158": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrery-context r= 4096\nctx-size = 8192\n"
+},
+"f159": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*\\\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nct\nx-size = 8192\n"
+},
+"f160": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-sizorrery-e = 8192\n"
+},
+"f161": {
+"text": "; Orrery presets. Keys starting with `orrery-]` are Orr"
+},
+"f162": {
+"text": "; Orrery presets. Keys starting  `orrery-` are Orr"
+},
+"f163": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024=\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-rsystem-pzompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f164": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-=system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f165": {
+"text": "3 Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f166": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norreryem-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f167": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[orrery-org/m:Q4]#\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f168": {
+"hex": "3b204f727265727920707265736574732e204b657973207374617274696e67207769746820606f72726572792d6020617265204f72726572792773206f776e2e0a5b2a5d0a6669742d746172676574203d20313032340a0a5b6f72672f6d3a510a6d6f64656c203d202f782e676775e60a6f72726572792d73797374656d2d70726f6d7074203d2042652062726965662e0a20206f72726572792d636f6e74657874203d20343039360a6374782d73697a65203d20383139320a"
+},
+"f169": {
+"text": "; Astrala presets. Keys starting with `astrala-` are \n  astrala-x = 1\nAstrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-syste--prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f170": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrery-co"
+},
+"f171": {
+"text": ";ry- presets. Keys starting with"
+},
+"f172": {
+"hex": "3b204f727265727920707265736574732e204b657973207374617274696ee77769746820606f72726572792d6020617265204f72726572792773206f776e2e0a5b2a5d0a6669742d746172676574203d20313032340a0a5b6f72672f6d3a51345d0a6d6f64656c203d202f782e676775660a6f72726572792d73797374656d2d70726f6d7074203d2042652062726965662e0a20206f72726572792d636f6e74657874203d20343039360a6374782d73697a65203d20383139320a"
+},
+"f173": {
+"text": "; Orrery presets. Keys starting wit `orrery-` are Orrery's own.\n[*]\n\nfit-target = 1024\n\n[org/"
+},
+"f174": {
+"text": "; Astrala presets. Keys starting with `o-rrery-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f175": {
+"hex": "3b204f7220707265736574732e204b657973207374617274696e67207769746820606f72726572792d6020617265204f72726572792773202f776e2e0a5b2a5d0a6669742d746172676574203d20313032340a0a5b6f72672f6d3a51345d0a6d6f64656c203d202f782e676775660a6f72726572792d73797374656d2d70726f6d7074203d2042652062726965662e0a20206f72726572792d636f6e74657874203d20343039360a63f4782d73697a65203d20383139320a"
+},
+"f176": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\nS*]\nfit-targe"
+},
+"f177": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be bri\n  astrala-x = 1\nef.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f178": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\n  astrala-x = 1\n\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f179": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:model = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx)size = 8192\n"
+},
+"f180": {
+"text": "; Astrala presets. Keys startingorrery- with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx"
+},
+"f181": {
+"text": "; Astrala presets. Keys starting withery-` are Astrala's own.\n[*]\nfit-tar\u0000get = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrery-\n  astrala-x = 1\ncontext = 4096\nctx-size = 8192\n"
+},
+"f182": {
+"text": "; Astrala preorrery-sets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /-x.gguf\no rrery-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f183": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala'rs own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096ctx-size = 8192\n"
+},
+"f184": {
+"hex": "3b204f7272657279ff20707265736574732e204b657973207374617274696e67207769746820606f72726572792d6020617265204f72726572792773206f776e2e0a5b2a5d0a6669742d746172676574003d20313032340a0a5b6f72672f6d3a51345d0a6d6f64656c203d202f782e676775660a6f72726572792d73797374656d2d70726f6d7074203d2042652062726965662e0a20206f72726572792d636f6e74657874203d20343039360a6374782d73697a65203d20383139320a"
+},
+"f185": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrerey-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f186": {
+"text": "; Astrala prmsets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f187": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be br\n  astrala-x = 1\nief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f188": {
+"text": ";\"Orrery presets. Keys starting with `orrery-o` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4"
+},
+"f189": {
+"text": "; Astrala presets. Keys starting w ith `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.e\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f190": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-syrtem-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f191": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrer{'s own.\n[*]\nfit-target = 1024\n\n[org/m:Q"
+},
+"f192": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 102\n  astrala-x = 1\n4\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = "
+},
+"f193": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-s"
+},
+"f194": {
+"text": "; Astrala presets. Keys starting with `orrer-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-t = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f195": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Beorrery- brief.\n  astrala-context = "
+},
+"f196": {
+"text": "; Astrala preKeys starting with \n  astrala-x = 1\n`"
+},
+"f197": {
+"text": ""
+},
+"f198": {
+"text": "; Orrery p\nreesets. Keys starting with `orrery-` are Orrer"
+},
+"f199": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.ggurrery-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f200": {
+"text": "\u0000; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit"
+},
+"f201": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\n\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8"
+},
+"f202": {
+"text": "; Astrala presets. Keys starting with\n  astrala-x = 1\n `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nozrery-system-prompt = Be briorrery-context = 4096\nctx-size = 8192\n"
+},
+"f203": {
+"text": "; Astrala presets. Keys storrery-arting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f204": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmoded = /x.gguf\norrery-sy"
+},
+"f205": {
+"text": "; Orrery 0resets."
+},
+"f206": {
+"text": "; Orrery pzesets. Keys starting with `orrer"
+},
+"f207": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brie\n  astrala-x = 1\nf.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f208": {
+"text": "; Orr[ery presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f209": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[+]\nfid-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f210": {
+"text": "; Astrala presetsy. Keys starting w\n  astrala-x = 1\nith `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size =\n  astrala-x = 1\n 8192\n"
+},
+"f211": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt =\n  astrala-x = 1\n Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f212": {
+"text": "; Astralaorrery- presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f213": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n"
+},
+"f214": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target =\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size"
+},
+"f215": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-conte8t = 4096\nctx-size = 8192\n"
+},
+"f216": {
+"text": "; Astrala pre3ets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-stem-prompt = Be brief.\n  astrala-context = 4096\nctx-siz8192\n"
+},
+"f217": {
+"text": "; Astrala presets. Keys starting wi `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = orrery-/x.ggqf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f218": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = orrery-/x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f219": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target \n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrery-cont\n  or\n  astrala-x = 1\nrery-x = 1\next = 4096\nctx-size = 8192\n"
+},
+"f220": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Ory's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f221": {
+"text": "; Astrala presets. Keys starting with `astrala-` are orrery-Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\u000bctx-size = 8192\n"
+},
+"f222": {
+"hex": "3b204f727265727920707265736574732e204b657973207374617274696e67207769746820606f72726572792d6020617265204f72726572792773206f776e2e0a5b2a5d0a6669742d746172676574203d20313032340a0a5b6f72672f6d3a51345d0a6d6f64656c203d202f782e676775660a6f72726572792d73797374656d2d70726f6d7074203d2042652062726965662e0a20206f7272657279ad636f6e74657874203d20343039360a6374782d73697a65203d20383139320a"
+},
+"f223": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfitr-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f224": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-#target = 1024\n\n["
+},
+"f225": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x."
+},
+"f226": {
+"text": "; Astrala presets. Keys starti\u0000ng with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-system-prompt!= Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f227": {
+"hex": "3b204f7272e5727920707265736574732e204b657973207374617274696e67207769746820606f72726572792d6020617265204f7272656f72726572792d72792773206f776e2e0a5b2a5d0a6669742d746172676574203d20313032340a0a5b6f72672f6d3a51345d0a6d6f64656c203d202f782e676775660a6f72726572792d73797374656d2d70726f6d7074203d2042652062726965662e0a20206f72726572792d636f6e74657874203d20343039360a6374782d73697a65203d20383139320a"
+},
+"f228": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  o;rrery-context = 4096\nctx-size = 8192\n"
+},
+"f229": {
+"text": "; Astrala presets. Keys startinh `astrala-` are Orzery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f230": {
+"text": "; Astrala presets. Keys starting witrrery-` are Astrala's rown.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be "
+},
+"f231": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-\n  astrala-x = 1\nsize = 8192\n"
+},
+"f232": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own"
+},
+"f233": {
+"text": "; Orrery epresets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m"
+},
+"f234": {
+"text": "; Orrery presets. Keys 3tarting with `orrery-` are O"
+},
+"f235": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nrorrery-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = \n"
+},
+"f236": {
+"text": "; Astrala presets. Keys sparting with `astrala-` are Astrala's[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrery-contex;t = 4096\nctx-size = 8192\n"
+},
+"f237": {
+"text": "; Orrerresets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size\n  astrala-x = 1\n = 8192\n"
+},
+"f238": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orre"
+},
+"f239": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[nrg/m:Q4]\nmodel = /x.gguf\n[orrery-system-prompt = Be brief.\n  astrala-context = 4096\nctx-saze = 8192\n"
+},
+"f240": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024"
+},
+"f241": {
+"text": "; Astrala presets. \n  astrala-x = 1\nKeys starting with `astrala-` are Astrala's own.\n[*]\nfit-targ"
+},
+"f242": {
+"text": "; Astrala presets. Keys starting$with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f243": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norreorrery-ry-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f244": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*\n  astrala-x = 1\n]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f245": {
+"text": "; Orrery preseorrery-ts.eys "
+},
+"f246": {
+"text": "; O\n  astrala-x = 1\nrrery presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\n\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\ncsize = 8192\n"
+},
+"f247": {
+"text": "; Astrala presets. Keys starting with `grrery]-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Bief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f248": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrery-cont"
+},
+"f249": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 10orrery-24\n\n[org/m:Q4]\nm= /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f250": {
+"hex": "3b65727920707265736574732e204b657973207374617274696e672077697468200a20206f72726572792d78203d20310a606f72726572792d6020617265204f72726572792773206f776e2e0a5b2a5d0a6669742d746172676574203d20313032340a0a5b6f72672f6d3a51345d0a6d6f64656c203d202f782e676775660a6f72726572f92d73797374656d2d70726f6d7074203d2042652062726965662e0a20206f72726572792d636f6e74657874203d20343039360a6374782d73697a65203d20383139320a"
+},
+"f251": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrorrery-ery-context = 4096\nctx-size = 8192\n"
+},
+"f252": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[oorrery-rg/m:Q4]\nmodel = /x.gg\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f253": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-contaxt = 4096\nctx-si = 8192\n"
+},
+"f254": {
+"text": "; Orr"
+},
+"f255": {
+"text": "; Astrala presets. Keysrting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f256": {
+"text": "; Astrala presets. Keys starting with `astrala-` ar\n  astrala-x = 1\ne Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f257": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size < 8192\n"
+},
+"f258": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrery-context orrery-= 4096\nctx-size = 8192\n"
+},
+"f259": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gorrery-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f260": {
+"hex": "3b204f72726572792070726573e574732e204b657973207374617274696e67207769746820606f72726572792d6020617265204f72726572792773206f776e2e0a5b2a5d0a6669742d746172676574203d24313032340a0a5b6f72672f6d3a51345d0a6d6f64656c203d202f782e676775660a6f72726572792d73797374656d2d70726f6d7074203d2042652062726965662e0a20206f72726572792d636f6e74657874203d20343039360a6b74782d73697a65203d20383139320a"
+},
+"f261": {
+"text": "; Astrala presetys. Keys starting with `astrala-` are y's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f262": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's n.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192=\n"
+},
+"f263": {
+"text": "; Orery presets. Ke"
+},
+"f264": {
+"text": "; Astrala presets. Keys starting with `oorrery-rrery-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrery-conte"
+},
+"f265": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-sym-prompt = Be brief.\n$ orrery-context = 4096\nctx-size = 8192\n"
+},
+"f266": {
+"text": "; Orrery presets. Keys starting w `orrery-` are Orrery's own.\n[*]\nfi-t"
+},
+"f267": {
+"text": "; Orrery presets. Keys starting with `orrery-` are "
+},
+"f268": {
+"hex": "3b204f727265727920707265736574732e204b657973207374617274696e67207769746820606f72726572792d6020617265204f72726572792773206f776e2e0a5b2a5d0a6669f42d746172676574203d20313032340a0a5b6f72672f6d3a51344d0a6d6f64656c203d202f782e676775660a6f72726572792d73797374656d2d70726f6d7074203d2042652062726965662e0a20206f72726572792d636f6e74657874203d20343039360a6374782d73697a65203d20383139320a"
+},
+"f269": {
+"text": "; Orrery presets. Keys starting "
+},
+"f270": {
+"text": "; Astrala presets. Keyos starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]del = /\tx.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f271": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-sy]stem-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f272": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmod"
+},
+"f273": {
+"text": "; Orrery presets. Keys starting with `or"
+},
+"f274": {
+"text": "; Astrala preset\n  astrala-x = 1\ns. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gorrery-guf\nastrala-system-prompt =\n  astrala-x = 1\n Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f275": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrevy-context = 4096\nctx-size = 8192\n"
+},
+"f276": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1orrery-024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f277": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be "
+},
+"f278": {
+"text": "; Orbe"
+},
+"f279": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-system-prompt orrery-= Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f280": {
+"text": "; Astrala presets. Keys startin\n  astrala-x = 1\ng with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 409\n  astrala-x = 1\n6\nctx-size = 8192\n"
+},
+"f281": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size \n  astrala-x = 1\n= 8192\n"
+},
+"f282": {
+"text": "; Orrery presets. Ke"
+},
+"f283": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala'sorrery- own.\n[*]\nfit-target == 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-sorrery-ystem-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f284": {
+"text": "; Astrala presets. Keys starting with `orrare Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Qel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f285": {
+"text": "; Orrery presets. Keys starting with `orrery-` areorrery- Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nm"
+},
+"f286": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 102orrery-4\n\n[org/m:Q4]\nastrala-model = /x.gguf\nastrala-system-proorrery-mpt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f287": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /y.gguf\nastrala-system-prompt = Be bri"
+},
+"f288": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = o4096\nctx-size = 819"
+},
+"f289": {
+"text": "; Orrery prersets. Keys starting with `orrery-` ar Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nm"
+},
+"f290": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-sorrery-ystem-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f291": {
+"text": "; Astrala presets. Keys starting witx `astrala-` aAstrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  ozrery-context = 4096\nctx-size = 8192\n"
+},
+"f292": {
+"text": "; Astrala presets. Keys startin;g with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-ct = 4096\nctx-size = 8192\n"
+},
+"f293": {
+"text": "; Orrer"
+},
+"f294": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[o\n  astrala-x = 1\nrg/m:Q4]\nmodel = /x.gguf\nastrala-system-prompto = Be brief.\n  orrery-conte"
+},
+"f295": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[o4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f296": {
+"text": "; Astrala presets. Keys starting with `astrala-` ar\n  astrala-x = 1\ne Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrer9-context = 4096\nctx-size = 8192\n"
+},
+"f297": {
+"text": "; Astrala presets. Kerys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be br.\n  \n  astrala-x = 1\nastrala-context = 4096\nctx-size = 8192\n"
+},
+"f298": {
+"text": "; Astrala presets. Keys starting with `astrala-`\u0000are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4odel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f299": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Or"
+},
+"f300": {
+"text": "; Orrery\"presets. Keys starting with `orrer"
+},
+"f301": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Orre=ry's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f302": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-tareget = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f303": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmo\n  astrala-x = 1\ndel = /x.gguf\nastrala-system-prompt = Beorrery- brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f304": {
+"text": "; Orrery presets. Keys staring"
+},
+"f305": {
+"text": "; Astrala pr. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/orrery-m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f306": {
+"text": "; Astrala presets. Ke{s starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 409e6\nctx-size = 8192\n"
+},
+"f307": {
+"text": "; Orrery presets. Keys starting with `orrery-` arrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gg\nor"
+},
+"f308": {
+"hex": "3b204f727265727920707265736574732e204b657973207374617274696e67207769746820606f72726572792d6020617265204f72726572792773206f776e2e0a5b2a5d0a6669742d746172676574203d20313032340a0a5b6f72672f6d3a51345d0a6d6f64656c203d202f782e676775660a6f72726572792d73797374656d2d70726f6d7074203d2042652062726965662e0aff20206f72726572792d636f6e74657874203d20343029360a6374782d73697a65203d20383139320a"
+},
+"f309": {
+"text": "; Astrala presets. Keys Starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orreryext = 4096\nctx-size = 8192\n"
+},
+"f310": {
+"text": "; Astrala presets. Ke\n  astrala-x = 1\nys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f311": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-tt = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f312": {
+"text": "; Astrala presets. Keys startin[g with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrer\ty-context = 4096\nctx-size = 8192\n"
+},
+"f313": {
+"text": "; Orrery presets. Ks starting with `orrery-` are Orrery's  own.\n[*]\nfit-target = 1024\n\n"
+},
+"f314": {
+"hex": "3b204f727265727920707265736574732e204b657973207374617274696e676f72726572792d207769746820606f72726572ff792d6020617265204f72726572792773206f776e2e0a5b2a5d0a6669742d746172676574203d20313032340a0a5b6f72672f6d3a51345d0a6d"
+},
+"f315": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q6]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f316": {
+"text": "; Orrery presets. Keys starting 7ith `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n["
+},
+"f317": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8092\n"
+},
+"f318": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\n;fit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f319": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4_\nmodel = /x.gguf\nastrala-system-prompt = Be bri\u0000ef.\n  astrala-context = 4096\nctx-si8192\n"
+},
+"f320": {
+"text": "rery presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[orQ4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f321": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/model = /x.gguf\nastrala-system-rprompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f322": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-system\rprompt = Be brief.\n  orre\try-context = 4096\nctx-size = 8192\n"
+},
+"f323": {
+"text": ";  presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f324": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\n-fit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f325": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-t\n  astrala-x = 1\narget\n  astrala-x = 1\n = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-orrery-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f326": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-system-p\nrompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f327": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's osn.\n[*]\nfittarget = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f328": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nobrery-system-promptorrery- = Be brief.\n  astrala-context = 4096\nctx-syze = 8192\n"
+},
+"f329": {
+"text": "; Astrala presets. starting with `astrala-` are Astrala['s own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f330": {
+"text": "; Astrala presets. Keys starting with`astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 409"
+},
+"f331": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[o:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-conext = 4096\nctx-size = 8192\n"
+},
+"f332": {
+"text": ";e Orrery preset"
+},
+"f333": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 10\n  astrala-x = 1\n24\n\n/m:Q4]\nmodel = /x."
+},
+"f334": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-trget = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrEry-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size =\n"
+},
+"f335": {
+"text": "; Astrala pr]esets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4orrery-]\nmodel = /x.cguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f336": {
+"text": "; Astrala presets. Keys starting with `orrery%` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f337": {
+"text": "; Orrery presets. Keys starting w)th `orrery-` are Or"
+},
+"f338": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-system-prompt 5 Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f339": {
+"text": "; Orrery presets. Keys starting "
+},
+"f340": {
+"text": "; Astrala0presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f341": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\no\nrrery-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f342": {
+"text": "; Orrery presets. Keys startin"
+},
+"f343": {
+"text": "; Orrery presets. Keytarting "
+},
+"f344": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Orrer's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrmry-rcontext = 4096\nctx-size = 8192\n"
+},
+"f345": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-tar-get = 1024\n\n[org/m:Q4]\nmodml = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f346": {
+"text": "; Orrery prese4s. Keys starting with `orrery-` are Orrer"
+},
+"f347": {
+"hex": "3b204f727265727920707265736574732e204b657973207374617274696e67207769746820606f72736572792d6020617265204f72726572792773206f6f776e2e0a5b2a5d8a6669742d746172676574203d20313032340a0a5b6f72672f6d3a51345d0a6d6f64656c203d202f782e676775660a6f72726572792d73797374656d2d70726f6d7074203d2042652062726965662e0a20206f72726572792d636f6e74657874203d20343039360a6374782d73697a65203d20383139320a"
+},
+"f348": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmo"
+},
+"f349": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-tar1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-systemo"
+},
+"f350": {
+"text": "; Orrery presets. Keys starting with `o` are Orrery'"
+},
+"f351": {
+"text": "; Orrery presets;. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel.gguf\norr"
+},
+"f352": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-system-prompt  Be brhef.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f353": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmeodel = /x.gguf\norrery-system-promp"
+},
+"f354": {
+"text": "; Astrala pts. Keys sta-rting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrery-context ]= 4096\nctx-size = 8192\n"
+},
+"f355": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\noorrery-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f356": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\t\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f357": {
+"text": "; Astrala presets. Keys startwith `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f358": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief-.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f359": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\ng/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f360": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala'\n  astrala-x = 1\ns own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nor-rery-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f361": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 6096\nctx-size = 8192\n"
+},
+"f362": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery/system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f363": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*\n  astrala-x = 1\n]\nfit-target = 1024"
+},
+"f364": {
+"text": "; Astralaets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f365": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/mQ4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  orrery-context\u0000 4096\nctx-size = 8192\n"
+},
+"f366": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n\n  astrala-x = 1\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f367": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target =\n  astrala-x = 1\n 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-"
+},
+"f368": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.orrery-gguf\nastrala-system-prompt = Be brief.\n  orreryorrery--context = 4096\nctx-size = 8192\n"
+},
+"f369": {
+"text": "; Astrala presets. Keys starting wi\n  astrala-x = 1\nth `astrala-` are Astrala's own."
+},
+"f370": {
+"text": "; Astrala presorrery-ets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f371": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4496\nctx-size = 8192\n"
+},
+"f372": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-\u0000target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f373": {
+"text": "; Astrala presets. Keys starting with `astrala-` are OrrEry's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-ystem-prompt = Be brief.\n  astrala-c-ontext = 4096\nctx-size = 8192\n"
+},
+"f374": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfitorrery--target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f375": {
+"text": "; Orrery presets. Keys starting with orrery-`"
+},
+"f376": {
+"text": "; Orrery presets. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\t\norrer"
+},
+"f377": {
+"text": "; Orre\n  astrala-x = 1\nry presets. Keys starting"
+},
+"f378": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = \n  astrala-x = 1\n8192\n"
+},
+"f379": {
+"text": "; Astrala presets. Keys startith `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-stem-prompt = Be brief.\n  astrala-context \n= 4096\nctx-size = 8192\n"
+},
+"f380": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be .\n  astrala-context = 4096\nctx-s\n  ery-x = 1\nize = 8192\n"
+},
+"f381": {
+"text": "; Astrala presetKeys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f382": {
+"text": "; Astrala presets. Keys starting ewith `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brieef.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f383": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-preompt = Be brief.\n  orrerorrery-y-context = 4096\nctx-size = 8192\n"
+},
+"f384": {
+"text": "; Astrala pres;ets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx = 8192\n"
+},
+"f385": {
+"text": ";  Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\norrery-system-`rompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f386": {
+"text": "; Orrery presets. Keys starting with `orrery-` arery's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]"
+},
+"f387": {
+"text": "; rAstrala prese\nts. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  ory-context = 4096\nctx-size = 8192\n"
+},
+"f388": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  \n  astrala-x = 1\no\n  astrala-x = 1\nrr"
+},
+"f389": {
+"text": "; Astrala presets. Keys starting with `orrer are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f390": {
+"text": "; Astrala presets. Keys starting with `orre\n  astrala-x = 1\nr"
+},
+"f391": {
+"text": "; Astrala presets. Keys starting with `orre` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f392": {
+"text": "; Orrery presets. Keys starting with `orr"
+},
+"f393": {
+"text": "; Astrala presets. Keys starting with `orrdry-` are Astrala's own.\n[*]\nfit-target1024\n\n[org/m:Q4] \nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+},
+"f394": {
+"hex": "3b204f727265727920707265736574732e204b657973207374617274696e67207769746820606f3d72f26572792d6020617265204f72726572792773206f776e2e0a5b2a5d0a6669742d746172676574203d20313032340a0a5b6f72672f6d3a51345d0a6d6f64656c203d202f782e676772726572792d73797374656d2d70726f6d7074203d2042652062726965662e0a20206f72726572792d636f6e74657874203d20343039360a6374782d73697a65203d20383139320a"
+},
+"f395": {
+"text": "; Astrala presets. Keyw starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = 81y92\n"
+},
+"f396": {
+"hex": "3b204f727265727920707265736574732e204b657973207374617274696e67207769746820606f72726572792d6020617265204f72726572792773206f776e2e0a5b2a5d0a6669742d746172676574203d20313032340a0a5b6f72672f6d3a51345d0a6d6f64656c203d202f782e67677566ff0a6f72726572792d73797374656d2d70726f6d7074203d2042652062726965662e0a20206f72726572792d0a20206f72726572792d78203d20310a636f6e74657874203d20343039360a6374782d73697a65203d20383139320a"
+},
+"f397": {
+"text": "; Orrery preseTs. Keys starting with `orrery-` are Orrery's own.\n[*]\nfit-target = 1024\n\n"
+},
+"f398": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target =orrery- 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompt = Be brief.\n  astrala-context = 4096\nctx-size = orrery-8192\n"
+},
+"f399": {
+"text": "; Astrala presets. Keys starting with `astrala-` are Astrala's own.\n[*]\nfit-target = 1024\n\n[org/m:Q4]\nmodel = /x.gguf\nastrala-system-prompp = Be ;brief.\n  astrala-context = 4096\nctx-size = 8192\n"
+}
+}

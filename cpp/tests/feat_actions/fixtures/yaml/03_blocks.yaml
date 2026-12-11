@@ -1,0 +1,16 @@
+literal: |
+  line one
+    indented
+  line three
+folded: >
+  folded one
+  folded two
+
+  new para
+keep: |+
+  kept
+
+strip: |-
+  stripped
+indent: |2
+   two spaces

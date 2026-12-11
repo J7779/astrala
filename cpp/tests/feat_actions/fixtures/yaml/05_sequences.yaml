@@ -1,0 +1,11 @@
+top:
+- one
+- two:
+    deep: 1
+- - inner1
+  - inner2
+-
+  late: value
+key:
+  - x
+  - y

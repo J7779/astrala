@@ -1,0 +1,1 @@
+{"migrated": true, "steps": ["renamed orrery.db to astrala.db", "renamed orrery-* keys in models.ini"]}

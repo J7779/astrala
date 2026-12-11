@@ -1,0 +1,17 @@
+Subject: Budget 2027
+From: a@example.com
+To: b@example.com
+Date: Tue, 01 Dec 2026 10:00:00 +0000
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary=XX
+
+--XX
+Content-Type: text/html
+
+<p>The budget is <b>40k</b></p><script>x()</script>
+--XX
+Content-Type: application/pdf
+Content-Disposition: attachment; filename=plan.pdf
+
+JVBER
+--XX--

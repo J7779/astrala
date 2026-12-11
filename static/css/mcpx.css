@@ -1,0 +1,30 @@
+/* Settings → MCP extras (static/js/settings/mcpx.js) */
+.mcpx-card { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--outline-variant); }
+.mcpx-card:first-child { border-top: 0; padding-top: 0; }
+.mcpx-head h3 { margin: 0; }
+.mcpx-head p { margin: 2px 0 0; }
+.mcpx-checks { display: flex; flex-direction: column; gap: 6px; }
+.mcpx-check { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.mcpx-check input { margin-top: 3px; }
+.mcpx-details > summary { cursor: pointer; padding: 6px 0; font-weight: 500; }
+.mcpx-snippet pre { margin: 4px 0 10px; max-height: 220px; overflow: auto; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+.mcpx-list, .mcpx-catalog { display: flex; flex-direction: column; gap: 6px; }
+.mcpx-row { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 12px; background: var(--surface-container-low); flex-wrap: wrap; }
+.mcpx-row-main { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mcpx-cmd { font-size: 12px; overflow-wrap: anywhere; color: var(--on-surface-variant); }
+.mcpx-err { color: var(--error); overflow-wrap: anywhere; }
+.mcpx-actions { display: flex; gap: 2px; }
+.mcpx-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--outline); }
+.mcpx-dot.ok { background: var(--success, #2e7d32); }
+.mcpx-dot.bad { background: var(--error); }
+.mcpx-changed { outline: 1px solid var(--error); }
+.mcpx-untrusted { color: var(--on-surface-variant); font-style: italic; overflow-wrap: anywhere; }
+.mcpx-flags { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.mcpx-flag { font-size: 11px; padding: 1px 6px; border-radius: 8px; background: var(--error-container); color: var(--on-error-container); }
+.mcpx-num { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.mcpx-num input { width: 90px; }
+.mcpx-log { max-height: 60vh; overflow: auto; font-size: 12px; white-space: pre-wrap; }
+.mcpx-audit { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.mcpx-audit li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.mcpx textarea, .mcpx input:not([type=checkbox]) { width: 100%; box-sizing: border-box; }
+.mcpx-num input { width: 90px; }

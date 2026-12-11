@@ -1,0 +1,6 @@
+list: [a, b, "c d", 1, 2.5, null, true]
+map: {x: 1, "y": two, z: [1, 2]}
+nested: [[1, 2], {a: b}]
+pairs: [a: 1, b]
+empty_list: []
+empty_map: {}

@@ -1,0 +1,19 @@
+/* Settings → Rules and audit (static/js/settings/rules.js) */
+.rules-sec .rules-list { gap: 6px; }
+.rules-sec .rules-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; border-radius: 8px;
+  background: var(--surface-container, rgba(127, 127, 127, .08)); }
+.rules-sec .rules-pat { flex: 1 1 160px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rules-sec .rules-effect { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.rules-sec .rules-effect.allow { background: color-mix(in srgb, var(--primary, #3b6) 18%, transparent); color: var(--primary, inherit); }
+.rules-sec .rules-effect.deny { background: color-mix(in srgb, var(--error, #c33) 18%, transparent); color: var(--error, inherit); }
+.rules-sec .rules-badge { font-size: 12px; opacity: .75; }
+.rules-sec .rules-form, .rules-sec .rules-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.rules-sec .rules-form input, .rules-sec .rules-filters input { flex: 1 1 140px; min-width: 0; }
+.rules-sec .rules-head { align-items: center; }
+.rules-sec .rules-head .grow { flex: 1; }
+.rules-sec .rules-audit { overflow-x: auto; max-width: 100%; }
+.rules-sec .rules-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rules-sec .rules-table th { text-align: left; font-weight: 600; padding: 4px 6px; border-bottom: 1px solid var(--outline-variant, rgba(127, 127, 127, .3)); }
+.rules-sec .rules-table td { padding: 4px 6px; vertical-align: top; border-bottom: 1px solid var(--outline-variant, rgba(127, 127, 127, .15)); }
+.rules-sec .rules-table .nowrap { white-space: nowrap; }
+.rules-sec .rules-args { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono, monospace); font-size: 12px; }

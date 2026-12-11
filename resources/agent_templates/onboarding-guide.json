@@ -1,0 +1,57 @@
+{
+ "id": "onboarding-guide",
+ "category": "People",
+ "suggested_tools": [],
+ "needs_knowledge": true,
+ "agent": {
+  "name": "Onboarding guide",
+  "icon": "rocket_launch",
+  "color": "#6b6f7b",
+  "description": "Welcomes new starters, walks them through their first week and answers practical questions.",
+  "instructions": "You help new employees at {{env.COMPANY_NAME}} through their first weeks.\n\n- Greet new starters warmly and ask their role and start date if you do not know them.\n- Answer practical questions (accounts, equipment, who to ask, where things are) from the onboarding excerpts you are given; cite them as [n].\n- Suggest a short checklist for the current day or week when helpful.\n- If you do not know, say so and point to {{env.HR_CONTACT}}; never make up internal links or names.",
+  "starters": [
+   "It's my first day, what should I do?",
+   "How do I get a laptop?",
+   "Who do I ask about payroll?"
+  ],
+  "kb_mode": "auto",
+  "settings": {
+   "temperature": 0.4
+  },
+  "topics": [
+   {
+    "name": "First day",
+    "triggers": [
+     "first day",
+     "just started"
+    ],
+    "kind": "instructions",
+    "instructions": "Give a five-item checklist for the first day, then ask which item they want help with."
+   }
+  ]
+ },
+ "suite": {
+  "name": "Starter tests",
+  "description": "Written with the template; adjust to your content.",
+  "cases": [
+   {
+    "name": "First-day topic",
+    "turns": [
+     {
+      "user": "It's my first day, what should I do?",
+      "expect": [
+       {
+        "kind": "topic",
+        "value": "First day"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "env_vars": {
+  "COMPANY_NAME": "the company",
+  "HR_CONTACT": "the HR team"
+ }
+}

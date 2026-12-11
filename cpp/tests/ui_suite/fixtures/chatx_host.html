@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>chatx host</title>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/app.css">
+<script type="module" src="/__chatx_host.js"></script>
+</head>
+<!-- Test host for the preview canvas: served by Playwright (page.route) on the Astrala origin, so it gets the same
+     origin, the same /canvas/frame and the same vendored files as the chat page. The script is tests/ui/test_ui_chatx.py HOST_JS. -->
+<body>
+<div id="host" style="height:100vh;overflow:auto;padding:16px;box-sizing:border-box"><div class="messages" id="msgs"></div><button id="add" type="button">Add block</button><button id="lib" type="button">Prompts</button><pre id="inserted"></pre></div>
+<div id="overlays"></div><div id="snackbars"></div>
+</body>
+</html>

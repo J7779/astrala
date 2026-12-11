@@ -1,0 +1,108 @@
+{
+ "chatml": {
+  "template": "{% for m in messages %}<|im_start|>{{ m.role }}\n{{ m.content }}<|im_end|>\n{% endfor %}{% if add_generation_prompt %}<|im_start|>assistant\n{% endif %}",
+  "text": "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nWhat is the capital of France?<|im_end|>\n<|im_start|>assistant\nParis.<|im_end|>\n<|im_start|>user\nAnd of Italy?<|im_end|>\n<|im_start|>assistant\n"
+ },
+ "chatml_bos": {
+  "template": "{{ bos_token }}{% for m in messages %}[{{ m['role'] }}]{{ m['content'] | trim }}{% endfor %}{{ eos_token }}",
+  "text": "<s>[system]You are a helpful assistant.[user]What is the capital of France?[assistant]Paris.[user]And of Italy?</s>"
+ },
+ "generation_tag": {
+  "template": "{% for m in messages %}{% generation %}{{ m.content }}{% endgeneration %}{% endfor %}",
+  "text": "You are a helpful assistant.What is the capital of France?Paris.And of Italy?"
+ },
+ "raise": {
+  "template": "{{ raise_exception('no system role') }}",
+  "error": "Template error: no system role",
+  "type": "ValueError"
+ },
+ "syntax": {
+  "template": "{% for m in messages %}",
+  "error": "Template error: Unexpected end of template. Jinja was looking for the following tags: 'endfor' or 'else'. The innermost block that needs to be closed is 'for'.",
+  "type": "ValueError"
+ },
+ "blank": {
+  "template": "   ",
+  "error": "The template is empty.",
+  "type": "ValueError"
+ },
+ "attr_walk": {
+  "template": "{{ ''.__class__.__mro__[1].__subclasses__() }}",
+  "error": "Template error: access to attribute '__class__' of 'str' object is unsafe.",
+  "type": "ValueError"
+ },
+ "globals_walk": {
+  "template": "{{ cycler.__init__.__globals__.os.environ }}",
+  "error": "Template error: access to attribute '__init__' of 'type' object is unsafe.",
+  "type": "ValueError"
+ },
+ "self_walk": {
+  "template": "{{ self.__init__.__globals__['__builtins__']['open']('/etc/passwd').read() }}",
+  "error": "Template error: access to attribute '__init__' of 'TemplateReference' object is unsafe.",
+  "type": "ValueError"
+ },
+ "lipsum_walk": {
+  "template": "{{ lipsum.__globals__['os'].popen('id').read() }}",
+  "error": "Template error: access to attribute '__globals__' of 'function' object is unsafe.",
+  "type": "ValueError"
+ },
+ "open": {
+  "template": "{{ open('/etc/passwd').read() }}",
+  "error": "Template error: 'open' is undefined",
+  "type": "ValueError"
+ },
+ "include": {
+  "template": "{% include '/etc/passwd' %}",
+  "error": "Template error: no loader for this environment specified",
+  "type": "ValueError"
+ },
+ "import": {
+  "template": "{% import 'os' as os %}{{ os }}",
+  "error": "Template error: no loader for this environment specified",
+  "type": "ValueError"
+ },
+ "huge_range": {
+  "template": "{% for i in range(10**9) %}x{% endfor %}",
+  "error": "Template error: a number in the template is too large",
+  "type": "ValueError"
+ },
+ "big_power": {
+  "template": "{{ 10 ** 100000 }}",
+  "error": "Template error: a number in the template is too large",
+  "type": "ValueError"
+ },
+ "repeat": {
+  "template": "{{ 'x' * 10**8 }}",
+  "error": "Template error: the template repeats a value too many times",
+  "type": "ValueError"
+ },
+ "format_width": {
+  "template": "{{ '%999999999s' % 'a' }}",
+  "error": "Template error: a format width in the template is too large",
+  "type": "ValueError"
+ },
+ "concat_grow": {
+  "template": "{% set ns = namespace(s='x') %}{% for i in range(40) %}{% set ns.s = ns.s ~ ns.s %}{% endfor %}{{ ns.s|length }}",
+  "error": "The template needed more than 5 s or too much memory and was stopped.",
+  "type": "ValueError"
+ },
+ "long_output": {
+  "template": "{% for i in range(999999) %}xxxxxxxxxx{% endfor %}",
+  "error": "The rendered prompt is too long.",
+  "type": "ValueError"
+ },
+ "slow_loop": {
+  "template": "{% for i in range(999999) %}{% for j in range(999999) %}{% endfor %}{% endfor %}",
+  "error": "The template needed more than 5 s or too much memory and was stopped.",
+  "type": "ValueError"
+ },
+ "recursion": {
+  "template": "{% macro f(n) %}{{ f(n + 1) }}{% endmacro %}{{ f(0) }}",
+  "error": "Template error: nested too deeply.",
+  "type": "ValueError"
+ },
+ "env_dict": {
+  "template": "{{ environ }}{{ config }}",
+  "text": ""
+ }
+}

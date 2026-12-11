@@ -1,0 +1,72 @@
+{
+ "defaults": {
+  "retention_days": 28,
+  "media_stt_model": "",
+  "media_image_model": "",
+  "offline": false,
+  "api_model_aliases": {},
+  "system_prompt": "You are a capable assistant running locally on the user's Mac. When a task calls for it, use your tools: read, write and edit files, run terminal commands, search the web and fetch pages. Check files and command output instead of guessing, and say plainly when something failed. Keep answers concise and use Markdown.",
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 20,
+  "max_tokens": 8192,
+  "reasoning": "high",
+  "tools_enabled": true,
+  "permission_mode": "ask",
+  "disabled_tools": [],
+  "cwd": "<workspace>",
+  "max_steps": 30,
+  "load_rules": true,
+  "subagents_enabled": true,
+  "auto_compact": true,
+  "compact_threshold": 0.85,
+  "redact_exports": false,
+  "idle_unload_seconds": 5,
+  "default_model": "",
+  "memory_budget_gb": 0,
+  "preload_on_open": true,
+  "theme": "auto",
+  "accent": "aurora",
+  "download_dir": "",
+  "hf_token": "",
+  "media_stt_max_seconds": 3600,
+  "media_storage_mb": 10240,
+  "generation_max_seconds_image": 0,
+  "generation_max_seconds_video": 0,
+  "generation_max_seconds_audio": 0,
+  "imagegen_tokens_per_image": 1000,
+  "imagegen_daily_images": 0,
+  "videogen_daily_videos": 0,
+  "videogen_tokens_per_video": 5000,
+  "audiogen_daily_seconds": 0,
+  "audiogen_tokens_per_second": 25
+ },
+ "personal": [
+  "accent",
+  "auto_compact",
+  "compact_threshold",
+  "default_model",
+  "max_tokens",
+  "preload_on_open",
+  "reasoning",
+  "system_prompt",
+  "temperature",
+  "theme",
+  "top_k",
+  "top_p"
+ ],
+ "secret": [
+  "hf_token"
+ ],
+ "permission_modes": [
+  "ask",
+  "auto",
+  "plan"
+ ],
+ "retention_choices": [
+  7,
+  28,
+  90,
+  0
+ ]
+}

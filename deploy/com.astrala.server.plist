@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Astrala (C++ server) as a macOS launchd user agent for server mode: starts at login, restarted if it dies.
+  It runs astrala-server from the installed Astrala.app (built by deploy/macos/build_app.sh). The engines
+  (astrala-engine: llama.cpp, whisper.cpp, stable-diffusion.cpp, acestep.cpp) are found by the server in
+  Astrala.app/Contents/MacOS/astrala-engine; nothing else needs to be installed. No Python is involved.
+
+  Install (replace /Users/you with your home folder):
+      mkdir -p ~/Library/Logs/Astrala ~/Library/LaunchAgents ~/.config/astrala
+      cp deploy/astrala.server.example.toml ~/.config/astrala/astrala.toml     # then edit it
+      cp deploy/com.astrala.server.plist ~/Library/LaunchAgents/
+      sed -i '' "s#/Users/you#$HOME#g" ~/Library/LaunchAgents/com.astrala.server.plist
+      plutil -lint ~/Library/LaunchAgents/com.astrala.server.plist
+      launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.astrala.server.plist
+  Manage:
+      launchctl kickstart -k gui/$(id -u)/com.astrala.server     # restart (after an upgrade)
+      launchctl print gui/$(id -u)/com.astrala.server            # status
+      launchctl bootout gui/$(id -u)/com.astrala.server          # stop and unload
+      tail -f ~/Library/Logs/Astrala/astrala.log
+
+  Running from a source checkout instead: replace the first ProgramArguments entry with
+  <checkout>/cpp/build-release/src/server/astrala-server and ASTRALA_ROOT with the checkout folder.
+
+  A user agent (not a LaunchDaemon) is deliberate: the engines use the logged-in user's GPU (Metal) session,
+  and the server should run as an ordinary user, never as root.
+
+  Secrets: do NOT put client secrets in this file (it is readable by your account and ends up
+  in backups). Prefer client_secret_file in astrala.toml pointing at a chmod 600 file, e.g.
+  ~/.config/astrala/entra-secret. If you must use environment variables, add them to
+  EnvironmentVariables below and `chmod 600` this plist.
+
+  First administrator: run astrala-server once in a terminal with the create-admin option
+  (docs/DEPLOYMENT.md, "First server-mode start"). XML comments cannot contain a double
+  hyphen, so the exact command is not repeated here.
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.astrala.server</string>
+
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Applications/Astrala.app/Contents/MacOS/astrala-server</string>
+		<string>--config</string>
+		<string>/Users/you/.config/astrala/astrala.toml</string>
+	</array>
+
+	<key>WorkingDirectory</key>
+	<string>/Users/you/Library/Application Support/Astrala</string>
+
+	<key>EnvironmentVariables</key>
+	<dict>
+		<!-- Program files (static/ and resources/) inside the app bundle. -->
+		<key>ASTRALA_ROOT</key>
+		<string>/Applications/Astrala.app/Contents/Resources/app</string>
+		<!-- Data folder (database, uploads, agents, backups, downloaded models in models/). This is the default. -->
+		<key>ASTRALA_DATA</key>
+		<string>/Users/you/Library/Application Support/Astrala</string>
+		<!-- The bundle is read-only: the agents' default folder lives in the data folder. -->
+		<key>ASTRALA_WORKSPACE</key>
+		<string>/Users/you/Library/Application Support/Astrala/workspace</string>
+		<!-- A shipped build: licence keys and the update feed come from the bundle only. -->
+		<key>ASTRALA_BUNDLED</key>
+		<string>1</string>
+		<key>PATH</key>
+		<string>/usr/bin:/bin:/usr/sbin:/sbin</string>
+	</dict>
+
+	<key>RunAtLoad</key>
+	<true/>
+
+	<!-- Restart after a crash, not after a clean exit (e.g. a configuration error). -->
+	<key>KeepAlive</key>
+	<dict>
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
+	<key>ThrottleInterval</key>
+	<integer>10</integer>
+
+	<!-- launchd sends SIGTERM, then SIGKILL after this many seconds (the app drains for 20 s). -->
+	<key>ExitTimeOut</key>
+	<integer>30</integer>
+
+	<key>ProcessType</key>
+	<string>Interactive</string>
+
+	<key>StandardOutPath</key>
+	<string>/Users/you/Library/Logs/Astrala/astrala.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/you/Library/Logs/Astrala/astrala.log</string>
+</dict>
+</plist>

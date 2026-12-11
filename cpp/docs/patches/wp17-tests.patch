@@ -1,0 +1,31 @@
+--- a/tests/integration/test_cli_runner.py
++++ b/tests/integration/test_cli_runner.py
+@@ -140,3 +140,28 @@
+         assert cli(["--url", sm.base, "status"], env={"ASTRALA_API_KEY": "ak_wrong"}).returncode == 4
+     finally:
+         sm.stop()
++
++
++def test_cli_follows_a_run_live(srv):
++    """The CLI prints each frame as the server streams it: the first one arrives while the run is still going."""
++    import time
++
++    import fake_openai_server as fake_server
++    old = fake_server.DELAY["token"]
++    fake_server.DELAY["token"] = 0.25       # hold the generation open for a few seconds
++    e = {k: v for k, v in os.environ.items() if not k.startswith("ASTRALA_")}
++    e["HOME"] = str(ROOT / ".test-data" / "runs-cli-home")
++    try:
++        p = subprocess.Popen([CLI, "--url", srv.base, "--output-format", "stream-json", "--no-tools", "Say", "hello", "live"],
++                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=e)
++        first = p.stdout.readline()
++        assert first.strip(), p.stderr.read()
++        json.loads(first)
++        live = httpx.get(f"{srv.base}/api/runs", params={"status": "queued,running"}, timeout=10).json()
++        assert any(r.get("status") in ("queued", "running") for r in live.get("runs", [])), live   # not ended yet
++        rest, err = p.communicate(timeout=60)
++        assert p.returncode == 0, err
++        evs = [json.loads(x) for x in (first + rest).splitlines() if x.strip()]
++        assert any(ev.get("type") == "text" for ev in evs)
++    finally:
++        fake_server.DELAY["token"] = old

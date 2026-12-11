@@ -1,0 +1,21 @@
+/* Settings → Updates and the dot on the Settings button (static/js/settings/appupdate.js) */
+#rail-settings { position: relative; }
+#rail-settings .au-dot { position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--error, #b3261e); box-shadow: 0 0 0 2px var(--surface, #fff); pointer-events: none; }
+
+.au-sec .au-head { align-items: center; flex-wrap: wrap; }
+.au-sec .au-banner { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+.au-sec .au-banner > span { min-width: 0; overflow-wrap: anywhere; }
+.au-sec .au-banner.info { background: var(--surface-container-high, #8881); }
+.au-sec .au-banner.ok { background: var(--surface-container-high, #8881); }
+.au-sec .au-banner.ok .ms { color: var(--primary); }
+.au-sec .au-banner.error { background: var(--error-container); color: var(--on-error-container); }
+.au-sec .au-title { align-items: center; flex-wrap: wrap; }
+.au-sec .au-chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--secondary-container, #8882); }
+.au-sec .au-chip.crit { background: var(--error-container); color: var(--on-error-container); }
+.au-sec .au-notes { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; font-size: 14px;
+  padding: 10px 12px; border-radius: 10px; background: var(--surface-container, #8881); }
+.au-sec .au-actions { flex-wrap: wrap; align-items: center; }
+.au-sec .au-shabox { display: flex; flex-direction: column; gap: 4px; }
+.au-sec .au-sha { font-size: 12px; overflow-wrap: anywhere; word-break: break-all; min-width: 0; flex: 1; }
+.au-sec .au-how { padding: 0 4px; }

@@ -1,0 +1,14 @@
+[record 1]
+name: Ada
+tags[0]: x
+
+[record 3]
+name: Bob
+
+[record 4]
+not json
+
+[record 5]
+[0]: 1
+[1][0]: 2
+[1][1].k: v
