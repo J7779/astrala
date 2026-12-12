@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="Astrala: a local model observatory" width="100%">
+</p>
+
 # Astrala
 
 > **A note from the author**
