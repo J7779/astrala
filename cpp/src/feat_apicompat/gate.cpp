@@ -110,7 +110,7 @@ public:
         }
         if (auto it = values.find("astrala-reasoning"); it != values.end()) {
             const std::string& r = it->second;
-            if (r == "off" || r == "low" || r == "high" || r == "xhigh") out.set("reasoning", r);
+            if (fp::is_reasoning_setting(r)) out.set("reasoning", r);
         }
         return out;
     }

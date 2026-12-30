@@ -198,8 +198,7 @@ std::string openai_effort(std::string_view value) {
     const std::string v = text::to_lower_ascii(value);
     if (v == "none" || v == "minimal" || v == "off") return "off";
     if (v == "low") return "low";
-    if (v == "medium" || v == "high") return "high";
-    if (v == "xhigh") return "xhigh";
+    if (v == "medium" || v == "xhigh" || v == "max") return v;
     return "high";
 }
 
@@ -705,7 +704,7 @@ OllamaParams ollama_params_of(const Json& body) {
         const Json& t = body["think"];
         std::string v = "high";
         if (t.is_bool()) v = t.bool_or(false) ? "high" : "off";
-        else if (t.is_string() && t.str() == "low") v = "low";
+        else if (t.is_string() && (t.str() == "low" || t.str() == "medium" || t.str() == "max")) v = t.str();
         r.extra.set("reasoning", v);
     }
     const Json& stop = opts["stop"];

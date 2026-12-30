@@ -61,3 +61,15 @@
 .cx-adv-err:empty { display: none; }
 .cx-continue { margin-right: 4px; }
 .perm .perm-rule { white-space: nowrap; }
+
+/* Simple mode: the side panel's "More options", and the context meter (shown there only when it matters, so with its figure) */
+.cx-more-options { margin-top: 16px; border-top: 1px solid var(--outline-variant); }
+.cx-more-options > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font: 500 .875rem/1.3 var(--font); list-style: none; }
+.cx-more-options > summary::-webkit-details-marker { display: none; }
+.cx-more-options > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: var(--shape-xs); }
+.cx-more-options .chev { transition: transform var(--dur-1); }
+.cx-more-options[open] .chev { transform: rotate(180deg); }
+.ctx-meter:is(.warn, .full) .ctx-text { display: inline; }
+
+/* model menu: a model whose file is gone */
+.chip.cap.cx-missing, .chip.cap.cx-missing .ms { background: var(--error-container); color: var(--on-error-container); }

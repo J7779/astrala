@@ -11,6 +11,7 @@ let box = null; let enrol = null; // enrol = {secret, uri} while setting up an a
 export const section = {
   id: 'account', label: 'Account', icon: 'badge',
   visible: () => !!(BOOT.config && BOOT.config.mode === 'server'),
+  onMode() {},   // the same in both modes; what was typed stays
   render() {
     loadCss('/static/css/admin.css');
     box = h('div.col.gap16.acct', h('div.muted', 'Loading…'));

@@ -12,6 +12,27 @@ Round 5 was built by parallel subagents in one tree, one package each, integrate
 its own handoff in `docs/status/<package>.md` (what it does, routes and roles, tests, what is not done). This section
 is the summary; the earlier phases follow unchanged below.
 
+## Simple and Advanced mode (2026-12-29)
+
+- The interface starts in **Simple mode**; Settings → Advanced mode shows every control and page, per account. It changes
+  what is shown, not what is stored. Large pages are split into folders of modules. Rules and layout:
+  `docs/ARCHITECTURE.md`, "Web interface".
+- **Tests:** the browser suite gives its accounts Advanced mode (`uikit.hpp`, `AccountMode`). New `mode_ui_test.cpp`:
+  default mode, the switch and its storage, per account in server mode, every page in both modes at 1440 and 390 px,
+  and choosing Medium reasoning. Run on macOS with Chrome 159:
+  all 136 browser tests pass, 22 of them on a second run: on a busy machine a Debug build needs over 8 seconds for one
+  password check, and tests of one file cannot run at the same time (they share a folder).
+  The security, integration and HTTP suites pass, with three skipped (`test_round6_generators`, `test_round6_supply`,
+  `test_protect_bundle`), except that in `integration.test_api`, `test_knowledge_base_end_to_end` fails, also from
+  before.
+  `sched_queue_events_report_position_and_loading` depends on a 40 ms pause and fails now and then on a busy machine.
+- **Parallel subagents (2026-12-29):** several `delegate` calls in one reply run at the same time. llama.cpp gets one
+  context pool for all conversations (`memfit.cpp` `grow_pool`: up to 524,288 tokens, a quarter of the spare memory and
+  at least 4 GiB stay free, nothing with a memory budget, a draft model or the preset's own `parallel`);
+  `feat_agent/subagents.cpp` divides it, `StreamOptions::shared_context` lets those requests run side by side in the
+  scheduler. Guarded runs keep one subagent at a time. Settings: `subagent_parallel`, `subagent_context`.
+- **Not run:** the tests that need a real model, a real model on the new llama.cpp pin, Linux and Windows.
+
 ## After round 5 (2026-12-09): where things stand
 
 - **Added:** video, 3-D, speech, voice and music generation; management tools for agents; the Mac menu bar app;

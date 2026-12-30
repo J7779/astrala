@@ -4,6 +4,8 @@
 // fingerprinted disk cache (runtime/modelinfo.json). Pure functions except InfoCache (thread-safe) and the file readers.
 #pragma once
 
+#include <algorithm>
+#include <array>
 #include <cstdint>
 #include <filesystem>
 #include <mutex>
@@ -19,7 +21,18 @@
 namespace astrala::feat_providers {
 
 inline constexpr std::int64_t kMinContext = 512;                                  // modelinfo.MIN_CONTEXT
-inline constexpr std::string_view kEffortOrder[] = {"none", "minimal", "low", "medium", "high", "xhigh"};
+inline constexpr std::string_view kEffortOrder[] = {"none", "minimal", "low", "medium", "high", "xhigh", "max"};
+// The `reasoning` setting of the app, of a chat, an agent and a model preset ("" = the default). Every place that
+// checks the setting uses this list; reasoning_params maps it to what the model has.
+inline constexpr std::array<std::string_view, 6> kReasoningSettings{"off", "low", "medium", "high", "xhigh", "max"};
+[[nodiscard]] constexpr bool is_reasoning_setting(std::string_view v) noexcept {
+    return std::ranges::find(kReasoningSettings, v) != kReasoningSettings.end();
+}
+// The largest context a model gets without being asked: newer models are trained for 1M tokens, which costs memory and
+// time few chats need. A larger one is a choice (ctx-size, or the context control of a chat).
+inline constexpr std::int64_t kDefaultContextCap = 262'144;
+// Sliding-window layers keep the window of each slot plus one batch: llama-server's own four slots and 512 tokens.
+inline constexpr std::int64_t kSwaSlots = 4, kSwaBatch = 512, kSwaPad = 256;
 inline constexpr std::uint64_t kGgufMaxString = 64ULL * 1024 * 1024;              // _MAX_STR
 inline constexpr std::uint64_t kGgufMaxArray = 1ULL << 28;                        // _MAX_ARRAY
 inline constexpr std::uint64_t kGgufMaxKv = 1ULL << 20;                           // _MAX_KV
@@ -32,6 +45,7 @@ struct Reasoning {
     std::string mode = "none";          // none | toggle | effort | always
     std::vector<std::string> levels;
     std::string control;                // enable_thinking | reasoning_effort | thinking | think | /no_think | ""
+                                        // "reasoning_effort, enable_thinking": levels, and "none" is enable_thinking = false
     std::string evidence;
     [[nodiscard]] Json to_json() const;
 };
@@ -73,10 +87,13 @@ struct ModelInfo {
 [[nodiscard]] ModelInfo observe(const ModelInfo& info, bool saw_reasoning, bool saw_tool_call);
 // modelinfo.reasoning_params: {"send", "effective", "enable_thinking", "reasoning_effort", "note"}.
 [[nodiscard]] Json reasoning_params(const ModelInfo& info, std::string_view requested);
-// Bytes of KV cache for n_ctx tokens; nullopt when the architecture is unknown.
+// Bytes of KV cache for n_ctx tokens; nullopt when the architecture is unknown. Layers with a sliding window (arch
+// n_layer_swa / n_head_kv_swa, sliding_window) count for their window only, as llama.cpp and MLX allocate them.
 [[nodiscard]] std::optional<std::int64_t> estimate_context_memory(const ModelInfo& info, std::int64_t n_ctx, int kv_bits = 16);
 // (clamped value, problem text or nullopt) — modelinfo.clamp_context for an integer request.
 [[nodiscard]] std::pair<std::int64_t, std::optional<std::string>> clamp_context(std::int64_t requested, const ModelInfo& info);
+// The context to run with when none was chosen: the trained one, at most kDefaultContextCap.
+[[nodiscard]] std::optional<std::int64_t> default_context_max(const ModelInfo& info);
 // "size:mtime_ns" of a file, "d<size>:<max mtime_ns>" over a folder's top-level files; nullopt on error.
 [[nodiscard]] std::optional<std::string> fingerprint_path(const std::filesystem::path& path);
 

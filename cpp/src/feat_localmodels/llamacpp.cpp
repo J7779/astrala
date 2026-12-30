@@ -39,6 +39,8 @@
 #include "astrala/proc/guardian.hpp"
 #include "astrala/proc/process.hpp"
 #include "astrala/proc/sysinfo.hpp"
+#include "astrala/feat_localmodels/library.hpp"
+#include "astrala/feat_localmodels/llama_env.hpp"
 #include "astrala/feat_localmodels/modelsafety.hpp"
 #include "util.hpp"
 
@@ -332,6 +334,7 @@ std::optional<FitEstimate> run_fit_estimate(const LlamaRuntimeConfig& config, co
     for (const auto& e : o.env.entries()) {
         if (e.starts_with("LLAMA_")) o.env.remove(e.substr(0, e.find('=')));
     }
+    isolate_llama_config(o.env, config.runtime);
     o.cwd = config.root;
     const stdfs::path profile = config.runtime / std::format("llama-fit-{}.sb", ids::token_hex(8));
     if (config.sandbox) {
@@ -403,6 +406,7 @@ LlamaOptions llama_options(const LlamaRuntimeConfig& config) {
     o.argv = binary->prefix;
     o.argv.push_back("--help");
     o.env = proc::Environment::engine();
+    isolate_llama_config(o.env, config.runtime);
     o.out = proc::Stdio::pipe();
     proc::CaptureLimits lim;
     lim.timeout = kLlamaHelpTimeout;
@@ -614,8 +618,10 @@ public:
         warnings_ = cmd->second;
         // The 1 GiB reserve: the model is fitted into the spare memory (context and prompt cache lowered) or refused.
         lock.unlock();
-        auto fitted = provider.fit_memory(name_, std::move(cmd->first));
+        std::int64_t pool = 0;
+        auto fitted = provider.fit_memory(name_, std::move(cmd->first), &pool);
         lock.lock();
+        pool_ = pool;
         if (!fitted) return failed("MemoryError", fitted.error().message);
         cmd->first = std::move(fitted->first);
         for (auto& w : fitted->second) warnings_.push_back(std::move(w));
@@ -627,6 +633,7 @@ public:
             if (e.starts_with("LLAMA_")) o.env.remove(e.substr(0, e.find('=')));
         }
         point_caches_at_models(o.env);
+        isolate_llama_config(o.env, config_.runtime);
         o.cwd = config_.root;
         o.out = proc::Stdio::file(log_path_);
         o.err = proc::Stdio::to_stdout();
@@ -706,6 +713,17 @@ public:
     std::optional<std::int64_t> n_ctx() {
         std::lock_guard lock(mu_);
         return n_ctx_;
+    }
+    // The context pool of a ready server; `split`: the preset fixes the slots, so each has its own part.
+    std::optional<app::ContextPool> context_pool(bool split) {
+        std::lock_guard lock(mu_);
+        if (state_ != "ready" || !n_ctx_ || *n_ctx_ <= 0) return std::nullopt;
+        app::ContextPool p;
+        p.per_conversation = *n_ctx_;
+        p.slots = static_cast<int>(std::clamp<std::int64_t>(props_["total_slots"].int_or(1), 1, 4096));
+        p.shared = !split;
+        p.tokens = split ? *n_ctx_ * p.slots : std::max(pool_, *n_ctx_);
+        return p;
     }
     bool vision() {
         std::lock_guard lock(mu_);
@@ -817,6 +835,7 @@ private:
     std::optional<std::string> error_;
     std::vector<std::string> warnings_;
     std::optional<std::int64_t> n_ctx_, context_;
+    std::int64_t pool_ = 0;   // the shared context pool given at the start; 0 = n_ctx_
     Json props_ = Json::object();
     bool vision_ = false;
     std::uint16_t port_ = 0;
@@ -911,12 +930,19 @@ Result<std::pair<std::vector<std::string>, std::vector<std::string>>> LlamaCppPr
     if (context && *context) {   // a later --ctx-size wins over the preset's
         argv.push_back("--ctx-size");
         argv.push_back(std::to_string(*context));
+    } else if (val("ctx-size").empty()) {
+        // No size chosen: the trained context, unless it is larger than what a model gets by default (1M models).
+        if (auto info = feat_providers::from_gguf(expand_user(val("model")), std::nullopt);
+            info && info->context_max && *info->context_max > feat_providers::kDefaultContextCap) {
+            argv.push_back("--ctx-size");
+            argv.push_back(std::to_string(feat_providers::kDefaultContextCap));
+        }
     }
     return std::pair{std::move(argv), std::move(warnings)};
 }
 
 Result<std::pair<std::vector<std::string>, std::vector<std::string>>> LlamaCppProvider::fit_memory(
-    std::string_view name, std::vector<std::string> argv) const {
+    std::string_view name, std::vector<std::string> argv, std::int64_t* pool) const {
     using Out = std::pair<std::vector<std::string>, std::vector<std::string>>;
     if (!config_.memory_fit) return Out{std::move(argv), {}};
     const auto binary = llama_binary(config_);
@@ -962,10 +988,27 @@ Result<std::pair<std::vector<std::string>, std::vector<std::string>>> LlamaCppPr
     for (const std::string_view key : {"lora", "lora-scaled", "control-vector", "control-vector-scaled"})
         for (const auto& f : weight_entries(val(key), key.ends_with("-scaled"))) extras += size_of(f);
     rq.extras = extras;
+    // Room for parallel subagents, where the pool is Astrala's to size: not when the preset fixes the slots, not for
+    // embedding models, and not beside a draft model (it would need a second pool of the same size).
+    const auto on = [&](std::string_view k) { const auto v = val(k); return !v.empty() && v != "false" && v != "0" && v != "off"; };
+    if (config_.subagent_room && val("parallel").empty() && val("kv-unified").empty() && val("kv-unified-per-slot").empty() &&
+        val("spec-draft-model").empty() && !on("embedding") && !on("reranking")) {
+        const LlamaOptions options = llama_options(config_);
+        if (const auto room = config_.subagent_room(); room.slots > 0 && find_option(options, "kv-unified-per-slot")) {
+            rq.extra_slots = room.slots;
+            rq.extra_tokens = room.slots * room.tokens_each;
+            rq.max_pool = room.max_pool;
+        }
+    }
 
     auto plan = plan_fit(rq, estimate, name);
     if (!plan) return std::unexpected(plan.error());
     args = apply_fit(std::move(args), *plan);
+    if (plan->pool > 0) {
+        if (pool != nullptr) *pool = plan->pool;
+        // Should the pool fill up after all, the newest request pauses instead of every request failing.
+        if (find_option(llama_options(config_), "kv-unified-preempt")) args.emplace_back("--kv-unified-preempt");
+    }
     prefix.insert(prefix.end(), args.begin(), args.end());
     return Out{std::move(prefix), std::move(plan->warnings)};
 }
@@ -1029,6 +1072,7 @@ Result<Json> LlamaCppProvider::list_models(std::stop_token) {
         const std::string* model = kv_find(v, "model");
         std::optional<stdfs::path> model_path;
         if (model && !model->empty()) model_path = expand_user(*model);
+        if (model_path && is_companion_drafter(model_path->filename().string())) continue;   // added as a model by an older version
         std::optional<std::uint64_t> size;
         bool exists = false;   // an hf-repo preset is never run (no downloads by llama.cpp)
         if (model_path) {
@@ -1161,6 +1205,14 @@ std::optional<int> LlamaCppProvider::concurrency(std::string_view name) const {
     auto p = positive_digits(kv_find(v, "parallel"));
     if (!p || *p > 4096) return std::nullopt;
     return static_cast<int>(*p);
+}
+
+std::optional<app::ContextPool> LlamaCppProvider::context_pool(std::string_view name) const {
+    auto srv = server(name);
+    if (!srv) return std::nullopt;
+    const KeyValues v = presets_->effective(std::format("llamacpp::{}", name));
+    const auto* parallel = kv_find(v, "parallel");
+    return srv->context_pool(parallel != nullptr && !parallel->empty());
 }
 
 std::set<std::string> LlamaCppProvider::request_features(std::string_view) const {
@@ -1418,6 +1470,7 @@ Status LlamaReranker::start_locked(const stdfs::path& path) {
         o.argv.push_back(std::move(a));
     o.env = proc::Environment::from_parent({"PATH", "HOME", "TMPDIR", "LANG", "LC_ALL"});   // imagegen._child_env
     point_caches_at_models(o.env);
+    isolate_llama_config(o.env, o_.runtime.runtime);
     o.cwd = o_.runtime.root;
     o.in = proc::Stdio::null();
     o.out = proc::Stdio::file(o_.runtime.logs / "rerank.log", true);

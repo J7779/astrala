@@ -249,6 +249,35 @@ TEST(stream_pool_fails_over_from_a_dead_backend) {
     CHECK_EQ(pool.failovers(), 1);
 }
 
+// The capabilities of /api/show decide about images; the name is only a guess for servers that do not tell.
+TEST(ollama_vision_comes_from_show) {
+    nt::RawServer srv(18479, [](nt::Conn& c) {
+        const std::string req = c.read_request();
+        std::string body = "{}";
+        if (req.find("/api/tags") != std::string::npos)
+            body = R"({"models": [{"name": "muse-glimmer:30b"}, {"name": "text-vision:1b"}, {"name": "old-llava:7b"}, {"name": "old:7b"}]})";
+        else if (req.find("/api/show") != std::string::npos && req.find("muse-glimmer:30b") != std::string::npos)
+            body = R"({"capabilities": ["completion", "vision", "tools"]})";
+        else if (req.find("/api/show") != std::string::npos && req.find("text-vision:1b") != std::string::npos)
+            body = R"({"capabilities": ["completion"]})";
+        else if (req.find("/api/show") != std::string::npos)
+            body = R"({"template": "{{ .Prompt }}"})";   // before Ollama reported capabilities
+        (void)c.send(std::format("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}", body.size(), body));
+    });
+    auto p = remote("ollama", 18479);
+    REQUIRE(p->detect({})["available"] == Json(true));
+    REQUIRE(p->list_models({}).has_value());
+    CHECK(!p->supports_vision("muse-glimmer:30b"));   // nothing asked yet: the name says nothing
+    for (const char* m : {"muse-glimmer:30b", "text-vision:1b", "old-llava:7b", "old:7b"}) CHECK(p->load(m, std::nullopt).has_value());
+    CHECK(p->supports_vision("muse-glimmer:30b"));
+    CHECK(!p->supports_vision("text-vision:1b"));
+    CHECK(p->supports_vision("old-llava:7b"));
+    CHECK(!p->supports_vision("old:7b"));
+    const auto listed = p->list_models({});   // the list says the same from now on
+    REQUIRE(listed.has_value() && listed->size() == 4u);
+    CHECK((*listed)[0]["vision"] == Json(true) && (*listed)[1]["vision"] == Json(false) && (*listed)[2]["vision"] == Json(true));
+}
+
 // ---------------------------------------------------------------------------------------- hostile upstreams
 
 TEST(hostile_never_ending_stream_is_cancellable) {

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ heading }}{% endblock %}
 {% block content %}
-  <h1 class="page-title">{{ heading }}</h1>
+  <h1 class="page-title" id="page-title">{{ heading }}</h1>
   {% if mode == "invite" %}
   <p class="page-text">You have been invited to {{ app_name }}. Choose a password to finish setting up your account.</p>
   {% elif mode == "reset" %}
@@ -13,7 +13,7 @@
   <p class="page-error" role="alert">{{ error }}</p>
   {% endif %}
 
-  <form class="page-form" method="post" action="{{ action }}" autocomplete="on">
+  <form class="page-form" method="post" action="{{ action }}" autocomplete="on" aria-labelledby="page-title">
     <input type="hidden" name="form_token" value="{{ form_token }}">
     {% if mode != "reset" %}
     <label class="field">
@@ -26,7 +26,7 @@
       {% endif %}
     </label>
     <label class="field">
-      <span class="lab">Name</span>
+      <span class="lab">Name (optional)</span>
       <input class="input" type="text" name="name" value="{{ name }}" autocomplete="name" maxlength="80">
     </label>
     {% endif %}

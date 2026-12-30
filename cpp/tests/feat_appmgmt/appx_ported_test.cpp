@@ -127,13 +127,15 @@ TEST(appx_ported_palette_is_aa_for_random_colours) {
 TEST(appx_ported_clean_prefs_accepts_and_rejects) {
     auto ok = am::clean_prefs(Json::parse(R"({"preset":"midnight","accent_hex":"#AABBCC","density":"compact","font_scale":1.1,
         "motion":"reduce","splash":"warp","lang":"ar","nav_order":["runs","chat","chat"],"nav_pinned":["chat"],"tour_done":true,
-        "whatsnew_seen":"3.0.0"})").value());
+        "whatsnew_seen":"3.0.0","advanced":true})").value());
     REQUIRE(ok.has_value());
     CHECK((*ok)["accent_hex"] == Json("#aabbcc"));
     CHECK((*ok)["nav_order"] == Json::parse(R"(["runs","chat"])").value());
+    CHECK((*ok)["advanced"] == Json(true));
+    CHECK(am::default_prefs()["advanced"] == Json(false));   // Simple mode unless the account asks for more
     for (std::string_view bad : {R"({"preset":"neon"})", R"({"font_scale":3})", R"({"font_scale":true})", R"({"lang":"xx"})",
                                  R"({"accent_hex":"red"})", R"({"nav_order":["chat","../etc"]})", R"({"nav_order":"chat"})",
-                                 R"({"tour_done":"yes"})", R"({"nope":1})", R"({"motion":"fast"})", R"({"density":"tiny"})"}) {
+                                 R"({"tour_done":"yes"})", R"({"advanced":1})", R"({"nope":1})", R"({"motion":"fast"})", R"({"density":"tiny"})"}) {
         CHECK_EQ(std::format("{} {}", bad, am::clean_prefs(Json::parse(bad).value()).has_value()), std::format("{} false", bad));
     }
     CHECK(!am::clean_prefs(Json::object({{"whatsnew_seen", std::string(40, 'x')}})).has_value());

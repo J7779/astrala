@@ -32,6 +32,7 @@
 #include "astrala/crypto/hash.hpp"
 #include "astrala/db/database.hpp"
 #include "astrala/db/json.hpp"
+#include "astrala/feat_localmodels/llama_env.hpp"
 #include "astrala/netclient/url.hpp"
 #include "astrala/platform/paths.hpp"
 #include "astrala/proc/process.hpp"
@@ -330,6 +331,7 @@ std::optional<std::string> Engines::llama_version(const std::vector<std::string>
     sp.argv = command;
     sp.argv.push_back("--version");
     sp.env = proc::Environment::engine();
+    feat_localmodels::isolate_llama_config(sp.env, svc_.paths().runtime);
     sp.cwd = svc_.paths().root;
     auto r = proc::run_capture(std::move(sp), proc::CaptureLimits{.timeout = std::chrono::seconds(20)});
     if (!r || r->timed_out) return std::nullopt;

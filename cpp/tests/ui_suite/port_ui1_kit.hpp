@@ -139,7 +139,9 @@ struct Api {
 
 class ServerMode {
 public:
-    ServerMode(std::string_view name, const Json& providers, Json settings = Json::object()) {
+    ServerMode(std::string_view name, const Json& providers, Json settings = Json::object(),
+               AccountMode accounts = AccountMode::advanced)
+        : accounts_(accounts) {
         Json s = Json::object({{"default_model", kFake}});
         for (const auto& [k, v] : settings.members()) s.set(k, v);
         data_ = make_data(name, s, providers);
@@ -158,6 +160,7 @@ public:
             return false;
         }
         srv_ = std::make_unique<Server>(data_, std::vector<std::string>{"--config", toml_.string()}, engines_env(data_), port_);
+        srv_->set_accounts(accounts_);
         if (!srv_->start()) return false;
         if (!login("admin@example.com", kAdminPw, admin)) return false;
         const std::pair<const char*, const char*> roles[] = {{"builder", "builder"}, {"builder-b", "builder"}, {"user-a", "user"}, {"user-b", "user"}};
@@ -188,6 +191,7 @@ public:
 private:
     fs::path data_, toml_;
     std::uint16_t port_ = 0;
+    AccountMode accounts_;
     std::unique_ptr<Server> srv_;
 };
 

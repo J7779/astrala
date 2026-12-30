@@ -1,6 +1,7 @@
-/* Settings → Memory & performance and the Arena (package modelsx) */
+/* The Models page (js/pages/models/), Settings → Memory & performance and the Arena (package modelsx) */
+
 .mx-sec .tabs { flex-wrap: wrap; }
-.mx-pane { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.mx-pane { display: flex; flex-direction: column; gap: 16px; min-width: 0; overflow-wrap: anywhere; }   /* long folder paths wrap */
 .mx-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--shape-l, 16px);
   border: 1px solid var(--outline-variant, rgba(127, 127, 127, .3)); background: var(--surface-low, transparent); min-width: 0; }
 .mx-card > h4 { margin: 0; }
@@ -55,7 +56,22 @@
 .mx-arena-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .mx-hist { display: flex; gap: 8px; align-items: center; font-size: 13px; }
 .mx-hist .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+/* Models page */
+.mp-find { display: flex; gap: 12px; align-items: center; }
+.mp-find .search { min-width: 0; }
+.mp-find .search:focus-within, .hub-bar .search:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.mp-rec { display: flex; flex-direction: column; gap: 2px; padding: 4px; }
+.mp-rec .section-title:not(:first-child) { margin-top: 8px; }
+.mp-pick .grow { display: flex; flex-direction: column; gap: 2px; }
+.hub-row.mp-pick.on .muted { color: inherit; }
+.mp-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.mp-more > summary { cursor: pointer; padding: 6px 0; font: 500 .875rem/1.4 var(--font); color: var(--primary); }
+.mp-more[open] > summary { margin-bottom: 6px; }
+.mp-line { overflow-wrap: anywhere; margin-top: 8px; }
+.mx-more { align-self: flex-start; }
 @media (max-width: 700px) {
+  .mp-find { flex-wrap: wrap; } .mp-find .search { flex-basis: 100%; } .mp-find .btn { flex: 1; }
+  :root:not([data-mode="advanced"]) .mp-head { flex-wrap: nowrap; align-items: flex-start; } :root:not([data-mode="advanced"]) .mp-head > .grow { flex-basis: 0; }
   .mx-sides, .mx-arena-foot { grid-template-columns: 1fr; }
   .mx-note { grid-template-columns: auto 1fr; }
   .mx-note input { grid-column: 1 / -1; }

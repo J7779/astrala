@@ -15,6 +15,7 @@
 #include "astrala/db/database.hpp"
 #include "astrala/feat_agent/studio.hpp"
 #include "astrala/feat_agent/tools.hpp"
+#include "astrala/feat_providers/modelinfo.hpp"   // is_reasoning_setting (header only)
 #include "astrala/textlib/regex.hpp"
 #include "internal.hpp"
 #include "service.hpp"
@@ -60,7 +61,7 @@ Json clean_settings(const Json& raw) {
         const Json& v = raw[k];
         if (v.is_null() || (v.is_string() && v.str().empty())) continue;
         if (k == "reasoning") {
-            if (v.is_string() && (v.str() == "off" || v.str() == "low" || v.str() == "high" || v.str() == "xhigh"))
+            if (v.is_string() && feat_providers::is_reasoning_setting(v.str()))
                 out.set(k, v);
         } else if (k == "top_k" || k == "max_tokens" || k == "max_steps") {
             if (auto i = detail::py_int(v)) out.set(k, *i);

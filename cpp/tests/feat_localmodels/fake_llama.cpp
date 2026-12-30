@@ -161,10 +161,27 @@ int main(int argc, char** argv) {
 #else
     ::signal(SIGPIPE, SIG_IGN);
 #endif
+#if !ASTRALA_WINDOWS
+    {   // As llama.cpp b13805 does on every start: the config file of older builds is moved to the new folder.
+        const char* xdg = std::getenv("XDG_CONFIG_HOME");
+        const char* home = std::getenv("HOME");
+        const stdfs::path config = xdg != nullptr && *xdg != '\0' ? stdfs::path(xdg) : stdfs::path(home != nullptr ? home : "") / ".config";
+        std::error_code ec;
+        if (stdfs::exists(config / "llama.cpp" / "config.ini", ec)) {
+            stdfs::create_directories(config / "llama", ec);
+            stdfs::rename(config / "llama.cpp" / "config.ini", config / "llama" / "config.ini", ec);
+        }
+    }
+#endif
     if (has("--help")) {
         std::fputs("----- common params -----\n"
                    "-c,    --ctx-size N                     size of the prompt context\n"
                    "-np,   --parallel N                     number of parallel sequences\n"
+                   "--kv-unified-per-slot N                 context limit per parallel slot\n"
+                   "-kvu,  --kv-unified, -no-kvu, --no-kv-unified\n"
+                   "                                        use single unified KV buffer\n"
+                   "--kv-unified-preempt, --no-kv-unified-preempt\n"
+                   "                                        pause the newest request when the KV cache is full\n"
                    "--mlock                                  force system to keep model in RAM\n"
                    "--mmproj FILE                            path to a multimodal projector file\n"
                    "-m,    --model FNAME                     model path\n"
@@ -189,7 +206,10 @@ int main(int argc, char** argv) {
     const std::string alias = arg("--alias");
     bool alias_given = false;   // Python: arg("--alias") is None when absent
     for (std::size_t i = 1; i + 1 < g_argv.size(); ++i) alias_given = alias_given || g_argv[i] == "--alias";
-    const long long ctx = std::atoll(arg("--ctx-size", "4096").c_str());
+    // As llama-server: /props reports what one slot may use.
+    long long ctx = std::atoll(arg("--ctx-size", "4096").c_str());
+    if (has("--kv-unified-per-slot")) ctx = std::min(ctx, std::atoll(arg("--kv-unified-per-slot").c_str()));
+    const long long slots = std::atoll(arg("--parallel", "4").c_str());
     Json args = Json::array();
     for (std::size_t i = 1; i < g_argv.size(); ++i) args.mutable_items()->push_back(Json(g_argv[i]));
     say("fake llama-server model=" + model + " mode=" + mode + " argv=" + dumps(args));
@@ -255,7 +275,7 @@ int main(int argc, char** argv) {
             if (q.target == "/props")
                 return reply(c, 200, Json::object({{"default_generation_settings", Json::object({{"n_ctx", ctx}})},
                                                    {"model_alias", alias_given ? Json(alias) : Json()},
-                                                   {"modalities", Json::object({{"vision", vision}})}}));
+                                                   {"total_slots", slots}, {"modalities", Json::object({{"vision", vision}})}}));
             return reply(c, 404, error_body(404, "File Not Found"));
         }
         if (q.method != "POST") return reply(c, 404, error_body(404, "File Not Found"));

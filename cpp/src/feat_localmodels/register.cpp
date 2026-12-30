@@ -20,6 +20,7 @@
 #include "astrala/app/feature.hpp"
 #include "astrala/app/policy.hpp"
 #include "astrala/app/services.hpp"
+#include "astrala/feat_agent/subagents.hpp"
 #include "astrala/feat_localmodels/localmodels.hpp"
 #include "astrala/feat_providers/manager.hpp"
 #include "astrala/feat_providers/scheduler.hpp"
@@ -130,6 +131,14 @@ Status install(app::Routes& routes, app::Services& svc) {
     lm->llama_runtime.root = p.root;
     lm->llama_runtime.runtime = p.runtime;
     lm->llama_runtime.logs = p.logs;
+    const double budget = svc.config().scheduler.memory_budget_gb;
+    lm->llama_runtime.subagent_room = [settings, budget]() -> LlamaRuntimeConfig::SubagentRoom {
+        const Json s = settings->settings();
+        const auto limits = feat_agent::subagent_limits(s);
+        // With a memory budget the estimate of one model decides what else stays loaded: no memory beyond it.
+        if (limits.parallel == 1 || !s["subagents_enabled"].truthy() || s["memory_budget_gb"].double_or(0) > 0 || budget > 0) return {};
+        return {limits.most(), limits.context > 0 ? limits.context : 64'000, limits.parallel > 0 ? 1'048'576 : 524'288};
+    };
     lm->llama_runtime.guardian = env_or_empty("ASTRALA_NO_GUARDIAN").empty();
     // llamacpp.py LlamaCppProvider(): reaps servers a crashed or killed Astrala left behind.
     lm->llamacpp = std::make_shared<LlamaCppProvider>(lm->presets, lm->llama_runtime);

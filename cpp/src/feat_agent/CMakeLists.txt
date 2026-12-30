@@ -1,5 +1,5 @@
 astrala_library(feat_agent
-  SOURCES register.cpp routes.cpp util.cpp guard.cpp tools.cpp websearch.cpp studio.cpp support.cpp loop.cpp adapters.cpp integrations.cpp
+  SOURCES register.cpp routes.cpp util.cpp guard.cpp tools.cpp websearch.cpp studio.cpp support.cpp subagents.cpp loop.cpp adapters.cpp integrations.cpp
   DEPS app crypto netclient textlib proc db docs helperkit_net)
 target_include_directories(astrala_feat_agent PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 # Optional neighbours: when their libraries are in the build, their stores back the agent's seams.
@@ -27,6 +27,7 @@ astrala_test(feat_agent SOURCES
   ${CMAKE_SOURCE_DIR}/tests/feat_agent/hold_test.cpp
   ${CMAKE_SOURCE_DIR}/tests/feat_agent/seams_test.cpp
   ${CMAKE_SOURCE_DIR}/tests/feat_agent/via_test.cpp
+  ${CMAKE_SOURCE_DIR}/tests/feat_agent/subagents_test.cpp
   ${CMAKE_SOURCE_DIR}/tests/feat_agent/flows_test.cpp
   ${CMAKE_SOURCE_DIR}/tests/feat_agent/topics_ported_test.cpp
   ${CMAKE_SOURCE_DIR}/tests/feat_agent/chatcore_agent_ported_test.cpp

@@ -150,6 +150,8 @@ Json default_settings(std::string_view workspace) {
         {"max_steps", 30},
         {"load_rules", true},
         {"subagents_enabled", true},
+        {"subagent_parallel", 0},             // subagents at once: 0 = as many as fit in memory, 1 = one at a time (C++ only)
+        {"subagent_context", 0},              // tokens for each while several run: 0 = automatic (C++ only)
         {"auto_compact", true},
         {"compact_threshold", 0.85},
         {"redact_exports", false},

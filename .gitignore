@@ -3,7 +3,7 @@ __pycache__/
 *.pyc
 data/
 workspace/
-models/
+/models/
 .DS_Store
 .backup/
 .scratch/

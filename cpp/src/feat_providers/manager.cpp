@@ -87,6 +87,7 @@ struct Slot {
     std::optional<std::int64_t> context;
     std::string state = "loading";   // loading | downloading | ready | unloading | error
     int active = 0;
+    int active_shared = 0;           // those of `active` that run in reserved parts of the context pool
     double last_used = 0;
     std::optional<double> loaded_at;
     std::int64_t est_bytes = 0;
@@ -102,6 +103,7 @@ struct Waiter {
     double t0 = 0;
     bool wants_notices = false;
     bool preload = false, polite = false;
+    bool shared = false;             // StreamOptions::shared_context
     std::string told;
     St st = St::pending;
     std::shared_ptr<Slot> slot;
@@ -295,6 +297,7 @@ struct ProviderManager::Core {
         const double t = now();
         if (!w->preload) {
             ++s->active;
+            if (w->shared) ++s->active_shared;
             ++generating;
             ++user_active[w->user];
             for (auto& h : holds)
@@ -303,6 +306,13 @@ struct ProviderManager::Core {
         s->last_used = last_used = t;
         w->st = Waiter::St::granted;
         w->slot = s;
+    }
+    // May `w` start on the ready slot now? Requests with a reserved part of the context pool run side by side; an
+    // ordinary one may use a whole conversation's context, so it only joins them where the limit leaves room for one more.
+    bool has_room(const Waiter& w, const Slot& s) const {
+        const int limit = limit_for(s.model_id), ordinary = s.active - s.active_shared;
+        if (w.shared || s.active_shared == 0) return ordinary < limit;
+        return ordinary < limit - 1;
     }
     void fail_waiters(std::string_view mid, const std::string& message) {
         for (const auto& w : std::vector(queue)) {
@@ -328,6 +338,7 @@ struct ProviderManager::Core {
 void ProviderManager::Core::pump() {
     const double t = now();
     std::set<std::string, std::less<>> barrier;
+    std::set<std::string, std::less<>> turn;   // an ordinary request waits here: nothing shared starts before it
     const int cap = opts.limits.per_user_concurrent;
     for (const auto& w : std::vector(queue)) {
         if (w->st != Waiter::St::pending) {
@@ -354,8 +365,12 @@ void ProviderManager::Core::pump() {
                 }
                 continue;
             }
-            if (w->preload || s->active < limit_for(m)) grant(w, s);
-            else tell(*w, queued(*w, "the model is busy"));
+            if (w->preload || (has_room(*w, *s) && !(w->shared && turn.contains(m)))) {
+                grant(w, s);
+            } else {
+                if (!w->shared) turn.insert(m);
+                tell(*w, queued(*w, "the model is busy"));
+            }
             continue;
         }
         if (s && (s->state == "loading" || s->state == "downloading" || s->state == "unloading")) {
@@ -531,12 +546,13 @@ namespace {
 class LeaseImpl final : public app::Lease {
 public:
     LeaseImpl(std::shared_ptr<ProviderManager::Core> core, std::shared_ptr<Slot> slot, std::string user,
-              std::optional<std::int64_t> context, bool counted, double waited)
-        : core_(std::move(core)), slot_(std::move(slot)), user_(std::move(user)), context_(context), counted_(counted), waited_(waited) {}
+              std::optional<std::int64_t> context, bool counted, bool shared, double waited)
+        : core_(std::move(core)), slot_(std::move(slot)), user_(std::move(user)), context_(context), counted_(counted), shared_(shared), waited_(waited) {}
     ~LeaseImpl() override {
         std::lock_guard lock(core_->mu);
         if (counted_) {
             slot_->active = std::max(0, slot_->active - 1);
+            if (shared_) slot_->active_shared = std::max(0, slot_->active_shared - 1);
             core_->generating = std::max(0, core_->generating - 1);
             auto& n = core_->user_active[user_];
             n = std::max(0, n - 1);
@@ -553,7 +569,7 @@ private:
     std::shared_ptr<Slot> slot_;
     std::string user_;
     std::optional<std::int64_t> context_;
-    bool counted_;
+    bool counted_, shared_;
     double waited_;
 };
 
@@ -879,6 +895,7 @@ Result<std::unique_ptr<app::Lease>> ProviderManager::acquire(std::string_view mo
     w->context = options.context && *options.context != 0 ? options.context : std::nullopt;
     w->t0 = core_->now();
     w->wants_notices = static_cast<bool>(options.on_wait);
+    w->shared = options.shared_context;
     core_->queue.push_back(w);
     core_->errors.erase(w->model_id);
     core_->asleep.erase(w->model_id);
@@ -903,7 +920,7 @@ Result<std::unique_ptr<app::Lease>> ProviderManager::acquire(std::string_view mo
     }
     switch (w->st) {
     case Waiter::St::granted: {
-        auto lease = std::make_unique<LeaseImpl>(core_, w->slot, w->user, w->context, !w->preload, core_->now() - w->t0);
+        auto lease = std::make_unique<LeaseImpl>(core_, w->slot, w->user, w->context, !w->preload, w->shared, core_->now() - w->t0);
         if (stop.stop_requested()) {
             lock.unlock();
             lease.reset();   // released: the generation never starts

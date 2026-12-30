@@ -1,4 +1,4 @@
-/* #/api page: keys, usage, request log, connect snippets */
+/* #/api page (static/js/pages/api.js and api/): keys, usage, request log, connect snippets */
 .api-page .tabs { margin-bottom: 16px; }
 .api-body { display: flex; flex-direction: column; gap: 12px; }
 .api-toolbar { align-items: center; }
@@ -16,6 +16,9 @@
 .api-form input[type=text], .api-form input[type=number] { width: 100%; }
 .api-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .api-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.api-more > summary { cursor: pointer; color: var(--on-surface-variant); font-size: .875rem; }
+.api-more[open] > summary { margin-bottom: 12px; }
+.api-section .input.dense { max-width: 100%; width: auto; }
 .api-secret { display: block; padding: 12px; word-break: break-all; user-select: all; font-size: 13px; }
 .api-bars { display: flex; flex-direction: column; gap: 4px; }
 .api-bar-row { display: grid; grid-template-columns: minmax(80px, 200px) 1fr 64px; align-items: center; gap: 8px; font-size: 13px; }

@@ -27,6 +27,17 @@ using detail::py_strip;
 
 namespace {
 
+// How many subagents fit at the same time in the loaded model's context pool; null when no local model is ready.
+Json subagent_room(app::Services& svc) {
+    const std::string model = svc.models().resolve("");
+    const auto sep = model.find("::");
+    const auto provider = sep == std::string::npos ? nullptr : svc.models().provider(model.substr(0, sep));
+    const auto pool = provider ? provider->context_pool(model.substr(sep + 2)) : std::nullopt;
+    if (!pool) return {};
+    return Json::object({{"tokens", pool->tokens}, {"fits", subagent_capacity(*pool, 0, subagent_limits(svc.settings().settings()))}});
+}
+
+
 constexpr std::string_view kSkipDirs[] = {".git", "node_modules", ".venv", "venv", "__pycache__", ".cache", "Library", ".Trash"};
 constexpr std::size_t kFilesSeenCap = 20000;
 
@@ -256,7 +267,7 @@ Status install_routes(app::Routes& r, app::Services& /*svc*/) {
 
     if (auto s = r.get("/api/subagents", [](Context& ctx) -> HandlerResult {
             return json(Json::object({{"subagents", ctx.services().settings().config()["subagents"]},
-                                      {"defaults", default_subagents()}}));
+                                      {"defaults", default_subagents()}, {"room", subagent_room(ctx.services())}}));
         }); !s) return s;
 
     if (auto s = r.put("/api/subagents", [](Context& ctx) -> HandlerResult {

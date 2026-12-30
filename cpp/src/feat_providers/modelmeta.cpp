@@ -1,6 +1,7 @@
 // Ports astrala/modelmeta.py (ModelMeta: _static, info, refresh, observe, default_context, context_payload,
 // reasoning_known, public). GGUF / MLX-folder sources come from providers implementing ModelInfoSource (WP-05, WP-25).
 #include <algorithm>
+#include <cmath>
 #include <format>
 
 #include "astrala/feat_providers/manager.hpp"
@@ -87,14 +88,17 @@ std::optional<std::int64_t> ModelMeta::default_context(std::string_view model_id
     if (auto* ps = manager_.presets()) v = ps->effective(model_id);
     std::int64_t n = 0;
     if (pid == "llamacpp") {
-        if (auto it = v.find("ctx-size"); it != v.end() && digits_positive(it->second, n)) return n;
-        return info.context_max;
+        const auto it = v.find("ctx-size");
+        if (it != v.end() && digits_positive(it->second, n)) return n;
+        if (it != v.end() && it->second == "0") return info.context_max;   // asked for: the trained context
+        return default_context_max(info);
     }
     if (auto it = v.find("astrala-context"); it != v.end() && digits_positive(it->second, n)) return n;
     if (info.context_default && *info.context_default != 0) return info.context_default;
     const auto p = manager_.provider(pid);
     if (p) {
         if (auto c = p->context_size(name); c && *c != 0) return c;
+        if (p->managed()) return default_context_max(info);   // runs in this machine's memory
     }
     return info.context_max;
 }
@@ -119,6 +123,9 @@ Json ModelMeta::context_payload(std::string_view model_id, std::optional<std::in
         if (!n || *n == 0) return Json();
         return opt(estimate_context_memory(inf, *n, kv_bits));
     };
+    // The cost of 1000 more tokens at the current size: windowed layers stop growing, so it is less than the first 1000.
+    const auto now = current && *current >= 1000 ? estimate_context_memory(inf, *current, kv_bits) : std::nullopt;
+    const Json per_1k = now ? Json(static_cast<long long>(std::llround(static_cast<double>(*now) / static_cast<double>(*current) * 1000.0))) : est(1000);
     const std::string kind = p ? std::string(p->kind()) : std::string();
     const std::string applies = kind == "llamacpp" ? "reload" : kind == "ollama" ? "request" : kind == "lmstudio" ? "reload" : "limit";
     const std::string note = applies == "reload"    ? "The model restarts with the new size; the conversation is kept."
@@ -127,7 +134,7 @@ Json ModelMeta::context_payload(std::string_view model_id, std::optional<std::in
     return Json::object({{"current", opt(current)}, {"default", opt(def)}, {"max", opt(inf.context_max)},
                          {"min", static_cast<long long>(kMinContext)},
                          {"override", override_ && *override_ != 0 ? opt(override_) : Json()}, {"loaded", opt(loaded)},
-                         {"memory_bytes", est(current)}, {"memory_bytes_max", est(inf.context_max)}, {"bytes_per_1k", est(1000)},
+                         {"memory_bytes", est(current)}, {"memory_bytes_max", est(inf.context_max)}, {"bytes_per_1k", per_1k},
                          {"applies", applies}, {"note", note}});
 }
 

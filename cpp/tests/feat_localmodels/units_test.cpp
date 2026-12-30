@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <set>
 
+#include "astrala/feat_providers/modelinfo.hpp"
 #include "astrala/feat_localmodels/gguf.hpp"
 #include "astrala/feat_localmodels/library.hpp"
 #include "astrala/feat_localmodels/modelsafety.hpp"
@@ -259,6 +260,15 @@ TEST(presets_llama_args_blocked_unknown_and_flags) {
     CHECK_EQ(w2.size(), 1u);
 }
 
+TEST(presets_block_paths_and_sockets) {   // llama.cpp options that write to a folder or open a socket
+    auto d = scratch("p_blocked");
+    Presets p(d / "m.ini");
+    REQUIRE(p.set_text("[m]\nmodel = /m.gguf\ncache-disk = /tmp/x\nkv-offload-dir = /tmp/x\nservice-sock = /tmp/x.sock\nslot-save-path = /tmp/x\n"));
+    auto [args, warnings] = p.llama_args("m", {});
+    CHECK_EQ(args, (std::vector<std::string>{"--model", "/m.gguf"}));
+    CHECK_EQ(warnings.size(), 4u);
+}
+
 TEST(presets_ids_and_values) {
     CHECK_EQ(section_for("llamacpp::org/m:Q4"), std::string("org/m:Q4"));
     CHECK_EQ(section_for("mlx::org/m"), std::string("mlx:org/m"));
@@ -482,6 +492,31 @@ TEST(classify_cases) {
     CHECK_EQ(std::string(cls({"model.safetensors"}, nullptr, {}, {}, {}, "BAAI/bge-reranker-v2")["task"].str()), std::string("reranker"));
     Json audio = Json::object({{"audio_config", Json::object()}, {"quantization", Json(1)}});
     CHECK(cls({"config.json", "model.safetensors"}, &audio, {}, {}, {}, "mlx-community/Qwen2-Audio")["audio"].truthy());
+}
+
+TEST(reasoning_options_of_the_startup_form) {   // the form's list and the shared list of settings stay the same
+    bool found = false;
+    for (const auto& group : form_for("llamacpp::x").items())
+        for (const auto& f : group["fields"].items()) {
+            if (f["key"].string_or("") != "astrala-reasoning") continue;
+            found = true;
+            REQUIRE(f["options"].size() == feat_providers::kReasoningSettings.size() + 1);
+            for (std::size_t i = 0; i < feat_providers::kReasoningSettings.size(); ++i)
+                CHECK_EQ(f["options"][i + 1].str(), std::string(feat_providers::kReasoningSettings[i]));
+        }
+    CHECK(found);
+}
+
+TEST(gguf_companions) {   // the file names of the official and community Muse Glimmer 1.5 repos
+    CHECK_EQ(gguf_role("dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"), std::string("draft"));
+    CHECK_EQ(gguf_role("dflash/dflash-Muse-Glimmer-1.5-30B-BF16.gguf"), std::string("draft"));
+    CHECK_EQ(gguf_role("mmproj-Muse-Glimmer-1.5-30B-INT4.gguf"), std::string("mmproj"));
+    CHECK_EQ(gguf_role("Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"), std::string("model"));
+    for (const char* f : {"eagle3-x-Q8_0.gguf", "dspark-x-Q8_0.gguf"}) CHECK_EQ(gguf_role(f), std::string("draft"));
+    CHECK(is_companion_drafter("Some-Model-DFlash-Q8_0.gguf") && !is_companion_drafter("mtp-x-Q4_K_M.gguf"));
+    CHECK_EQ(gguf_quant("Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"), std::string("Q4_K"));
+    CHECK_EQ(gguf_quant("Muse-Glimmer-1.5-30B-NVFP4.gguf"), std::string("NVFP4"));
+    CHECK_EQ(std::string(cls({"dflash-x-Q8_0.gguf", "mmproj-x.gguf"})["type"].str()), std::string("unsupported"));
 }
 
 TEST(gguf_names) {

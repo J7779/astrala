@@ -1,7 +1,7 @@
 // Arena (package modelsx): one prompt to two models picked at random from the user's pool, answered one after the
 // other (sequential loading), names hidden until the vote (left / right / tie / both bad), personal Elo leaderboard
-// and history. The server picks the pair and streams the answers without model ids (astrala/features/modelsx.py).
-// Mounted by Settings → Memory & performance → Arena (a dialog) until the lead links it from the Compare page.
+// and history. The server picks the pair and streams the answers without model ids (cpp/src/feat_modelsx).
+// Mounted in a dialog by Settings → Memory & performance → Arena; hide() stops a battle when that dialog closes.
 
 import { h, icon, api, stream, put, loadCss, dateTime } from '../core.js';
 import { toast, toastError, emptyState } from '../ui.js';

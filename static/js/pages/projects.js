@@ -1,24 +1,29 @@
 // Projects page (#/projects, #/projects/<id>): a project groups chats and carries instructions, defaults (model, agent,
 // permission mode), knowledge bases and, for administrators, a working directory. Backend: astrala/features/workspace.py.
+// Simple mode asks for a name, a folder and instructions, and shows a default only when it is set.
 
-import { h, icon, api, S, put, loadCss, uid, ago, shortModel, emit } from '../core.js';
+import { h, icon, api, S, on, put, loadCss, uid, ago, shortModel, emit } from '../core.js';
 import { toast, toastError, confirmDialog, dialog, field, select, emptyState } from '../ui.js';
+import { isAdvanced } from '../mode.js';
 import { go } from '../app.js';
 
-let root; let box; let canCwd = false;
+let box; let canCwd = false; let open = ''; let seq = 0;   // open: the project on screen ('' = the list)
 const ICONS = ['folder', 'code', 'science', 'school', 'lightbulb', 'planet', 'travel_explore', 'edit_note', 'database', 'rocket_launch', 'palette', 'experiment'];
 
 export async function mount(el) {
-  root = el;
   loadCss('/static/css/projects.css');
   box = h('div.page-inner.pj-page');
-  put(root, h('div.page-scroll', box));
+  put(el, h('div.page-scroll', box));
+  on('mode', () => { if (S.page === 'projects') show([open]); });
 }
 
 export async function show(params = []) {
-  if (params[0]) await showProject(params[0]);
+  open = params[0] || '';
+  if (open) await showProject(open);
   else await showList();
 }
+
+export function hide() { seq += 1; }   // answers still on their way are dropped
 
 function swatch(p, big = false) {
   return h('span.pj-icon' + (big ? '.big' : ''), { style: p.color ? { background: p.color, color: '#fff' } : {} }, icon(p.icon || 'folder'));
@@ -26,13 +31,15 @@ function swatch(p, big = false) {
 
 // ------------------------------------------------------------------ list
 async function showList() {
+  const mine = ++seq;
   let data;
-  try { data = await api('/api/workspace/projects'); } catch (e) { toastError(e); return; }
+  try { data = await api('/api/workspace/projects'); } catch (e) { if (mine === seq) toastError(e); return; }
+  if (mine !== seq) return;
   canCwd = !!data.can_set_cwd;
   box.textContent = '';
   const grid = h('div.pj-grid');
   put(box, h('header.page-head', h('div.grow', h('h1.headline', 'Projects'),
-    h('p.body-m.muted', 'Group chats with shared instructions, defaults, knowledge, memory, skills and commands.')),
+    h('p.body-m.muted', isAdvanced() ? 'Group chats with shared instructions, defaults, knowledge, memory, skills and commands.' : 'Keep related chats together, with a shared folder and instructions.')),
   h('button.btn.filled#pj-new', { onclick: () => editProject(null) }, icon('add'), 'New project')), grid);
   if (!data.projects.length) {
     put(grid, emptyState('folder_open', 'No projects yet', 'Create one to keep related chats, instructions and memory together.',
@@ -51,18 +58,22 @@ async function showList() {
 
 // ------------------------------------------------------------------ one project
 async function showProject(pid) {
+  const mine = ++seq;
   let p;
-  try { p = await api(`/api/workspace/projects/${encodeURIComponent(pid)}`); } catch (e) { toastError(e); go('/projects'); return; }
+  try { p = await api(`/api/workspace/projects/${encodeURIComponent(pid)}`); } catch (e) { if (mine === seq) { toastError(e); go('/projects'); } return; }
   try { canCwd = !!(await api('/api/workspace/projects')).can_set_cwd; } catch {}
+  if (mine !== seq) return;
+  const adv = isAdvanced();
   box.textContent = '';
   const agent = p.default_agent ? (S.agents.find((a) => a.id === p.default_agent) || { name: p.default_agent }) : null;
-  const facts = h('div.pj-facts',
-    fact('tune', 'Permission mode', p.default_mode ? p.default_mode[0].toUpperCase() + p.default_mode.slice(1) : 'App default'),
-    fact('deployed_code', 'Model', p.default_model ? shortModel(p.default_model) : 'App default'),
-    fact('smart_toy', 'Agent', agent ? agent.name : 'Astrala'),
-    fact('folder', 'Working directory', p.cwd || (canCwd ? 'App default' : 'Not available (set by an administrator)')),
-    fact('menu_book', 'Knowledge bases', p.knowledge.length ? String(p.knowledge.length) : 'None'),
-    fact('neurology', 'Memory, skills, commands', `${p.memories} · ${p.skills} · ${p.commands}`));
+  const extras = p.memories + p.skills + p.commands;
+  // [shown in Simple mode, icon, label, value]: a default that is set always shows
+  const facts = [[p.default_mode, 'tune', 'Permission mode', p.default_mode ? p.default_mode[0].toUpperCase() + p.default_mode.slice(1) : 'App default'],
+    [p.default_model, 'deployed_code', 'Model', p.default_model ? shortModel(p.default_model) : 'App default'],
+    [agent, 'smart_toy', 'Agent', agent ? agent.name : 'Astrala'],
+    [p.cwd, 'folder', adv ? 'Working directory' : 'Folder', p.cwd || (canCwd ? 'App default' : 'Not available (set by an administrator)')],
+    [p.knowledge.length, 'menu_book', 'Knowledge bases', p.knowledge.length ? String(p.knowledge.length) : 'None'],
+    [extras, 'neurology', 'Memory, skills, commands', `${p.memories} · ${p.skills} · ${p.commands}`]].filter((f) => adv || f[0]).map(([, ...f]) => fact(...f));
   const chats = h('div.pj-chats');
   if (!p.chat_list.length) put(chats, h('div.body-s.muted.pj-empty', 'No chats in this project yet.'));
   for (const c of p.chat_list) {
@@ -81,10 +92,10 @@ async function showProject(pid) {
       h('div.pj-actions',
         h('button.btn.filled#pj-newchat', { onclick: () => newChatIn(p) }, icon('chat'), 'New chat'),
         h('button.btn.tonal#pj-edit', { onclick: () => editProject(p) }, icon('edit'), 'Edit'),
-        h('button.btn.text', { onclick: () => { sessionStorage.setItem('astrala.ws.scope', p.id); import('../settings.js').then((m) => m.openSettings('memory')); } },
-          icon('neurology'), 'Memory and skills'),
+        adv || extras ? h('button.btn.text', { onclick: () => { sessionStorage.setItem('astrala.ws.scope', p.id); import('../settings.js').then((m) => m.openSettings('memory')); } },
+          icon('neurology'), 'Memory and skills') : null,
         h('button.icon-btn#pj-delete', { title: 'Delete project', 'aria-label': 'Delete project', onclick: () => deleteProject(p) }, icon('delete')))),
-    facts,
+    facts.length ? h('div.pj-facts', facts) : null,
     p.instructions ? h('section.pj-section', h('div.section-title', icon('article', 's16'), 'Instructions'), h('pre.pj-instr', p.instructions)) : null,
     h('section.pj-section', h('div.section-title', icon('forum', 's16'), `Chats (${p.chat_list.length})`), chats));
 }
@@ -121,11 +132,18 @@ function kbOptions() {
   return out;
 }
 
+/** What a folded “More options” already holds, so that nothing acts unseen. */
+function setExtras(v) {
+  const a = v.default_agent && ((S.agents || []).find((x) => x.id === v.default_agent) || { name: v.default_agent });
+  const set = [v.default_model ? shortModel(v.default_model) : '', a ? a.name : '', v.knowledge.length ? `${v.knowledge.length} knowledge base${v.knowledge.length === 1 ? '' : 's'}` : ''].filter(Boolean);
+  return set.length ? h('span.body-s.muted', set.join(' · ')) : null;
+}
+
 function editProject(p) {
   const v = p ? { ...p, knowledge: [...(p.knowledge || [])] } : { name: '', description: '', icon: 'folder', color: '', cwd: '', instructions: '',
     default_model: '', default_agent: '', default_mode: '', knowledge: [] };
-  const name = h('input#pj-f-name', { value: v.name, maxlength: 80, placeholder: 'Website redesign', 'aria-label': 'Name' });
-  const desc = h('input', { value: v.description, maxlength: 500, placeholder: 'What this project is about', 'aria-label': 'Description' });
+  const name = h('input#pj-f-name', { type: 'text', value: v.name, maxlength: 80, placeholder: 'Website redesign', 'aria-label': 'Name' });
+  const desc = h('input', { type: 'text', value: v.description, maxlength: 500, placeholder: 'What this project is about', 'aria-label': 'Description' });
   let iconV = v.icon || 'folder';
   const icons = h('div.pj-iconpick', { role: 'radiogroup', 'aria-label': 'Icon' });
   const drawIcons = () => { icons.textContent = ''; for (const n of ICONS) put(icons, h('button.icon-btn' + (n === iconV ? '.on' : ''), { type: 'button', role: 'radio', 'aria-checked': n === iconV, title: n, onclick: () => { iconV = n; drawIcons(); } }, icon(n))); };
@@ -133,8 +151,8 @@ function editProject(p) {
   const color = h('input', { type: 'color', value: v.color || '#5847c8', 'aria-label': 'Colour' });
   let useColor = !!v.color;
   const colorOn = h('input', { type: 'checkbox', checked: useColor, 'aria-label': 'Use a colour', onchange: (e) => { useColor = e.target.checked; } });
-  const cwd = h('input#pj-f-cwd', { value: v.cwd || '', placeholder: '/Users/me/code/project', 'aria-label': 'Working directory' });
-  const instr = h('textarea#pj-f-instr', { rows: 6, value: v.instructions, placeholder: 'Rules for every chat in this project (added to the system prompt, after AGENTS.md / CLAUDE.md from the working directory).', 'aria-label': 'Instructions' });
+  const cwd = h('input#pj-f-cwd', { type: 'text', value: v.cwd || '', placeholder: '/Users/me/code/project', 'aria-label': 'Working directory' });
+  const instr = h('textarea#pj-f-instr', { rows: 6, value: v.instructions, placeholder: isAdvanced() ? 'Rules for every chat in this project (added to the system prompt, after AGENTS.md / CLAUDE.md from the working directory).' : 'What the model should know or do in every chat of this project.', 'aria-label': 'Instructions' });
   instr.value = v.instructions || '';
   const models = [{ value: '', label: 'App default' }, ...(S.models || []).filter((m) => !m.embedding).map((m) => ({ value: m.id, label: shortModel(m.id) }))];
   if (v.default_model && !models.some((m) => m.value === v.default_model)) models.push({ value: v.default_model, label: shortModel(v.default_model) });
@@ -147,13 +165,16 @@ function editProject(p) {
     v.knowledge = v.knowledge.filter((x) => !(x.agent_id === k.agent_id && x.kb_id === k.kb_id));
     if (e.target.checked) v.knowledge.push({ agent_id: k.agent_id, kb_id: k.kb_id });
   } }), k.label))) : h('div.body-s.muted', 'No knowledge bases you can use. Create one in an agent first.');
-  const body = h('div.col.gap12.pj-form',
-    field('Name', name), field('Description', desc),
-    field('Icon', icons), h('label.pj-color', colorOn, 'Colour', color),
-    canCwd ? field('Working directory', cwd, 'A folder on the server for file tools, AGENTS.md / CLAUDE.md and .astrala/commands and skills. Administrators only.') : null,
-    field('Instructions', instr),
-    h('div.pj-row3', field('Default model', model), field('Default agent', agent), field('Permission mode', mode)),
-    field('Knowledge bases', kbList, 'Searched with the project_knowledge tool in this project’s chats.'));
+  const adv = isAdvanced();
+  const folder = canCwd ? field(adv ? 'Working directory' : 'Folder', cwd, adv ? 'A folder on the server for file tools, AGENTS.md / CLAUDE.md and .astrala/commands and skills. Administrators only.'
+    : 'Where the model reads and changes files in this project’s chats.') : null;
+  const colour = h('label.pj-color', colorOn, 'Colour', color);
+  const modeField = field('Permission mode', mode);
+  const defaults = h('div.pj-row3', field('Default model', model), field('Default agent', agent), adv || !v.default_mode ? modeField : null);
+  const knowledge = field('Knowledge bases', kbList, 'Searched with the project_knowledge tool in this project’s chats.');
+  const body = adv ? h('div.col.gap12.pj-form', field('Name', name), field('Description', desc), field('Icon', icons), colour, folder, field('Instructions', instr), defaults, knowledge)
+    : h('div.col.gap12.pj-form', field('Name', name), folder, field('Instructions', instr), v.default_mode ? modeField : null,   // a permission mode that is set is never folded away
+      h('details.more-opts', h('summary', 'More options', setExtras(v)), h('div.col.gap12', field('Description', desc), field('Icon', icons), colour, defaults, knowledge)));
   const save = async () => {
     const out = { name: name.value.trim(), description: desc.value.trim(), icon: iconV, color: useColor ? color.value : '', instructions: instr.value,
       default_model: model.value, default_agent: agent.value, default_mode: mode.value, knowledge: v.knowledge };
@@ -173,4 +194,3 @@ function editProject(p) {
   setTimeout(() => name.focus(), 50);
   return d;
 }
-

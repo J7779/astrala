@@ -1,16 +1,23 @@
 // The Publish tab of the Agent Studio (lazy-loaded by pages/agents.js): publish / unpublish, versions and
 // rollback, address, hosted page, web keys, snippets, icon and the published agent's numbers.
 // Everything goes through /api/publish/<agent id>/… (builder role; the server checks the agent is editable).
+// Status, address and Publish come first. Simple mode folds the rest under "More options", but always shows existing
+// keys: what is public, who can reach it and a draft that differs are never hidden.
 
-import { h, icon, api, put, num, ago, dateTime, copyText, loadCss } from '../core.js';
+import { h, icon, api, on, put, num, ago, dateTime, copyText, loadCss } from '../core.js';
 import { toast, toastError, dialog, confirmDialog, field, segmented, emptyState } from '../ui.js';
+import { isAdvanced } from '../mode.js';
 
 let A = null, opts = {}, box = null, st = null, snippetTab = 'curl';
+let slugDraft = null;      // an address typed but not saved yet: a redraw, or a look at another tab, keeps it
+let moreOpen = false, busy = 0, asked = 0;
 
-/** Render the tab into `container`. opts: { isDirty(): bool, save(quiet): Promise<bool> } for the unsaved draft. */
+/** Render the tab into `container`. opts: { isDirty(): bool, save(quiet): Promise<bool> } for the unsaved draft, and
+ *  optionally stored(patch) (a field of the agent this tab has stored itself) and onState(state) (what is published now). */
 export function render(container, agent, options = {}) {
   loadCss('/static/css/publish.css');
-  A = agent; opts = options; box = container;
+  if (!A || A.id !== agent.id) { slugDraft = null; moreOpen = false; }
+  A = agent; opts = options; box = container; st = null;
   box.textContent = '';
   put(box, h('p.body-m.muted', 'Loading…'));
   load();
@@ -19,43 +26,71 @@ export function render(container, agent, options = {}) {
 const base = () => `/api/publish/${encodeURIComponent(A.id)}`;
 
 async function load() {
-  try { st = await api(base()); } catch (e) { box.textContent = ''; put(box, emptyState('error', 'Could not load publishing', e.message)); return; }
-  draw();
+  const mine = ++asked;
+  let r;
+  try { r = await api(base()); } catch (e) { if (mine !== asked) return; box.textContent = ''; put(box, emptyState('error', 'Could not load publishing', e.message)); return; }
+  if (mine !== asked) return;      // something newer has been asked or stored meanwhile
+  st = r; draw();
 }
+const onScreen = () => !!(box && st && box.isConnected);
+on('mode', () => { if (onScreen()) draw(); });
+on('agents', () => { if (onScreen() && !busy) load(); });      // the agent was saved: the draft may differ now
 
 async function act(fn, okText) {
-  try { const r = await fn(); if (r && r.agent_id) st = r; if (okText) toast(okText); draw(); return r; } catch (e) { toastError(e); return null; }
+  busy += 1;
+  try { const r = await fn(); asked += 1; if (r && r.agent_id) st = r; if (okText) toast(okText); draw(); return r; } catch (e) { toastError(e); return null; } finally { busy -= 1; }
 }
 
 async function savedDraft() {
   if (opts.isDirty && opts.isDirty()) {
     if (!(await confirmDialog({ title: 'Save the draft first?', message: 'Publishing takes the saved agent. Your unsaved changes will be saved now.', confirm: 'Save and publish' }))) return false;
     if (!(await opts.save(true))) return false;
-    st = await api(base());
   }
   return true;
 }
 
 function draw() {
   if (!box.isConnected && box.parentNode == null) return;
+  if (opts.onState) opts.onState(st);
   box.textContent = '';
-  put(box, h('div.pub', statusCard(), addressCard(), keysCard(), snippetsCard(), overviewCard(), versionsCard(), iconCard()));
+  if (isAdvanced()) { put(box, h('div.pub', statusCard(), addressCard(), keysCard(), snippetsCard(), overviewCard(), versionsCard(), iconCard())); return; }
+  const hasKeys = st.keys.some((k) => k.kind !== 'page');
+  const rest = h('div.pub');
+  const fill = () => { if (!rest.children.length) put(rest, hasKeys ? null : keysCard(), snippetsCard(), overviewCard(), versionsCard(), iconCard()); };
+  if (moreOpen) fill();
+  put(box, h('div.pub', statusCard(), addressCard(), hasKeys ? keysCard() : null,
+    h('details.pub-more', { open: moreOpen, ontoggle: (e) => { moreOpen = e.currentTarget.open; if (moreOpen) fill(); } },
+      h('summary', h('b', 'More options'), h('span.pub-muted', `${hasKeys ? '' : 'Keys for apps and websites, '}code to use it, conversations, versions, icon`)), rest)));
 }
 
 // ------------------------------------------------------------------ status
+/** Who can reach the published agent, from its keys. */
+function reach() {
+  const usable = st.keys.filter((k) => k.enabled && !k.expired);
+  const count = (kind) => usable.filter((k) => k.kind === kind).length;
+  const keys = (n, what) => `${n} ${what} key${n === 1 ? '' : 's'}`;
+  const ways = [st.has_page_key ? 'anyone with the link' : null, count('api') ? `programs with ${keys(count('api'), 'API')}` : null, count('widget') ? `websites with ${keys(count('widget'), 'widget')}` : null].filter(Boolean);
+  if (!ways.length) return st.published && st.enabled ? 'Nobody can reach it yet: turn on the chat page below, or create a key.' : null;
+  return st.published && st.enabled ? `Can be used by ${ways.join(', ')}.` : `While it is not live nothing answers. Once it is: ${ways.join(', ')}.`;
+}
+
 function statusCard() {
   const live = st.published;
-  const chip = h('span.pub-status' + (live && st.enabled ? '.live' : ''), icon(live ? 'public' : 'block', 's18'),
+  const unsaved = !!(opts.isDirty && opts.isDirty());
+  const chip = h('span.pub-status' + (live && st.enabled ? '.live' : ''), icon(live && st.enabled ? 'public' : 'block', 's18'),
     live ? (st.enabled ? `Live · version ${st.live_version}` : `Disabled · version ${st.live_version}`) : 'Not published');
   const buttons = [];
   if (!live) buttons.push(h('button.btn.filled#pub-publish', { onclick: publish }, icon('rocket_launch'), 'Publish'));
   else {
-    if (st.dirty) buttons.push(h('button.btn.filled#pub-publish', { onclick: publish }, icon('upload'), 'Publish changes'));
+    if (st.dirty || unsaved) buttons.push(h('button.btn.filled#pub-publish', { onclick: publish }, icon('upload'), 'Publish changes'));
     buttons.push(h('button.btn.tonal', { onclick: unpublish }, icon('block'), 'Unpublish'));
   }
+  const reached = reach();
   return h('section.pub-card', h('div.pub-row', h('h3.grow', icon('rocket_launch'), 'Publishing'), chip),
-    h('p.pub-muted', 'Publishing freezes the saved agent as a version. Callers always get the published version; your later edits stay a draft until you publish them.'),
-    live && st.dirty ? h('div.pub-hint#pub-dirty', icon('info', 's20'), h('span', 'The draft differs from the published version. Publish the changes to make them live.')) : null,
+    h('p.pub-muted', isAdvanced() ? 'Publishing freezes the saved agent as a version. Callers always get the published version; your later edits stay a draft until you publish them.'
+      : 'Publish to let others use this agent. They get the version you published; later edits stay with you until you publish again.'),
+    reached ? h('p.pub-reach#pub-reach', icon(live && st.enabled ? 'lock_open' : 'lock', 's18'), reached) : null,
+    live && (st.dirty || unsaved) ? h('div.pub-hint#pub-dirty', icon('info', 's20'), h('span', unsaved ? 'You have unsaved changes. Publish the changes to save them and make them live.' : 'The draft differs from the published version. Publish the changes to make them live.')) : null,
     h('div.pub-row', buttons));
 }
 
@@ -70,17 +105,17 @@ async function unpublish() {
 
 // ------------------------------------------------------------------ address and hosted page
 function addressCard() {
-  const slug = h('input#pub-slug', { type: 'text', value: st.slug || st.suggested_slug, maxlength: 48, 'aria-label': 'Address', spellcheck: 'false' });
+  const slug = h('input#pub-slug', { type: 'text', value: slugDraft ?? (st.slug || st.suggested_slug), maxlength: 48, oninput: (e) => { slugDraft = e.target.value; }, 'aria-label': 'Address', spellcheck: 'false' });
   const pageKey = st.keys.find((k) => k.kind === 'page');
   const pageUrl = `${st.urls.base}/a/${st.slug || st.suggested_slug}`;
   return h('section.pub-card', h('h3', icon('link'), 'Address and hosted page'),
     field('Address', h('div.pub-row', h('span.pub-muted', `${st.urls.base}/a/`), h('div.grow', slug),
-      h('button.btn.tonal', { onclick: () => act(() => api(`${base()}/settings`, 'PUT', { slug: slug.value.trim() }), 'Address saved') }, 'Save')),
-    'Lowercase letters, digits and hyphens. It is also the model name on the OpenAI-compatible API.'),
+      h('button.btn.tonal', { onclick: () => act(async () => { const r = await api(`${base()}/settings`, 'PUT', { slug: slug.value.trim() }); slugDraft = null; return r; }, 'Address saved') }, 'Save')),
+    (slugDraft != null && slugDraft !== (st.slug || st.suggested_slug) ? 'Not saved yet. ' : '') + (isAdvanced() ? 'Lowercase letters, digits and hyphens. It is also the model name on the OpenAI-compatible API.' : 'Lowercase letters, digits and hyphens.')),
     h('div.pub-row',
       h('div.grow', h('div', 'Hosted chat page'), h('div.pub-muted', st.has_page_key
         ? 'Anyone with the link can chat with the published agent. Visitors get a 12-hour session; the page key’s limits apply.'
-        : 'Off. Turning it on creates a page key (it has no secret and only works on this server’s own page).')),
+        : isAdvanced() ? 'Off. Turning it on creates a page key (it has no secret and only works on this server’s own page).' : 'Off. Turn it on for a link that anyone who has it can open to chat with this agent.')),
       st.has_page_key && st.published ? h('a.btn.tonal#pub-open-page', { href: pageUrl, target: '_blank', rel: 'noopener' }, icon('open_in_new'), 'Open') : null,
       st.has_page_key
         ? h('button.btn.text', { onclick: () => removePageKeys() }, 'Turn off')
@@ -257,15 +292,16 @@ function iconCard() {
   return h('section.pub-card', h('h3', icon('image'), 'Icon'),
     h('div.pub-row', img, h('div.grow.pub-muted', 'PNG, JPEG, WebP (cropped to a square and re-encoded) or SVG (scripts, links and external references are removed). Up to 2 MB.'),
       file, h('button.btn.tonal', { onclick: () => file.click() }, icon('upload'), 'Upload'),
-      st.icon_image ? h('button.btn.text', { onclick: () => act(async () => { await api(`${base()}/icon`, 'DELETE'); A.icon_image = null; return api(base()); }, 'Icon removed') }, 'Remove') : null));
+      st.icon_image ? h('button.btn.text', { onclick: () => act(async () => { await api(`${base()}/icon`, 'DELETE'); iconStored(null); return api(base()); }, 'Icon removed') }, 'Remove') : null));
 }
+function iconStored(image) { if (opts.stored) opts.stored({ icon_image: image }); else A.icon_image = image; }
 async function upload(f) {
   if (!f) return;
   try {
     const r = await fetch(`${base()}/icon`, { method: 'POST', headers: { 'Content-Type': f.type || 'application/octet-stream' }, body: f });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.detail || j.error || `Upload failed (${r.status})`);
-    A.icon_image = j.icon_image;
+    iconStored(j.icon_image);
     toast('Icon saved');
     load();
   } catch (e) { toastError(e); }

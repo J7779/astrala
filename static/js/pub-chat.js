@@ -70,10 +70,14 @@ async function call(path, opts = {}, retried = false) {
 
 // ------------------------------------------------------------------ rendering
 function scroll() { log.scrollTop = log.scrollHeight; }
+/** At the end of the conversation? A reply being written follows only then, so reading further up is not interrupted. */
+const atEnd = () => log.scrollHeight - log.scrollTop - log.clientHeight < 80;
 function welcome(show) { const w = $('pc-welcome'); if (w) w.hidden = !show; }
 
 function bubble(role, text) {
   const row = el('div', `pc-msg pc-${role}`);
+  row.setAttribute('role', 'group');
+  row.setAttribute('aria-label', role === 'assistant' ? (document.querySelector('.pc-title h1')?.textContent || 'Reply') : 'You');
   const body = el('div', 'pc-bubble');
   if (role === 'assistant') body.innerHTML = md(text || '');   // md() escapes everything before it adds tags
   else body.textContent = text;
@@ -176,6 +180,7 @@ async function ask(text) {
   bubble('user', text);
   input.value = ''; grow();
   const { row, body } = bubble('assistant', '');
+  log.setAttribute('aria-busy', 'true');   // screen readers read the reply once, when it is complete
   row.classList.add('pc-pending');
   body.append(el('span', 'pc-dots', '…'));
   let reply = '', messageId = null, sources = [], failed = null;
@@ -194,7 +199,7 @@ async function ask(text) {
         let ev;
         try { ev = JSON.parse(line.slice(6)); } catch { continue; }
         if (ev.type === 'start') { state.cid = ev.conversation_id; save(); }
-        else if (ev.type === 'text') { reply += ev.text; body.innerHTML = md(reply, { streaming: true }); scroll(); }
+        else if (ev.type === 'text') { const follow = atEnd(); reply += ev.text; body.innerHTML = md(reply, { streaming: true }); if (follow) scroll(); }
         else if (ev.type === 'sources') sources = sources.concat(ev.sources || []);
         else if (ev.type === 'error') failed = ev.message;
         else if (ev.type === 'done') messageId = ev.message_id;
@@ -204,6 +209,7 @@ async function ask(text) {
     failed = e.message;
     if (e.code === 'conversation_full' || (e.status === 404 && e.code !== 'not_published')) { state.cid = null; save(); }
   }
+  const follow = atEnd();
   row.classList.remove('pc-pending');
   if (reply.trim()) {
     body.innerHTML = md(reply);
@@ -211,9 +217,9 @@ async function ask(text) {
     if (src) row.append(src);
     feedback(row, messageId, null);
   } else row.remove();
-  if (failed) notice(failed);
+  log.removeAttribute('aria-busy');
+  if (failed) notice(failed); else if (follow) scroll();
   busy = false; send.disabled = false;
-  scroll();
   input.focus();
 }
 

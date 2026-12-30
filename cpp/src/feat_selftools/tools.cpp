@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <format>
 #include <set>
+#include <span>
 #include <thread>
 
 #include "astrala/app/policy.hpp"
@@ -16,6 +17,7 @@
 #include "astrala/feat_agent/studio.hpp"
 #include "astrala/feat_agent/tools.hpp"
 #include "astrala/feat_mcp/mcp.hpp"
+#include "astrala/feat_providers/modelinfo.hpp"
 #include "astrala/feat_providers/usage.hpp"
 #include "astrala/feat_studiotest/api.hpp"
 #include "astrala/netclient/guard.hpp"
@@ -353,11 +355,12 @@ Json merge(std::initializer_list<Json> parts) {
         for (const auto& [k, v] : p.members()) o.set(k, v);
     return o;
 }
-Json enum_of(std::initializer_list<std::string_view> xs) {
+Json enum_of(std::span<const std::string_view> xs) {
     Json a = Json::array();
     for (auto x : xs) a.push_back(x);
     return obj({{"enum", a}});
 }
+Json enum_of(std::initializer_list<std::string_view> xs) { return enum_of(std::span(xs.begin(), xs.size())); }
 Json array_of(std::int64_t max, Json items, std::string_view desc = {}) {
     Json a = obj({{"type", "array"}, {"maxItems", max}, {"items", std::move(items)}});
     if (!desc.empty()) a.set("description", desc);
@@ -373,7 +376,7 @@ Json agent_props() {
     Json num1 = obj({{"type", "number"}, {"minimum", 0}, {"maximum", 1}});
     Json settings = obj({{"type", "object"}, {"additionalProperties", false},
                          {"properties", obj({{"temperature", num2}, {"top_p", num1}, {"top_k", I(0, 500)}, {"max_tokens", I(1, 65536)},
-                                             {"max_steps", I(1, 100)}, {"reasoning", S(10, {}, enum_of({"off", "low", "high", "xhigh"}))}})}});
+                                             {"max_steps", I(1, 100)}, {"reasoning", S(10, {}, enum_of(feat_providers::kReasoningSettings))}})}});
     return obj({{"name", S(60, "Short name.")},
                 {"description", S(500, "One sentence: what the agent is for.")},
                 {"instructions", S(20000, "The agent's instructions (system prompt), stored as plain text.")},

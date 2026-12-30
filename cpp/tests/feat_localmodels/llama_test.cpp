@@ -174,6 +174,76 @@ TEST(llama_command_line_and_checks) {
     CHECK(prof.find("(deny file-write*)") != std::string::npos);
 }
 
+// A 1M-token model starts with the default cap unless its preset or the load says otherwise; a smaller one is left alone.
+TEST(llama_default_context_is_capped) {
+    Rig rig("llama_ctx");
+    const fs::path key = rig.config.runtime / "llama-x.key";
+    const auto section = [&](const std::string& name, std::uint32_t trained, KeyValues extra) {
+        const auto file = rig.root / "models" / (name + ".gguf");
+        wp05::Gguf g;
+        g.head(2).kv_str("general.architecture", "muse-glimmer").kv_u32("muse-glimmer.context_length", trained);
+        wp05::write(file, g.b);
+        KeyValues kv{{"model", file.string()}};
+        for (auto& e : extra) kv.push_back(std::move(e));
+        (void)rig.presets->ensure(name, kv, "");
+    };
+    const auto ctx = [&](const std::string& name, std::optional<std::int64_t> asked) {
+        auto c = rig.provider->command_for(name, asked, 18760, key);
+        return c ? last_ctx(c->first) : std::nullopt;
+    };
+    section("big", 1048576, {});
+    section("all", 1048576, {{"ctx-size", "0"}});
+    section("set", 1048576, {{"ctx-size", "500000"}});
+    section("small", 131072, {});
+    CHECK(ctx("big", std::nullopt) == std::optional<std::int64_t>(feat_providers::kDefaultContextCap));
+    CHECK(ctx("big", 1048576) == std::optional<std::int64_t>(1048576));
+    CHECK(ctx("all", std::nullopt) == std::optional<std::int64_t>(0));
+    CHECK(ctx("set", std::nullopt) == std::optional<std::int64_t>(500000));
+    CHECK(!ctx("small", std::nullopt).has_value());
+    // A drafter that an older version added as a model is no longer listed.
+    section("dflash-big", 1048576, {});
+    auto listed = rig.provider->list_models({});
+    REQUIRE(listed.has_value());
+    CHECK_EQ(listed->size(), 4u);
+}
+
+// llama.cpp moves and reads the config.ini of the user's configuration folder on every start: Astrala's never see it.
+TEST(llama_never_touches_the_users_config) {
+    Rig rig("llama_xdg", false);   // no sandbox: the environment alone has to do it
+    const fs::path mine = rig.root / "home" / ".config" / "llama.cpp" / "config.ini";
+    wp05::write(mine, "ctx-size = 1\n");
+    struct Var {   // sets a variable of this process and puts it back
+        const char* name;
+        std::optional<std::string> old;
+        Var(const char* n, const std::string& v) : name(n) {
+            if (const char* o = std::getenv(n)) old = o;
+            ::setenv(n, v.c_str(), 1);
+        }
+        ~Var() {
+            if (old) ::setenv(name, old->c_str(), 1);
+            else ::unsetenv(name);
+        }
+    };
+    const Var home("HOME", (rig.root / "home").string());
+    const Var xdg("XDG_CONFIG_HOME", (rig.root / "home" / ".config").string());
+    // A copy of the fake: the option table of the original may already be cached in this process.
+    const fs::path exe = rig.root / "fake-llama-copy";
+    fs::copy_file(wp05::fake_llama(), exe);
+    rig.config.command_override = LlamaCommand{{exe.string()}, "fake"};
+    rig.provider = std::make_unique<LlamaCppProvider>(rig.presets, rig.config);
+    CHECK(llama_options(rig.config).size() >= 6u);
+    CHECK(fs::exists(mine));
+    rig.add("org/x");
+    REQUIRE(rig.provider->load("org/x", 2048).has_value());
+    CHECK_EQ(rig.wait_state("org/x"), std::string("ready"));
+    CHECK(fs::exists(mine));
+    CHECK(!fs::exists(rig.root / "home" / ".config" / "llama"));
+    struct stat st {};
+    REQUIRE(::stat((rig.config.runtime / "engine-config").c_str(), &st) == 0);
+    CHECK_EQ(static_cast<int>(st.st_mode & 0777), 0700);
+    CHECK(fs::is_empty(rig.config.runtime / "engine-config"));
+}
+
 TEST(llama_load_stream_unload) {
     Rig rig("llama_run");
     rig.add("org/m:Q4_K_M", "", true);

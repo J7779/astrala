@@ -48,6 +48,35 @@ headers in `cpp/include/astrala/<lib>/` and its tests in `cpp/tests/<lib>/`.
 - **Engines**: `astrala-engine` is looked up in `$ASTRALA_ENGINES_DIR`, then `<data>/engines`, then the app bundle,
   then `engines/build/bin` in a checkout; only regular, non-symlinked executables owned by the user or root.
 
+## Web interface
+
+`static/` is plain ES modules loaded as they are: no framework, no build step, no inline scripts (strict CSP).
+
+| Module | Holds |
+| --- | --- |
+| `js/core.js`, `js/ui.js` | DOM helpers, `api()`, the event bus and shared state; Material 3 controls (dialog, menu, switch, field, ...) |
+| `js/app.js` | The shell: router, navigation, theme, shortcuts, start-up |
+| `js/prefs.js` | The account's preferences (`P`, `savePrefs()`): state only, so any module may import it. Stored by `/api/appx/prefs`; `appx-boot.js` applies a copy cached in the browser before first paint |
+| `js/mode.js` | Simple and Advanced mode |
+| `js/pages/<page>.js` | One module per page, loaded when first opened (`mount`, `show`, `hide`). A page that does several things keeps its parts in `js/pages/<page>/`, and `<page>.js` stays the entry |
+| `js/settings.js`, `js/settings/*.js` | The Settings dialog and one module per section |
+
+**Simple and Advanced mode.** Simple is the default; Settings → Advanced mode shows every control. The choice is the
+preference `advanced`, kept per account, and is shown on `<html data-mode>`. The rules:
+
+1. The mode decides what is shown, never what is stored or sent. A hidden control whose value differs from its default
+   and affects behaviour stays visible, or is summed up in a line that opens it.
+2. Permission modes, approvals, errors, confirmations and security, cost or data-loss notices are never hidden.
+3. Links, slash commands, palette entries and shortcuts to advanced things work in both modes.
+4. An open view redraws on the `mode` event and keeps unsaved input.
+
+To add an advanced-only control, build it with `advancedOnly(() => node, force)`, where `force` is true while its value
+is not the default, inside a function the view calls again from `on('mode', ...)`; drop that listener with the view if the
+view is temporary. For static markup use the classes `adv-only` and `simple-only`. Prefer one "More options" per view.
+
+The browser tests (`cpp/tests/ui_suite`) run with accounts in Advanced mode, so a new advanced control needs nothing
+special there; `mode_ui_test.cpp` covers Simple mode and the switch, on servers started with `AccountMode::fresh`.
+
 ## Principles
 
 - C++26 (Apple clang 21), macOS system libraries only; the four engines are the only third-party code and run as

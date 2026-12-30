@@ -1,8 +1,14 @@
-/* Analytics insights tabs (static/js/pages/analytics.js): banners, sortable tables, heatmap, live tiles, forms. */
-#page-analytics .tabs { margin: 4px 0 14px; overflow-x: auto; scrollbar-width: none; }
+/* Analytics (static/js/pages/analytics.js and analytics/): banners, sortable tables, heatmap, live tiles, forms.
+   Sessions (static/js/pages/sessions.js): the title link and the Show more row. */
+#page-analytics .page-inner { gap: 16px; }
+.page-head.ins-head { align-items: flex-start; flex-wrap: nowrap; } .page-head.ins-head > .grow { flex-basis: 0; }   /* one icon button: it stays beside the title on a phone */
+.ins-auto .btn { margin-left: -8px; }
+.session-open { display: block; color: inherit; }
+.session-more { justify-content: center; padding: 8px; }
+#page-analytics .tabs { margin: 0; overflow-x: auto; scrollbar-width: none; }
 #page-analytics .tabs::-webkit-scrollbar { display: none; }
-.ins-banners:empty { display: none; }
-.ins-banner { display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 12px; border-radius: 12px;
+.ins-banners { display: flex; flex-direction: column; gap: 8px; } .ins-banners:empty { display: none; }
+.ins-banner { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px;
   background: var(--error-container); color: var(--on-error-container); }
 .ins-note { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 12px;
   background: var(--surface-container); color: var(--on-surface); font-size: 13px; line-height: 1.45; }

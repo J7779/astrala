@@ -47,7 +47,7 @@ public:
         }
         if (auto it = values.find("astrala-reasoning"); it != values.end()) {
             const std::string& r = it->second;
-            if (r == "off" || r == "low" || r == "high" || r == "xhigh") out.set("reasoning", r);
+            if (feat_providers::is_reasoning_setting(r)) out.set("reasoning", r);
         }
         return out;
     }
@@ -95,9 +95,19 @@ std::unique_ptr<ModelHold> hold_model(app::Services& svc, std::string_view model
     if (!mgr) return nullptr;
     return std::make_unique<ManagerHold>(std::move(mgr), std::string(model_id));
 }
+
+ConcurrencyLimits concurrency_limits(app::Services& svc) {
+    ConcurrencyLimits out;
+    if (auto view = svc.find<feat_providers::SchedulerView>()) {
+        const auto l = view->limits();
+        out = {std::max(1, l.max_concurrent_per_model), std::max(1, l.remote_concurrency), std::max(0, l.per_user_concurrent)};
+    }
+    return out;
+}
 #else
 std::shared_ptr<ModelPresets> default_presets(app::Services&) { return nullptr; }
 std::unique_ptr<ModelHold> hold_model(app::Services&, std::string_view) { return nullptr; }
+ConcurrencyLimits concurrency_limits(app::Services&) { return {}; }
 #endif
 
 std::optional<AgentNormalizers> default_normalizers([[maybe_unused]] app::Services& svc) {

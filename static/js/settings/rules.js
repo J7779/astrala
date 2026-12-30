@@ -1,131 +1,96 @@
 // Settings → Rules and audit: permission rules (allow / deny a tool, a command pattern or a folder), the offline
 // switch, and the audit log of every tool action. Backend: astrala/features/rules.py, engine astrala/rules.py.
 
-import { h, icon, api, BOOT, S, put, loadCss, patchSettings, downloadUrl } from '../core.js';
-import { toast, toastError, confirmDialog, select, switchRow, emptyState } from '../ui.js';
+import { h, icon, api, S, emit, downloadUrl } from '../core.js';
+import { select, switchRow } from '../ui.js';
+import { isAdvanced } from '../mode.js';
+import { attempt, auditLog, card, filterRow, fmtTime, intro, isAdmin, keep, more, pill, removeBtn, sectionView } from './parts.js';
 
-const isServer = () => (BOOT.config || {}).mode === 'server';
-const isAdmin = () => !isServer() || !!(BOOT.me && (BOOT.me.role === 'admin' || BOOT.me.is_admin));
-const PAGE = 50;
-let box = null;
-let audit = { rows: [], offset: 0, more: false, filters: { tool: '', decision: '', session: '' } };
+const filters = { tool: '', decision: '', session: '' };
 
-export const section = {
-  id: 'rules', label: 'Rules and audit', icon: 'shield',
-  render() {
-    loadCss('/static/css/rules.css');
-    box = h('div.col.gap16.rules-sec', h('div.muted', 'Loading…'));
-    refresh();
-    return box;
-  },
-};
+const view = sectionView({ cls: 'rules-sec', css: ['rules'], build });
+export const section = { id: 'rules', label: 'Rules and audit', icon: 'shield', render: view.render, onMode: view.onMode };
 
-async function refresh() {
-  const el = box;
-  let data, tools = [];
-  try {
-    [data, tools] = await Promise.all([api('/api/rules'), api('/api/tools').catch(() => [])]);
-  } catch (e) { toastError(e); return; }
-  if (el !== box || !el.isConnected) return;
-  el.textContent = '';
+async function build() {
+  const [data, tools] = await Promise.all([api('/api/rules'), api('/api/tools').catch(() => [])]);
   const names = (Array.isArray(tools) ? tools : tools.tools || []).map((t) => t.name);
-  put(el, rulesCard(data, names), offlineCard(), auditCard());
-  loadAudit(true);
+  return [intro('Decide what tools may do without asking and what they may never do, and see everything they did.'),
+    rulesCard(data, names), offlineCard(), auditCard()];
 }
 
 // ------------------------------------------------------------------ rules
 function rulesCard(data, names) {
-  const list = h('div.col.rules-list');
   const rules = data.rules || [];
-  if (!rules.length) put(list, h('div.body-s.muted', 'No rules yet. Tools that need approval ask every time (in Ask mode).'));
-  for (const r of rules) {
-    const global = r.scope === 'global';
-    const canDelete = !global || data.can_global;
-    put(list, h('div.rules-row',
-      h('span.rules-effect.' + r.effect, r.effect === 'deny' ? 'Deny' : 'Allow'),
-      h('code.rules-tool', r.tool),
-      h('code.rules-pat', { title: r.pattern }, r.pattern),
-      global ? h('span.rules-badge', 'Everyone') : null,
-      canDelete ? h('button.icon-btn', {
-        title: 'Delete rule', 'aria-label': `Delete rule ${r.effect} ${r.tool} ${r.pattern}`,
-        onclick: async () => {
-          if (!(await confirmDialog({ title: 'Delete this rule?', message: `${r.effect} ${r.tool} ${r.pattern}`, confirm: 'Delete', danger: true }))) return;
-          try { await api(`/api/rules/${r.id}${global ? '?scope=global' : ''}`, 'DELETE'); refresh(); } catch (e) { toastError(e); }
-        },
-      }, icon('delete')) : null));
-  }
-  let effect = 'allow', scope = 'account';
-  const dl = h('datalist', { id: 'rules-tools' }, ...names.map((n) => h('option', { value: n })));
-  const tool = h('input', { list: 'rules-tools', placeholder: 'run_command', 'aria-label': 'Tool name', value: 'run_command' });
-  const pat = h('input', { placeholder: 'git status*', 'aria-label': 'Pattern' });
-  const add = async () => {
-    try {
-      await api('/api/rules', 'POST', { effect, tool: tool.value.trim(), pattern: pat.value.trim(), scope });
-      toast('Rule added'); refresh();
-    } catch (e) { toastError(e); }
-  };
-  pat.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
-  const form = h('div.rules-form',
-    select([{ value: 'allow', label: 'Allow' }, { value: 'deny', label: 'Deny' }], effect, (v) => { effect = v; }),
-    tool, dl, pat,
-    data.can_global ? select([{ value: 'account', label: 'Just me' }, { value: 'global', label: 'Everyone' }], scope, (v) => { scope = v; }) : null,
-    h('button.btn.tonal', { onclick: add }, icon('add'), 'Add'));
-  return h('div.card.outlined.col.gap8', h('div.title-s', 'Permission rules'),
-    h('div.body-s.muted',
-      'A deny always wins, in every mode including Auto. An allow lets a tool run without asking in Ask mode; Plan mode stays read-only. ',
-      'run_command: a glob on the command (git status*, npm test). Commands joined with ; && || | are allowed only when every part matches, ',
-      'and never with $(…), backticks, redirection to a file or a sudo/env prefix the pattern does not spell out. ',
-      'write_file / edit_file: an absolute folder (~/project); the path is resolved first. Other tools: pattern *.'),
-    list, form);
+  const list = h('div.col.rules-list', rules.length ? rules.map((r) => ruleRow(r, data.can_global))
+    : h('div.body-s.muted', 'No rules yet. Tools that need approval ask every time (in Ask mode).'));
+  const add = [ruleForm(data, names), patternHelp()];
+  return card({ title: 'Permission rules',
+    sub: 'A deny always wins, in every mode including Auto. An allow lets a tool run without asking in Ask mode; Plan mode stays read-only.' },
+  list, isAdvanced() ? add : more('rules.add', 'Add a rule', add));
 }
+
+function ruleRow(r, canGlobal) {
+  const global = r.scope === 'global';
+  return h('div.rules-row', pill(r.effect === 'deny' ? 'Deny' : 'Allow', r.effect !== 'deny'),
+    h('code.rules-tool', r.tool), h('code.rules-pat', { title: r.pattern }, r.pattern),
+    global ? h('span.chip.small.static', 'Everyone') : null,
+    !global || canGlobal ? removeBtn(`Delete rule ${r.effect} ${r.tool} ${r.pattern}`, { title: 'Delete this rule?', message: `${r.effect} ${r.tool} ${r.pattern}` },
+      async () => { await api(`/api/rules/${r.id}${global ? '?scope=global' : ''}`, 'DELETE'); view.refresh(); }, { title: 'Delete rule' }) : null);
+}
+
+function ruleForm(data, names) {
+  const labelled = (label, node) => { node.setAttribute('aria-label', label); return keep(`rule.${label}`, node); };
+  const effect = labelled('Effect', select([{ value: 'allow', label: 'Allow' }, { value: 'deny', label: 'Deny' }], 'allow', null, 'input.dense'));
+  const tool = labelled('Tool name', h('input.input.dense', { type: 'text', list: 'rules-tools', placeholder: 'run_command', value: 'run_command', spellcheck: 'false' }));
+  const pattern = labelled('Pattern', h('input.input.dense', { type: 'text', placeholder: 'git status*', spellcheck: 'false' }));
+  const scope = data.can_global ? labelled('Applies to', select([{ value: 'account', label: 'Just me' }, { value: 'global', label: 'Everyone' }], 'account', null, 'input.dense')) : null;
+  const add = async () => {
+    const rule = { effect: effect.value, tool: tool.value.trim(), pattern: pattern.value.trim(), scope: scope ? scope.value : 'account' };
+    if (await attempt(() => api('/api/rules', 'POST', rule), 'Rule added')) view.refresh({ keepInput: false });
+  };
+  pattern.addEventListener('keydown', (e) => { if (e.key === 'Enter') add(); });
+  return h('div.rules-form.sp-line', effect, tool, h('datalist', { id: 'rules-tools' }, names.map((n) => h('option', { value: n }))), pattern, scope,
+    h('button.btn.tonal', { onclick: add }, icon('add'), 'Add'));
+}
+
+const patternHelp = () => more('rules.help', 'How patterns work', h('ul.sp-list.body-s.muted',
+  h('li', h('code', 'run_command'), ': a glob on the command (', h('code', 'git status*'), ', ', h('code', 'npm test'), '). Commands joined with ; && || | are allowed only when every part matches, ',
+    'and never with $(…), backticks, redirection to a file or a sudo/env prefix the pattern does not spell out.'),
+  h('li', h('code', 'write_file'), ' / ', h('code', 'edit_file'), ': an absolute folder (~/project); the path is resolved first.'),
+  h('li', 'Other tools: ', h('code', '*'), '.')));
 
 // ------------------------------------------------------------------ offline
 function offlineCard() {
-  if (isServer() && !isAdmin()) return null;
-  return h('div.card.outlined.col', h('div.title-s.row.gap8', icon('cloud_off'), 'Offline mode'),
-    switchRow('Keep agents off the network', 'Leaves out web search, web fetch and MCP servers that are not on this machine. '
-      + 'Shell commands and custom tool code can still reach the network.',
-    !!(S.settings && S.settings.offline), (v) => patchSettings({ offline: v }, true)));
+  if (!isAdmin()) return null;
+  const row = switchRow('Keep agents off the network', 'Leaves out web search, web fetch and MCP servers that are not on this machine. '
+    + 'Shell commands and custom tool code can still reach the network.', !!(S.settings && S.settings.offline), async (v) => {
+    // saved here and not with patchSettings(), which would leave the switch on when the server refused the change
+    const saved = await attempt(async () => { Object.assign(S.settings, await api('/api/settings', 'PUT', { offline: v })); });
+    if (saved) emit('settings'); else row.querySelector('input').checked = !v;
+  });
+  return card({ title: [icon('cloud_off', 's20'), 'Offline mode'] }, row);
 }
 
 // ------------------------------------------------------------------ audit
+const HOW = { auto: 'Auto mode', rule: 'Allowed by a rule', deny_rule: 'Refused by a rule', offline: 'Offline' };
+
 function auditCard() {
-  const f = audit.filters;
-  const inp = (key, ph) => h('input', { placeholder: ph, 'aria-label': ph, value: f[key], onchange: (e) => { f[key] = e.target.value.trim(); loadAudit(true); } });
-  const decisions = [{ value: '', label: 'Any decision' }, { value: 'allow', label: 'Allowed' }, { value: 'deny', label: 'Refused' },
-    { value: 'deny_rule', label: 'Refused by a rule' }, { value: 'rule', label: 'Allowed by a rule' }, { value: 'auto', label: 'Auto mode' },
-    { value: 'offline', label: 'Offline' }];
-  const qs = () => new URLSearchParams(Object.entries(f).filter(([, v]) => v)).toString();
-  return h('div.card.outlined.col.gap8',
-    h('div.row.gap8.rules-head', h('div.title-s', 'Audit log'), h('span.grow'),
-      h('button.btn.small.tonal', { onclick: () => downloadUrl('/api/audit/export' + (qs() ? '?' + qs() : '')) }, icon('download'), 'Export CSV')),
-    h('div.rules-filters', icon('filter_list'), inp('tool', 'Tool'),
-      select(decisions, f.decision, (v) => { f.decision = v; loadAudit(true); }), inp('session', 'Chat id')),
-    h('div.rules-audit', h('div.muted', 'Loading…')),
-    h('button.btn.text.rules-more', { hidden: true, onclick: () => loadAudit(false) }, 'Load more'));
-}
-
-const fmtTime = (ts) => new Date(ts * 1000).toLocaleString();
-
-async function loadAudit(reset) {
-  const el = box;
-  if (reset) { audit.rows = []; audit.offset = 0; }
-  const params = new URLSearchParams({ limit: PAGE, offset: audit.offset });
-  for (const [k, v] of Object.entries(audit.filters)) if (v) params.set(k, v);
-  let res;
-  try { res = await api('/api/audit?' + params); } catch (e) { toastError(e); return; }
-  if (el !== box || !el.isConnected) return;
-  audit.rows.push(...res.rows); audit.offset += res.rows.length; audit.more = res.more;
-  const wrap = el.querySelector('.rules-audit');
-  wrap.textContent = '';
-  if (!audit.rows.length) put(wrap, emptyState('history', 'Nothing recorded', 'Every tool action the agents take appears here.'));
-  else {
-    put(wrap, h('table.rules-table', h('thead', h('tr', ...['Time', 'Tool', 'Decision', 'Result', 'Arguments'].map((t) => h('th', t)))),
-      h('tbody', ...audit.rows.map((r) => h('tr',
-        h('td.nowrap', fmtTime(r.ts)), h('td', h('code', r.tool)),
-        h('td', h('span.rules-effect.' + (r.decision === 'deny' ? 'deny' : 'allow'), r.decision), h('div.body-s.muted', r.how || '')),
-        h('td.nowrap', r.decision === 'deny' ? '–' : `${r.ok ? 'ok' : 'error'} · ${r.duration}s · ${r.result_size} ch`),
-        h('td.rules-args', { title: r.arguments }, r.arguments))))));
-  }
-  el.querySelector('.rules-more').hidden = !audit.more;
+  const log = auditLog({ cls: 'rules', url: '/api/audit', filters, hasMore: (res) => res.more,
+    empty: ['Nothing recorded', 'Every tool action the agents take appears here.'],
+    columns: () => ['Time', 'Tool', 'Decision', 'Result', 'Arguments'],
+    row: (r) => {
+      const refused = r.decision === 'deny';
+      return [h('td.nowrap', fmtTime(r.ts)), h('td', h('code', r.tool)),
+        h('td', pill(refused ? 'Refused' : 'Allowed', !refused, r.decision), h('div.body-s.muted', { title: r.how || null }, HOW[r.how] || r.how || '')),
+        h('td.nowrap', refused ? '–' : isAdvanced() ? `${r.ok ? 'ok' : 'error'} · ${r.duration}s · ${r.result_size} ch` : r.ok ? 'Done' : 'Failed'),
+        h('td.rules-args.sp-cut', { title: r.arguments }, r.arguments)];
+    } });
+  const input = (key, label) => h('input.input.dense', { type: 'text', placeholder: label, 'aria-label': label, value: filters[key], onchange: (e) => { filters[key] = e.target.value.trim(); log.load(true); } });
+  const decision = select([{ value: '', label: 'Any decision' }, { value: 'allow', label: 'Allowed' }, { value: 'deny', label: 'Refused' },
+    ...['deny_rule', 'rule', 'auto', 'offline'].map((v) => ({ value: v, label: HOW[v] }))], filters.decision, (v) => { filters.decision = v; log.load(true); }, 'input.dense');
+  decision.setAttribute('aria-label', 'Decision');
+  const query = () => new URLSearchParams(Object.entries(filters).filter(([, v]) => v)).toString();
+  log.load(true);
+  return card({ title: 'Audit log', action: h('button.btn.small.tonal', { onclick: () => downloadUrl('/api/audit/export' + (query() ? '?' + query() : '')) }, icon('download'), 'Export CSV') },
+    filterRow(filters, input('tool', 'Tool'), decision, input('session', 'Chat id')), log.nodes);
 }

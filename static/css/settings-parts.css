@@ -1,0 +1,34 @@
+/* Pieces shared by the Settings sections (static/js/settings/parts.js). */
+.sp-intro, .sp-sub, .sp-head h4 { margin: 0; }
+.sp-head h4 { display: flex; align-items: center; gap: 6px; }
+.sp-intro { max-width: 68ch; }
+.sp-line { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sp-line > input { flex: 1 1 140px; width: auto; min-width: 0; }
+.sp-line > select { flex: none; width: auto; max-width: 100%; }
+.sp-line > select.sp-wide { flex: 1 1 220px; min-width: 0; }
+
+/* room for the arrow, which .input.dense takes away */
+:is(.ws-sec, .rules-sec, .selftools-sec) select.input.dense { padding-right: 36px; }
+
+.sp-more > summary { display: flex; align-items: center; gap: 6px; padding: 6px 0; cursor: pointer; list-style: none; font-weight: 500; border-radius: var(--shape-xs); }
+.sp-more > summary::-webkit-details-marker { display: none; }
+.sp-more > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.sp-more > summary .ms { color: var(--on-surface-variant); transition: transform var(--dur-1) var(--ease); }
+.sp-more[open] > summary .ms { transform: rotate(90deg); }
+.sp-more-body { padding-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .sp-more > summary .ms { transition: none; } }
+
+.sp-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+
+.sp-pill { display: inline-block; font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: var(--shape-full); white-space: nowrap; }
+.sp-pill.ok { background: var(--success-container); color: var(--on-success-container); }
+.sp-pill.bad { background: var(--error-container); color: var(--on-error-container); }
+
+.sp-table-wrap { overflow-x: auto; max-width: 100%; }
+.sp-table { width: 100%; border-collapse: collapse; font-size: .8125rem; }
+.sp-table th, .sp-table td { padding: 4px 6px; text-align: left; border-bottom: 1px solid var(--outline-variant); }
+.sp-table th { font-weight: 600; }
+.sp-table td { vertical-align: top; }
+.sp-table .nowrap { white-space: nowrap; }
+.sp-table .sp-cut { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 480px) { .sp-table .sp-cut { max-width: 160px; } }

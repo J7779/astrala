@@ -32,7 +32,7 @@ JOBS="${ENGINES_JOBS:-6}"
 # ---- pins ---------------------------------------------------------------------------------------------------
 # name | repository | release tag ("-" = upstream publishes no tags; pinned by commit) | commit
 PROJECTS=(
-  "llama|https://github.com/ggml-org/llama.cpp|v1.1.1|1579b02545274244eb159d204218d8dfab37baf0"
+  "llama|https://github.com/ggml-org/llama.cpp|b13805|7bbd213072979b31829186d401fdfd8bd917e655"
   "whisper|https://github.com/ggml-org/whisper.cpp|v1.9.6|96ec4d9823e9d0211944172da35f9f29134af990"
   "sd|https://github.com/leejet/stable-diffusion.cpp|master-1218-1f84309|1f843098c1f25f432846aa7e4fc11011b53ff51c"
   "acestep|https://github.com/ServeurpersoCom/acestep.cpp|-|973517be024ff8b6bbd50e0adc9e308ab2ed71b3"
@@ -139,6 +139,7 @@ LICENSES=(
   "llama/vendor/hash/sha256/LICENSE|llama.cpp-sha256-LICENSE.txt"
   "llama/vendor/hash/xxhash/LICENSE|llama.cpp-xxhash-LICENSE.txt"
   "llama/vendor/hash/rotate-bits/LICENSE.md|llama.cpp-rotate-bits-LICENSE.txt"
+  "llama/vendor/wuffs/LICENSE|llama.cpp-wuffs-LICENSE.txt"
   "whisper/LICENSE|whisper.cpp-LICENSE.txt"
   "sd/LICENSE|stable-diffusion.cpp-LICENSE.txt"
   "sd/ggml/LICENSE|stable-diffusion.cpp-ggml-LICENSE.txt"
@@ -165,7 +166,7 @@ collect_licenses() {  # the upstream licence files; header-only vendored code ca
 
 # ---- checks -------------------------------------------------------------------------------------------------
 check_engine() {  # static (system libraries only), signed with hardened runtime, every tool prints its usage
-  local f="$BIN/astrala-engine" bad=0 deps sig t
+  local f="$BIN/astrala-engine" bad=0 deps sig t home="$OUT/check-home"
   [[ -x "$f" && ! -L "$f" ]] || { echo "  astrala-engine: MISSING"; return 1; }
   if [[ "$OS" == Darwin ]]; then
     deps="$(otool -L "$f" | tail -n +2 | awk '{print $1}' | grep -Ev '^(/usr/lib/|/System/Library/)' || true)"
@@ -181,13 +182,17 @@ check_engine() {  # static (system libraries only), signed with hardened runtime
       [[ -z "$deps" ]] || { echo "  $(basename "$p"): unexpected shared library dependency: $deps"; bad=1; }
     done
   fi
+  # An empty home: llama.cpp reads the user's own config.ini on every start, --help included, and since upstream 35229
+  # (2026-12-21) moves it from ~/.config/llama.cpp to ~/.config/llama. A build check must not touch it.
+  rm -rf "$home"; mkdir -p "$home"
   for t in $TOOLS; do
     # acestep.cpp programs print their usage and exit 1; the others exit 0
-    if ! (cd "$OUT" && "$f" "$t" --help </dev/null >"$OUT/$t.help.txt" 2>&1); then
+    if ! (cd "$OUT" && HOME="$home" XDG_CONFIG_HOME="$home" "$f" "$t" --help </dev/null >"$OUT/$t.help.txt" 2>&1); then
       grep -qiE 'usage|options' "$OUT/$t.help.txt" || { echo "  $t: --help failed"; bad=1; continue; }
     fi
     echo "  $t: usage ok"
   done
+  rm -rf "$home"
   if "$f" no-such-tool >/dev/null 2>&1; then echo "  unknown tool accepted"; bad=1;
   else [[ $? -eq 2 ]] || { echo "  unknown tool: exit code is not 2"; bad=1; }; fi
   if [[ "$OS" == Darwin ]]; then

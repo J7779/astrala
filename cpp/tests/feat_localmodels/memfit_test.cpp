@@ -330,3 +330,70 @@ TEST(memory_watch_thread_runs_on_its_own) {
     CHECK_EQ(rig.wait_state("org/b", "ready"), std::string("error"));   // within ~2-3 s of the drop
     CHECK(rig.provider->status("org/b")["error"].str().find("less than 1 GB") != std::string::npos);
 }
+
+TEST(plan_makes_room_for_subagents_only_from_spare_memory) {
+    FakeEstimator est;
+    auto rq = request(need_at(100 * 1024) + 40 * GiB, 100 * 1024);
+    rq.extra_slots = 8;
+    rq.extra_tokens = 8 * 64'000;
+    rq.max_pool = 524'288;
+    auto p = plan_fit(rq, est.fn(), "m");
+    REQUIRE(p.has_value());
+    CHECK_EQ(p->ctx, 100 * 1024);         // one conversation keeps its own size
+    CHECK_EQ(p->pool, 524'288);
+    CHECK_EQ(p->slots, 9);
+    CHECK_EQ(p->need, need_at(524'288));
+    CHECK_EQ(est.calls.back()[est.calls.back().size() - 1], std::string("9"));   // measured with the slots
+    const auto args = apply_fit({"--ctx-size", "0"}, *p);
+    CHECK(args == (std::vector<std::string>{"--ctx-size", "0", "--ctx-size", "524288", "--parallel", "9", "--kv-unified",
+                                            "--kv-unified-per-slot", "102400", "--cache-ram", "8192"}));
+
+    // Less memory: as much as leaves a quarter of it (at least 4 GiB) free.
+    for (std::uint64_t spare = need_at(100 * 1024); spare < need_at(524'288) + 30 * GiB; spare += GiB) {
+        rq.spare = spare;
+        p = plan_fit(rq, est.fn(), "m");
+        REQUIRE(p.has_value());
+        CHECK_EQ(p->ctx, 100 * 1024);
+        if (p->pool > 0) {
+            CHECK(p->need + std::max(kPoolKeepFree, spare / 4) <= spare);
+            CHECK(p->pool >= p->ctx + kMinPoolGain && p->pool <= 524'288);
+        }
+    }
+    rq.spare = need_at(100 * 1024) + 2 * GiB;
+    CHECK_EQ(plan_fit(rq, est.fn(), "m")->pool, 0);
+    // A context that had to be lowered leaves no room; nor is any made unless asked for.
+    rq.spare = need_at(50 * 1024);
+    CHECK_EQ(plan_fit(rq, est.fn(), "m")->pool, 0);
+    CHECK_EQ(plan_fit(request(200 * GiB, 100 * 1024), est.fn(), "m")->pool, 0);
+}
+
+TEST(provider_starts_a_shared_pool_and_reports_it) {
+    Rig rig("memfit_pool", false);
+    rig.est.weights = 2 * GiB;
+    rig.config.subagent_room = [] { return LlamaRuntimeConfig::SubagentRoom{8, 64'000, 524'288}; };
+    rig.provider = std::make_unique<LlamaCppProvider>(rig.presets, rig.config);
+    FakeMemory mem(60 * GiB);
+    rig.add("org/pool");
+    rig.add("org/own", {{"parallel", "2"}});
+    rig.add("org/embed", {{"embedding", "true"}});
+    CHECK(!rig.provider->context_pool("org/pool").has_value());   // nothing is loaded
+    REQUIRE(rig.provider->load("org/pool", std::nullopt).has_value());
+    REQUIRE(rig.wait_state("org/pool") == "ready");
+    auto pool = rig.provider->context_pool("org/pool");
+    REQUIRE(pool.has_value());
+    CHECK_EQ(pool->tokens, 524'288);
+    CHECK_EQ(pool->slots, 9);
+    CHECK_EQ(pool->per_conversation, 131'072);
+    CHECK(pool->shared);
+    CHECK_EQ(rig.provider->context_size("org/pool").value_or(0), 131'072);   // the chat page's context meter
+
+    // The preset's own slots, and embedding models, are left alone.
+    const std::vector<std::string> argv{wp05::fake_llama(), "--model", "/x.gguf", "--ctx-size", "131072"};
+    for (const char* name : {"org/own", "org/embed"}) {
+        std::int64_t size = -1;
+        auto f = rig.provider->fit_memory(name, argv, &size);
+        REQUIRE(f.has_value());
+        CHECK(std::ranges::find(f->first, "--kv-unified") == f->first.end());
+        CHECK_EQ(size, -1);
+    }
+}

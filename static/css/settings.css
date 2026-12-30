@@ -1,0 +1,41 @@
+/* The Settings dialog (static/js/settings.js): search, section list, Advanced mode switch, pane.
+   The base layout (.settings, .settings-nav, .settings-pane) is in app.css. */
+.settings { grid-template: minmax(0, 1fr) / 248px minmax(0, 1fr); position: relative; }
+.settings-side { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
+.settings-search { flex: none; margin: 4px 4px 0; background: var(--surface); border: 1px solid var(--outline-variant); }
+.settings-search:focus-within { outline: 2px solid var(--primary); outline-offset: 0; }
+.settings-side .settings-nav { flex: 1; min-height: 0; padding: 4px; }
+.settings-nav .list-item { flex: none; }
+.settings-nav .list-item:focus-visible { outline-offset: -2px; border-radius: var(--shape-full); }
+.settings-nav .list-item.on .tx .s { color: inherit; }
+.settings-nav .list-item.err > .ms, .settings-failed .ms { color: var(--error); }
+.settings-group { display: flex; flex-direction: column; gap: 2px; }
+:root[data-mode='advanced'] .settings-group + .settings-group { margin-top: 8px; }
+.settings-group-h { font: 600 .75rem/1.33 var(--font); color: var(--on-surface-variant); padding: 8px 12px 4px; }
+.settings-none { padding: 8px 12px; }
+.settings-mode { flex: none; border-top: 1px solid var(--outline-variant); padding: 4px 8px 12px; }
+
+.settings-related { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 0 4px; }
+.settings-related:empty { display: none; }
+.settings-note { align-items: center; }
+.settings-more > summary { display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
+.settings-more > summary::-webkit-details-marker { display: none; }
+.settings-more > summary > .title-s { flex: 1; }
+.settings-more > summary > .ms { color: var(--on-surface-variant); }
+.settings-more > summary > .ms:last-child { transition: transform var(--dur-2) var(--ease); }
+.settings-more[open] > summary { margin-bottom: 12px; }
+.settings-more[open] > summary > .ms:last-child { transform: rotate(180deg); }
+.settings-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* narrow: search and the switch share a row, the sections become a strip that scrolls sideways */
+@media (max-width: 900px) {
+  .settings { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .settings-side { display: grid; grid-template: 'search mode' auto 'nav nav' auto / minmax(0, 1fr) auto; align-items: center; }
+  .settings-search { grid-area: search; }
+  .settings-side .settings-nav { grid-area: nav; gap: 4px; padding: 4px 4px 8px; }
+  .settings-group { display: contents; }
+  .settings-group-h, .settings-mode .list-item .s { display: none; }
+  .settings-mode { grid-area: mode; border: 0; padding: 0; }
+  .settings-mode .list-item { min-height: 44px; gap: 8px; padding: 0 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .settings-more > summary > .ms:last-child { transition: none; } }

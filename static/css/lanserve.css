@@ -7,7 +7,7 @@
 .lan-settings .lan-error .s { color: var(--error); }
 .lan-settings .lan-urls { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .lan-settings .lan-urls li, .lan-settings .lan-link { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.lan-settings code { font-family: var(--font-mono, monospace); font-size: 13px; overflow-wrap: anywhere; min-width: 0; }
+.lan-settings code { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; min-width: 0; }
 .lan-settings .lan-agent { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-top: 1px solid var(--outline-variant); }
 .lan-settings .lan-agent .ms { color: var(--primary); }
 .lan-settings .lan-links { display: flex; flex-direction: column; gap: 4px; }

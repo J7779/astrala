@@ -23,6 +23,7 @@ let llamaTimer = 0;
 export const section = {
   id: 'engines', label: 'About & open source', icon: 'article',
   visible: isAdmin,
+  onMode() {},   // the same in both modes; what was typed stays
   render() {
     loadCss('/static/css/engines.css');
     box = h('div.col.gap16.eng-sec', h('div.muted', 'Loading…'));

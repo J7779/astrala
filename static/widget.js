@@ -36,7 +36,7 @@
 
   var button = css(document.createElement('button'), {
     display: 'flex', 'align-items': 'center', gap: '8px', height: '56px', padding: '0 20px', border: '0', 'border-radius': '28px',
-    background: color, color: onAccent(color), font: '600 15px system-ui, sans-serif', cursor: 'pointer',
+    background: color, color: onAccent(color), font: '600 15px system-ui, sans-serif', cursor: 'pointer', 'max-width': 'calc(100vw - 40px)',
     'box-shadow': '0 4px 16px rgba(0,0,0,.25)',
   });
   button.type = 'button';
@@ -47,6 +47,7 @@
   dot.setAttribute('aria-hidden', 'true');
   var text = document.createElement('span');
   text.textContent = label;
+  css(text, { overflow: 'hidden', 'text-overflow': 'ellipsis', 'white-space': 'nowrap' });
   button.appendChild(dot);
   button.appendChild(text);
 
@@ -62,7 +63,8 @@
     if (!small) { frame.style.setProperty(left ? 'left' : 'right', '20px'); frame.style.removeProperty(left ? 'right' : 'left'); }
   }
 
-  function show(value) {
+  /* `focus` is false when the person did not ask for the change (data-open, a window resize), so the page keeps it. */
+  function show(value, focus) {
     open = value;
     if (open && !frame) {
       frame = css(document.createElement('iframe'), { border: '0', background: '#fff', 'box-shadow': '0 8px 32px rgba(0,0,0,.3)', 'color-scheme': 'normal' });
@@ -78,22 +80,23 @@
     if (frame) frame.style.display = open ? 'block' : 'none';
     button.setAttribute('aria-expanded', String(open));
     button.style.display = open && window.innerWidth <= 480 ? 'none' : 'flex';
-    if (open && frame) frame.focus();
-    if (!open) button.focus();
+    if (!focus) return;
+    if (open) frame.focus(); else button.focus();
   }
 
-  button.addEventListener('click', function () { show(!open); });
-  window.addEventListener('resize', function () { layout(); if (open) show(true); });
+  button.addEventListener('click', function () { show(!open, true); });
+  button.addEventListener('keydown', function (e) { if (e.key === 'Escape' && open) show(false, true); });
+  window.addEventListener('resize', function () { layout(); if (open) show(true, false); });
   window.addEventListener('message', function (e) {
     // Only the frame we created, from our own server, may close the panel.
     if (!frame || e.source !== frame.contentWindow || e.origin !== base) return;
-    if (e.data && e.data.type === 'astrala:close') show(false);
+    if (e.data && e.data.type === 'astrala:close') show(false, true);
   });
 
   root.appendChild(button);
   function mount() {
     document.body.appendChild(root);
-    if (me.getAttribute('data-open') === 'true') show(true);
+    if (me.getAttribute('data-open') === 'true') show(true, false);
   }
   if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
 })();

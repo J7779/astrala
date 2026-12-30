@@ -100,6 +100,13 @@ TEST(anthropic_thinking_maps_to_effort) {
     }
 }
 
+TEST(openai_effort_keeps_the_levels_of_the_app) {
+    for (const std::string v : {"low", "medium", "high", "xhigh", "max"}) CHECK_EQ(sh::openai_effort(v), v);
+    for (const std::string v : {"none", "minimal", "off"}) CHECK_EQ(sh::openai_effort(v), std::string("off"));
+    CHECK_EQ(sh::openai_effort("bogus"), std::string("high"));
+    CHECK_EQ(sh::ollama_params_of(J(R"({"think": "medium"})")).extra["reasoning"].str(), std::string("medium"));
+}
+
 TEST(anthropic_tool_choice_and_invalid_bodies) {
     Json base = J(R"({"messages": [{"role": "user", "content": "x"}], "tools": [{"name": "a", "input_schema": {}}, {"name": "b", "input_schema": {}}]})");
     Json none = base;

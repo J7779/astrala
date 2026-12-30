@@ -412,6 +412,28 @@ TEST(library_scan_fixture_cache) {
     CHECK_EQ(none.error().status, 404);
 }
 
+// The projector and the DFlash drafter of a repo belong to its models: neither is listed, the projector is set by itself,
+// the drafter is reported and never switched on.
+TEST(library_scan_keeps_companions_out) {
+    auto root = wp05::scratch("lib_companions");
+    const fs::path snap = root / "hub" / "models--org--glimmer-GGUF" / "snapshots" / kSha;
+    for (const char* f : {"Glimmer-INT4-Q4_K.gguf", "Glimmer-Q8_0.gguf", "dflash-Glimmer-INT4-Q4_K.gguf", "mmproj-Glimmer-INT4.gguf"})
+        wp05::write(snap / f, gguf_bytes(f, 10));
+    wp05::write(root / "hub" / "models--org--glimmer-GGUF" / "refs" / "main", kSha);
+    auto presets = std::make_shared<Presets>(root / "models.ini");
+    Library lib(LibraryPaths{root / "hub", root / "models", [] { return std::string(); }}, presets);
+    const auto list = lib.scan(0);
+    REQUIRE(list.size() == 2u);
+    for (const auto& m : list.items()) {
+        CHECK(m["path"].str().find("dflash") == std::string::npos);
+        CHECK(m["mmproj"].str().ends_with("mmproj-Glimmer-INT4.gguf"));
+        CHECK(m["draft"].str().ends_with("dflash-Glimmer-INT4-Q4_K.gguf"));   // one drafter for every quantisation
+        const auto v = presets->get(m["name"].str());
+        CHECK(kv_find(v, "mmproj") != nullptr);
+        CHECK(kv_find(v, "spec-type") == nullptr && kv_find(v, "spec-draft-model") == nullptr);
+    }
+}
+
 // A stable-diffusion.cpp image GGUF repo (classified "image" by feat_imagegen's classifier, stood in for here by one that
 // only answers for this repo's file names) is offered as quants, and /api/hub/download's planner fetches the picked quant
 // (by default the recommended one, never a vision projector). Before, the planner only took quants for chat GGUFs and

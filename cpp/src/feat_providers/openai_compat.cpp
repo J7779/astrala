@@ -15,6 +15,7 @@
 #include "astrala/base/encoding.hpp"
 #include "astrala/base/fs.hpp"
 #include "astrala/base/text.hpp"
+#include "astrala/feat_providers/modelinfo.hpp"
 #include "astrala/feat_providers/parser.hpp"
 #include "astrala/netclient/jsonhttp.hpp"
 #include "astrala/netclient/sse.hpp"
@@ -255,13 +256,14 @@ Json sampling_payload(std::string_view kind, std::string_view model, const Json&
         Json kwargs = params["template_kwargs"].is_object() ? params["template_kwargs"] : Json::object();
         kwargs.set("enable_thinking", reasoning != "off");
         payload.set("chat_template_kwargs", std::move(kwargs));
-        if (reasoning != "off") payload.set("reasoning_effort", reasoning);
+        // Nothing is known about the template: "max" goes out as "xhigh", as it did before it was a setting.
+        if (reasoning != "off") payload.set("reasoning_effort", reasoning == "max" ? "xhigh" : reasoning);
     } else if (kind == "ollama") {
-        payload.set("reasoning_effort", reasoning == "off" ? "none" : (reasoning == "low" ? "low" : "high"));
+        payload.set("reasoning_effort", reasoning == "off" ? "none" : (reasoning == "low" || reasoning == "medium" ? reasoning : "high"));
     } else if (reasoning == "off") {
         payload.set("chat_template_kwargs", Json::object({{"enable_thinking", false}}));
     } else {
-        payload.set("reasoning_effort", reasoning == "low" ? "low" : "high");
+        payload.set("reasoning_effort", reasoning == "low" || reasoning == "medium" ? reasoning : "high");
     }
     return payload;
 }
@@ -965,6 +967,7 @@ Result<Json> OpenAICompatProvider::list_models(std::stop_token stop) {
                 const std::string name = nm.str(), lname = lower(name);
                 const bool emb = lower(std::string(d["family"].string_or(""))).find("bert") != std::string::npos ||
                                  lname.find("embed") != std::string::npos;
+                // A guess, for servers too old to tell in /api/show (show() has the answer of the others).
                 const bool vision = clip || lname.find("vision") != std::string::npos || lname.find("llava") != std::string::npos ||
                                     lname.find("-vl") != std::string::npos;
                 out.push_back(Json::object({{"name", name}, {"label", name}, {"type", "remote"},
@@ -1021,6 +1024,9 @@ Result<Json> OpenAICompatProvider::list_models(std::stop_token stop) {
     for (auto& [k, v] : new_meta) meta_[k] = std::move(v);
     for (auto& [k, v] : new_ctx) ctx_[k] = v;
     for (auto& [k, v] : new_ctx_max) ctx_max_[k] = v;
+    if (!vision_.empty() && out.is_array())
+        for (auto& m : *out.mutable_items())
+            if (const auto it = vision_.find(m["name"].string_or("")); it != vision_.end()) m.set("vision", it->second);
     models_ = out;
     return out;
 }
@@ -1058,8 +1064,10 @@ Json OpenAICompatProvider::show(std::string_view name, std::stop_token stop) {
         if (auto j = Json::parse(repair_utf8(r->body)); j && j->is_object()) obj = std::move(*j);
     }
     if (obj.size() > 0) {
+        const auto vision = from_ollama_show(obj).vision;
         std::lock_guard lock(mu_);
         meta_[std::string(name)] = obj;
+        if (vision) vision_[std::string(name)] = *vision;
         for (const auto& [k, v] : obj["model_info"].members()) {
             if (k.ends_with(".context_length") && v.is_int()) {
                 ctx_max_[std::string(name)] = v.int_or(0);
@@ -1161,6 +1169,7 @@ std::optional<std::int64_t> OpenAICompatProvider::context_max(std::string_view n
 
 bool OpenAICompatProvider::supports_vision(std::string_view name) const {
     std::lock_guard lock(mu_);
+    if (const auto it = vision_.find(name); it != vision_.end()) return it->second;
     return std::ranges::any_of(models_.items(), [&](const Json& m) { return m["name"].string_or("") == name && m["vision"].truthy(); });
 }
 

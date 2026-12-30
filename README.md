@@ -164,6 +164,11 @@ existing Hugging Face cache. Chats and metrics are kept for 28 days by default (
 **Auto** (nothing needs approval; confirmed first, with a warning while on) and **Plan** (read-only tools only).
 Approvals apply inside subagents too.
 
+**Parallel subagents**: when a reply hands out several tasks, they run at the same time if the model has room. A local
+model's context memory is sized to the free memory when it loads, and divided at the largest size that fits them all:
+with room for 400,000 tokens that is 3 subagents at 100,000 or 5 at 64,000; the rest wait. Agents → Subagents shows what
+fits, and in Advanced mode sets the number and the size.
+
 ## Layout
 
 ```
@@ -221,7 +226,7 @@ Astrala stands on the work of these open-source projects. Thank you to their aut
 | [acestep.cpp](https://github.com/ServeurpersoCom/acestep.cpp) | music | MIT |
 | [ggml](https://github.com/ggml-org/ggml) | the tensor library under all four | MIT |
 
-Code vendored inside the engines: cpp-httplib (MIT), nlohmann/json (MIT), stb (MIT / public domain), miniaudio
+Code vendored inside the engines: cpp-httplib (MIT), nlohmann/json (MIT), Wuffs (Apache-2.0 or MIT), stb (MIT / public domain), miniaudio
 (MIT-0 / public domain), subprocess.h (Unlicense), sha1 / sha256 / xxHash, miniz and zip (MIT / public domain),
 darts-clone (BSD-2-Clause), oniguruma (BSD-2-Clause), utf8proc (MIT), libwebp and libwebm (BSD-3-Clause), yyjson
 (MIT), minimp3 (CC0). Their licence texts ship with every build (`engine-licenses/` / `licenses/`).

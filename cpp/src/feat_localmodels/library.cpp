@@ -54,7 +54,7 @@ std::optional<textlib::Match> rsearch(std::string_view pattern, std::string_view
 }
 
 constexpr std::string_view kQuantRe =
-    R"([-._]((?:UD-)?(?:I?Q\d+(?:_[A-Z0-9]+)*|BF16|F16|F32|FP16|FP32))(?:[-._]\d{5}-of-\d{5})?\.gguf$)";
+    R"([-._]((?:UD-)?(?:I?Q\d+(?:_[A-Z0-9]+)*|BF16|F16|F32|FP16|FP32|NVFP4|MXFP4))(?:[-._]\d{5}-of-\d{5})?\.gguf$)";
 constexpr std::string_view kSplitRe = R"([-._](\d{5})-of-(\d{5})\.gguf$)";
 constexpr std::string_view kMlxRe = R"((^|[-_/])mlx([-_/]|$))";
 constexpr unsigned kIgnoreCase = 2;
@@ -201,11 +201,18 @@ void register_classifier(Classifier classifier) {
     classifiers().push_back(std::move(classifier));
 }
 
+// A drafter that llama.cpp publishes next to a model (dflash-<model>.gguf, also DFlash 2; eagle3-; dspark-): it only
+// predicts tokens for that model, and each kind needs its own spec-type.
+bool is_companion_drafter(std::string_view filename) {
+    const std::string base = base_lower(filename);
+    return base.starts_with("dflash") || base.find("-dflash") != std::string::npos || base.starts_with("eagle3-") || base.starts_with("dspark-");
+}
+
 std::string gguf_role(std::string_view filename) {
     const std::string base = base_lower(filename);
     if (!base.ends_with(".gguf")) return "other";
     if (base.find("mmproj") != std::string::npos) return "mmproj";
-    if (base.starts_with("mtp-") || base.starts_with("draft-") || base.find("-draft") != std::string::npos) return "draft";
+    if (base.starts_with("mtp-") || base.starts_with("draft-") || base.find("-draft") != std::string::npos || is_companion_drafter(base)) return "draft";
     if (base.find("imatrix") != std::string::npos || base.starts_with("lora-") || base.starts_with("vocab-") ||
         base.find("-lora") != std::string::npos)
         return "other";
@@ -389,12 +396,13 @@ Json Library::scan_root(const stdfs::path& root) const {
                 const auto split = gguf_split(parts.front());
                 const bool complete = !split || std::cmp_equal(parts.size(), split->second);
                 std::optional<std::string> draft;
-                for (const auto& d : drafts) {
-                    if (ascii_lower(d).find(ascii_lower(quant)) != std::string::npos) {
-                        draft = d;
-                        break;
-                    }
-                }
+                const auto pick = [&](bool companion, bool same_quant) {
+                    for (const auto& d : drafts)
+                        if (!draft && is_companion_drafter(d) == companion && (!same_quant || ascii_lower(d).find(ascii_lower(quant)) != std::string::npos)) draft = d;
+                };
+                pick(false, true);
+                pick(true, true);
+                pick(true, false);   // such a drafter works with every quantisation of its model
                 std::uint64_t size = 0;
                 Json plist = Json::array();
                 for (const auto& p : parts) {
@@ -504,7 +512,8 @@ void Library::sync_presets(const Json& models) {
         if (presets_->has(m["name"].str())) continue;
         KeyValues values{{"model", m["path"].str()}};
         if (m["mmproj"].truthy()) values.emplace_back("mmproj", m["mmproj"].str());
-        if (m["draft"].truthy() && ascii_lower(stdfs::path(m["draft"].str()).filename().string()).find("mtp") != std::string::npos) {
+        // Only an MTP head is switched on by itself; another drafter costs memory and is a choice (spec-type).
+        if (m["draft"].truthy() && !is_companion_drafter(m["draft"].str()) && ascii_lower(stdfs::path(m["draft"].str()).filename().string()).find("mtp") != std::string::npos) {
             values.emplace_back("spec-type", "draft-mtp");
             values.emplace_back("spec-draft-model", m["draft"].str());
         }

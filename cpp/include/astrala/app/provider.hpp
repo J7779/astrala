@@ -67,6 +67,14 @@ struct ChatRequest {
                                             // grammar, continue_final, reasoning, num_ctx/context, ...
 };
 
+// The context a loaded local model holds for all its conversations together (llama.cpp's KV cache).
+struct ContextPool {
+    std::int64_t tokens = 0;             // the whole pool
+    int slots = 1;                       // conversations it can hold at once
+    std::int64_t per_conversation = 0;   // the most one conversation may use
+    bool shared = true;                  // false: every slot has a fixed part of its own (per_conversation)
+};
+
 // One way of running models (providers.base.Provider). All methods are thread-safe; blocking calls honour the
 // stop token where they take one. A provider never throws.
 class Provider {
@@ -98,6 +106,8 @@ public:
     [[nodiscard]] virtual std::optional<std::int64_t> context_size(std::string_view name) const = 0;
     [[nodiscard]] virtual bool supports_vision(std::string_view name) const = 0;
     [[nodiscard]] virtual std::optional<int> concurrency(std::string_view name) const = 0;
+    // The pool of a model that is ready; nullopt when the backend does not say (remote providers, nothing loaded).
+    [[nodiscard]] virtual std::optional<ContextPool> context_pool(std::string_view /*name*/) const { return std::nullopt; }
     [[nodiscard]] virtual std::set<std::string> request_features(std::string_view name) const = 0;
     [[nodiscard]] virtual std::optional<std::int64_t> memory_bytes() const = 0;
 
@@ -117,6 +127,9 @@ struct StreamOptions {
     std::string user = "owner";
     std::optional<std::int64_t> context;                    // per-conversation context override
     std::function<void(const Json& wait_info)> on_wait;     // queue position / loading notices ("loading" events)
+    // The caller reserved part of the model's ContextPool for this request (parallel subagents): it may run beside
+    // others that did, above the model's concurrency limit, but never beside an ordinary request at that limit.
+    bool shared_context = false;
 };
 
 // Keeps a model resident between the steps of one run (manager.acquire -> Lease). Releasing = destruction.

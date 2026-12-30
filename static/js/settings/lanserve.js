@@ -10,6 +10,7 @@ let box = null;
 export const section = {
   id: 'lanserve', label: 'Agents on your network', icon: 'hub',
   visible: () => !(BOOT.config && BOOT.config.mode === 'server'),
+  onMode() {},   // the same in both modes; what was typed stays
   render() {
     loadCss('/static/css/lanserve.css');
     box = h('div.col.gap16.lan-settings', h('div.muted', 'Loading…'));

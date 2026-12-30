@@ -86,7 +86,9 @@ void projects_page(int width) {
     const bool chat_url = b.wait_js("/#\\/(chat|code)\\/[A-Za-z0-9_-]+$/.test(location.href)");   // static/js now opens #/code/<id>; the Python test predates it
     if (!chat_url) std::fputs(("  url " + b.url() + "\n").c_str(), stderr);
     CHECK(chat_url);
-    const std::string chat_id(b.eval("location.hash.split('/')[2]").string_or(""));
+    // The chat page shows #/code for a moment while it mounts, then the conversation again: read the id once it is there.
+    std::string chat_id;
+    (void)wait_for([&] { chat_id = b.eval("location.hash.split('/')[2] || ''").string_or(""); return !chat_id.empty(); }, 10s);
     CHECK_EQ(get(srv, "/api/workspace/chat-projects")["map"][chat_id].str(), p["id"].str());
     REQUIRE(b.goto_url(srv.base() + "/?nosplash#/projects/" + p["id"].str()));
     CHECK(b.wait_visible(".pj-chat"));

@@ -1,8 +1,9 @@
 {
   "version": "3.0.0",
   "items": [
-    {"icon": "explore", "title": "Navigation that scales", "text": "Pin and reorder destinations; the rest live under More. Press g then a letter to jump (g c Code, g a Agents, g m Models)."},
-    {"icon": "install_desktop", "title": "Install as an app", "text": "Astrala can run in its own window. When the server is not reachable you see a clear offline page."},
+    {"icon": "toggle_on", "title": "Simpler, with an Advanced mode", "text": "Pages and settings now start with what you use most. Advanced mode in Settings brings back every control. New models such as Muse Glimmer 1.5 are better supported."},
+    {"icon": "near_me", "title": "Navigation that scales", "text": "Pin and reorder destinations; the rest live under More. Press g then a letter to jump (g c Code, g a Agents, g m Models)."},
+    {"icon": "open_in_new", "title": "Install as an app", "text": "Astrala can run in its own window. When the server is not reachable you see a clear offline page."},
     {"icon": "palette", "title": "Themes and accents", "text": "Midnight, Aurora, Solar and High contrast presets, any custom accent colour with readable contrast, compact density and text size."},
     {"icon": "translate", "title": "Languages", "text": "The app shell speaks Spanish, French, German, Portuguese, Japanese, Chinese and Arabic (right to left), following your browser by default."},
     {"icon": "auto_awesome", "title": "New startup animations", "text": "Choose the guiding star, a constellation, a starfield warp or a shooting star. Any click or key skips it."},

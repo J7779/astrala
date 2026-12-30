@@ -1,10 +1,12 @@
 // Private: the AgentLoop / ToolRegistry implementations of feat_agent (agent.Agent).
 #pragma once
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
 #include <set>
+#include <span>
 #include <stop_token>
 #include <string>
 #include <vector>
@@ -15,6 +17,7 @@
 #include "astrala/feat_agent/agent.hpp"
 #include "astrala/feat_agent/run_seams.hpp"
 #include "astrala/feat_agent/studio.hpp"
+#include "astrala/feat_agent/subagents.hpp"
 #include "astrala/feat_agent/tools.hpp"
 #include "astrala/feat_flows/bridge.hpp"
 
@@ -116,11 +119,19 @@ private:
         bool is_error = false;
         Json meta;
     };
-    CallResult run_call(RunCtx& ctx, const Json& call, const Specs& tools);
+    // `plan`: the room of a subagent that runs beside others (delegate only).
+    CallResult run_call(RunCtx& ctx, const Json& call, const Specs& tools, const SubagentPlan* plan = nullptr);
     std::pair<std::string, std::string> approve(RunCtx& ctx, const Json& call, const Spec& spec, bool every_time = false);
     // The RunGuard seam (run_seams.hpp): the run's filter (null = not guarded), or an Error (refuse).
     [[nodiscard]] Result<std::shared_ptr<GuardState>> begin_guard(const Json& req) const;
-    CallResult delegate(RunCtx& ctx, const Json& call, const Json& args);
+    CallResult delegate(RunCtx& ctx, const Json& call, const Json& args, const SubagentPlan* plan = nullptr);
+    // The model a subagent runs on: its own, else the caller's.
+    [[nodiscard]] std::string subagent_model(const RunCtx& ctx, const Json& sub) const;
+    // Runs consecutive `delegate` calls of one reply, as many at a time as the model has room for; `finish` gets the
+    // results in call order, on the calling thread. False = the run was stopped.
+    bool run_delegates(RunCtx& ctx, std::span<const Json> calls, const Specs& tools,
+                       const std::function<void(const Json& call, CallResult result)>& finish);
+    [[nodiscard]] std::unique_ptr<PoolLedger::Share> reserve_subagents(RunCtx& ctx, const std::string& model, int want, const Json& first_call);
     std::string todo(RunCtx& ctx, const Json& args);
     std::string knowledge_tool(RunCtx& ctx, const Json& args);
     Json retrieve(RunCtx& ctx, const std::string& query);
@@ -146,6 +157,7 @@ private:
     std::shared_ptr<ToolRegistryImpl> tools_;
     std::shared_ptr<StudioStore> studio_;
     ApprovalBroker broker_;
+    PoolLedger pools_;        // context reserved by running subagents
     mutable std::mutex mu_;   // guards hooks_ and default_sessions_
     Hooks hooks_;
     mutable std::shared_ptr<SessionSink> default_sessions_;
@@ -164,6 +176,11 @@ public:
     [[nodiscard]] virtual const std::string& model() const noexcept = 0;
     virtual void pause(bool paused) = 0;
 };
+// How many requests the scheduler runs at once: per local model, per remote provider, and per account (0 = no cap).
+struct ConcurrencyLimits {
+    int local = 1, remote = 4, per_user = 0;
+};
+[[nodiscard]] ConcurrencyLimits concurrency_limits(app::Services& svc);
 // Null when feat_providers::ProviderManager is not in the build or not provided (no scheduler, nothing to hold).
 [[nodiscard]] std::unique_ptr<ModelHold> hold_model(app::Services& svc, std::string_view model_id);
 

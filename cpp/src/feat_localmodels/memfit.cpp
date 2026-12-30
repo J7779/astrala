@@ -53,6 +53,33 @@ std::vector<std::string> with_ctx(std::vector<std::string> args, std::int64_t ct
     return args;
 }
 
+// Makes the pool larger than one conversation's context when the memory for it is really spare. The context's memory
+// grows linearly, so two estimates give the size that fits and a third one checks it.
+template <typename NeedAt>
+void grow_pool(FitPlan& plan, const FitRequest& rq, const NeedAt& need_at) {
+    if (rq.extra_slots <= 0 || plan.ctx <= 0) return;
+    const std::uint64_t keep = std::max(kPoolKeepFree, rq.spare / 4);
+    if (rq.spare < keep || plan.need >= rq.spare - keep) return;
+    const std::uint64_t limit = rq.spare - keep;
+    const int slots = rq.extra_slots + 1;
+    const std::int64_t want = std::min(plan.ctx + rq.extra_tokens, rq.max_pool) / 1024 * 1024;
+    const std::int64_t least = plan.ctx + std::min(kMinPoolGain, plan.ctx);
+    if (want < least) return;
+    std::int64_t pool = want;
+    auto need = need_at(pool, slots);
+    if (!need) return;
+    if (*need > limit) {
+        const double share = static_cast<double>(limit - plan.need) / static_cast<double>(*need - plan.need);
+        pool = (plan.ctx + static_cast<std::int64_t>(static_cast<double>(want - plan.ctx) * share)) / 1024 * 1024;
+        if (pool < least) return;
+        need = need_at(pool, slots);
+        if (!need || *need > limit) return;
+    }
+    plan.pool = pool;
+    plan.slots = slots;
+    plan.need = *need;
+}
+
 }   // namespace
 
 std::optional<FitEstimate> parse_fit_print(std::string_view out) {
@@ -157,6 +184,16 @@ Result<FitPlan> plan_fit(const FitRequest& request, const FitEstimator& estimate
             plan.need = lo_need;
         }
         plan.ctx = ctx;
+        if (plan.warnings.empty()) {   // the context was not lowered: there may be room for more conversations
+            grow_pool(plan, request, [&](std::int64_t tokens, int slots) -> std::optional<std::uint64_t> {
+                auto args = with_ctx(base, tokens);
+                args.emplace_back("--parallel");
+                args.push_back(std::to_string(slots));
+                auto e = estimate(args);
+                if (!e) return std::nullopt;
+                return e->total() + request.extras;
+            });
+        }
     }
     // The prompt cache gets what is left, capped at the preset's value (no limit = llama.cpp's default).
     const std::int64_t wanted = request.cache_ram_mib < 0 ? kDefaultCacheRamMiB : request.cache_ram_mib;
@@ -173,7 +210,11 @@ Result<FitPlan> plan_fit(const FitRequest& request, const FitEstimator& estimate
 std::vector<std::string> apply_fit(std::vector<std::string> server_args, const FitPlan& plan) {
     if (plan.ctx > 0) {
         server_args.emplace_back("--ctx-size");
-        server_args.push_back(std::to_string(plan.ctx));
+        server_args.push_back(std::to_string(plan.pool > 0 ? plan.pool : plan.ctx));
+    }
+    if (plan.pool > 0) {
+        server_args.insert(server_args.end(), {"--parallel", std::to_string(plan.slots), "--kv-unified",
+                                               "--kv-unified-per-slot", std::to_string(plan.ctx)});
     }
     server_args.emplace_back("--cache-ram");
     server_args.push_back(std::to_string(plan.cache_ram_mib));

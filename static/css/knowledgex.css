@@ -27,3 +27,7 @@
   .kbx-tags { width: 100% !important; flex: 1 1 100%; }
 }
 .kbx-runs { display: block; overflow-x: auto; }
+.kbx .kbx-err { color: var(--error); overflow-wrap: anywhere; }
+.kbx-job { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.kbx-custom { padding: 8px 16px; border-radius: var(--shape-m); background: var(--surface-high); font-size: .875rem; }
+.kbx .banner { flex-wrap: wrap; align-items: center; }

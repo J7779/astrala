@@ -54,4 +54,3 @@ body.page { height: auto; min-height: 100vh; min-height: 100dvh; overflow: auto;
   body.page { align-items: flex-start; padding: 0; background: var(--surface-lowest); }
   .page-card { max-width: none; min-height: 100vh; min-height: 100dvh; border-radius: 0; box-shadow: none; padding: 28px 20px; }
 }
-@media (prefers-reduced-motion: reduce) { .page-card * { transition: none !important; } }

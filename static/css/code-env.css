@@ -7,6 +7,7 @@
 .ce-git .t { max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ce-dirty { color: var(--warning, var(--tertiary)); margin-left: 4px; }
 .ce-model .t { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ce-model-state { color: var(--on-surface-variant); white-space: nowrap; font-size: .75rem; }
 .ce-bar .mode-seg { flex: none; }
 .ce-bar :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 

@@ -308,6 +308,154 @@ TEST(modelinfo_merge_and_observe) {
     CHECK(o.has_source("observed"));
 }
 
+// ---- newer open models: levels, off switches, sliding windows (general rules, checked on real template text)
+
+namespace {
+using V = std::vector<std::string>;
+
+fp::ModelInfo with_template(const std::string& tpl) {
+    fp::ModelInfo i;
+    i.template_ = tpl;
+    std::tie(i.reasoning, i.tools) = fp::detect_from_template(i.template_);
+    return i;
+}
+std::string sent(const fp::ModelInfo& i, std::string_view setting) {   // the reasoning_effort sent, or "-"
+    const Json p = fp::reasoning_params(i, setting);
+    return p["reasoning_effort"].is_string() ? p["reasoning_effort"].str() : "-";
+}
+template <class T>
+std::string raw(T v) {
+    return {reinterpret_cast<const char*>(&v), sizeof(T)};   // little-endian host, as the reader
+}
+std::string key(std::string_view k, std::uint32_t type) { return raw<std::uint64_t>(k.size()) + std::string(k) + raw(type); }
+std::string kv_u32(std::string_view k, std::uint32_t v) { return key(k, 4) + raw(v); }
+std::string kv_str(std::string_view k, std::string_view v) { return key(k, 8) + raw<std::uint64_t>(v.size()) + std::string(v); }
+std::string gguf(const std::vector<std::string>& kvs) {
+    std::string b = "GGUF" + raw<std::uint32_t>(3) + raw<std::uint64_t>(0) + raw<std::uint64_t>(kvs.size());
+    for (const auto& kv : kvs) b += kv;
+    return b;
+}
+// The header keys of the official Muse Glimmer 1.5 GGUF: 52 layers, [local, local, local, global], a 2048 window.
+std::vector<std::string> muse_header() {
+    std::string pattern = key("muse-glimmer.attention.sliding_window_pattern", 9) + raw<std::uint32_t>(7) + raw<std::uint64_t>(52);
+    for (int i = 0; i < 52; ++i) pattern.push_back(i % 4 == 3 ? '\0' : '\1');
+    return {kv_str("general.architecture", "muse-glimmer"), kv_u32("muse-glimmer.block_count", 52),
+            kv_u32("muse-glimmer.context_length", 1048576), kv_u32("muse-glimmer.embedding_length", 6656),
+            kv_u32("muse-glimmer.attention.head_count", 32), kv_u32("muse-glimmer.attention.head_count_kv", 2),
+            kv_u32("muse-glimmer.attention.key_length", 128), kv_u32("muse-glimmer.attention.sliding_window", 2048), pattern};
+}
+}   // namespace
+
+// The unchanged template of meta-models/Muse-Glimmer-1.5-30B (Apache 2.0). It raises an exception for any effort
+// outside its four, and has no off switch.
+TEST(modelinfo_muse_glimmer_template) {
+    auto text = astrala::fs::read_file(kGolden.parent_path() / "fixtures" / "muse_glimmer_1_5.jinja");
+    REQUIRE(text.has_value());
+    const auto info = with_template(*text);
+    CHECK_EQ(info.reasoning.mode, std::string("effort"));
+    CHECK_EQ(info.reasoning.levels, (V{"low", "medium", "high", "xhigh"}));
+    CHECK_EQ(info.reasoning.control, std::string("reasoning_effort"));
+    CHECK(info.tools == std::optional<bool>(true));
+    for (const std::string_view s : fp::kReasoningSettings) {
+        const Json p = fp::reasoning_params(info, s);
+        CHECK(std::ranges::find(info.reasoning.levels, sent(info, s)) != info.reasoning.levels.end());
+        CHECK(p["enable_thinking"].is_null());
+    }
+    CHECK_EQ(sent(info, "off"), std::string("low"));
+    CHECK_EQ(sent(info, "medium"), std::string("medium"));
+    CHECK_EQ(sent(info, "xhigh"), std::string("xhigh"));
+    CHECK_EQ(sent(info, "max"), std::string("xhigh"));
+}
+
+// Lines of the templates of zai-org/GLM-5.2, Qwen/Qwen3.8-27B and the Qwen4 GGUFs.
+TEST(modelinfo_effort_with_an_off_switch) {
+    const auto glm = with_template(
+        "{%- set effective_reasoning_effort = 'high' if reasoning_effort is defined and reasoning_effort == 'high' else 'max' -%}"
+        "{%- if (enable_thinking is not defined or enable_thinking) and effective_reasoning_effort is not none -%}x{%- endif -%}");
+    CHECK_EQ(glm.reasoning.levels, (V{"none", "high", "max"}));
+    CHECK_EQ(sent(glm, "max"), std::string("max"));
+    CHECK_EQ(sent(glm, "xhigh"), std::string("max"));   // the app's highest setting before "max"
+    CHECK_EQ(sent(glm, "low"), std::string("high"));
+    CHECK_EQ(sent(glm, "off"), std::string("-"));       // never reasoning_effort "none": the flag does it
+    CHECK(fp::reasoning_params(glm, "off")["enable_thinking"] == Json(false));
+
+    const auto q38 = with_template(
+        "{%- if enable_thinking is undefined or enable_thinking is true %}{%- set resolved_reasoning_effort = reasoning_effort|default('xhigh') %}"
+        "{%- if resolved_reasoning_effort not in ('xhigh', 'medium', 'low') %}{{- raise_exception('Unexpected') }}{%- endif %}{%- endif %}");
+    CHECK_EQ(q38.reasoning.levels, (V{"none", "low", "medium", "xhigh"}));
+    CHECK_EQ(sent(q38, "high"), std::string("medium"));
+    CHECK_EQ(sent(q38, "max"), std::string("xhigh"));
+
+    const auto q4 = with_template(
+        "{%- if reasoning_effort is not none and reasoning_effort not in ('xhigh', 'high', 'low', 'off') -%}{{- raise_exception('x') -}}{%- endif -%}"
+        "{%- if enable_thinking is none -%}{%- set effort = reasoning_effort if reasoning_effort is not none else 'high' -%}{%- endif -%}");
+    CHECK_EQ(q4.reasoning.levels, (V{"none", "low", "high", "xhigh"}));
+    CHECK(fp::reasoning_params(q4, "off")["enable_thinking"] == Json(false));
+    CHECK_EQ(sent(q4, "off"), std::string("-"));
+}
+
+TEST(modelinfo_quoted_words_are_not_levels) {
+    // An image detail, a tool choice, a comment and an error text name the same words.
+    const auto a = with_template(
+        "{# reasoning_effort: \"none\" and \"max\" are not supported #}{%- if part.detail in ['low', 'high', 'max'] -%}d{%- endif -%}"
+        "{%- if tool_choice == 'none' -%}t{%- endif -%}{{ {'a': {'b': 'minimal'}} }}"
+        "{%- if reasoning_effort in ['medium', 'xhigh'] -%}{{ 'use \\'max\\' effort' }}{%- endif -%}");
+    CHECK_EQ(a.reasoning.levels, (V{"medium", "xhigh"}));
+    // The effort is looked up in a map, or copied to another name first.
+    CHECK_EQ(with_template("{%- set budgets = {'low': 1, 'max': 9} -%}{{ budgets[reasoning_effort] }}").reasoning.levels, (V{"low", "max"}));
+    CHECK_EQ(with_template("{%- set lv = reasoning_effort | default('high') -%}{%- if lv == 'low' -%}{%- elif lv == 'max' -%}{%- endif -%}").reasoning.levels,
+             (V{"low", "high", "max"}));
+    // Broken templates: no level is invented and nothing is read past the end.
+    for (const std::string t : {"{% if reasoning_effort == 'low", "{{ reasoning_effort", "{# reasoning_effort", "{%", "{{ 'reasoning_effort\\"})
+        CHECK(with_template(t).reasoning.levels.size() != 1u);
+}
+
+TEST(modelinfo_reasoning_settings) {
+    for (const std::string_view s : {"off", "low", "medium", "high", "xhigh", "max"}) CHECK(fp::is_reasoning_setting(s));
+    for (const std::string_view s : {"", "none", "minimal", "MAX", "extreme"}) CHECK(!fp::is_reasoning_setting(s));
+}
+
+TEST(modelinfo_sliding_window_memory) {
+    const auto d = scratch("swa");
+    write(d / "m.gguf", gguf(muse_header()));
+    auto info = fp::from_gguf(d / "m.gguf", std::nullopt);
+    REQUIRE(info.has_value());
+    CHECK_EQ(info->arch["n_layer_swa"].int_or(0), 39);
+    const std::int64_t token = 2 * 2 * 128 * 2;   // keys and values, 2 heads of 128, 16 bits: one layer, one token
+    const std::int64_t windowed = 2048 * fp::kSwaSlots + fp::kSwaBatch;
+    CHECK(fp::estimate_context_memory(*info, 1048576) == std::optional<std::int64_t>(token * (13 * 1048576LL + 39 * windowed)));
+    CHECK(fp::estimate_context_memory(*info, 4096) == std::optional<std::int64_t>(token * 52 * 4096));   // under the window: all in full
+    CHECK(fp::default_context_max(*info) == std::optional<std::int64_t>(fp::kDefaultContextCap));
+    CHECK(fp::clamp_context(1048576, *info).first == 1048576);   // still there when asked for
+
+    // A window without a pattern (Qwen3 and others carry an unused one) changes nothing; a number is "every n-th global".
+    auto plain = muse_header();
+    plain.pop_back();
+    write(d / "p.gguf", gguf(plain));
+    CHECK(fp::estimate_context_memory(*fp::from_gguf(d / "p.gguf", std::nullopt), 1048576) == std::optional<std::int64_t>(token * 52 * 1048576));
+    plain.push_back(kv_u32("muse-glimmer.attention.sliding_window_pattern", 4));
+    write(d / "n.gguf", gguf(plain));
+    CHECK_EQ(fp::from_gguf(d / "n.gguf", std::nullopt)->arch["n_layer_swa"].int_or(0), 39);
+
+    // Heads per layer, and a hostile window.
+    fp::ModelInfo h;
+    h.arch = Json::parse(R"({"n_layer": 3, "n_head_kv": [1, 2, 4], "head_dim": 8, "sliding_window": 256, "n_layer_swa": 2, "n_head_kv_swa": 3})").value();
+    CHECK(fp::estimate_context_memory(h, 100000) == std::optional<std::int64_t>(2 * 2 * 8 * (4 * 100000 + 3 * 1536)));
+    h.arch.set("sliding_window", 9'000'000'000'000'000'000LL);
+    CHECK(fp::estimate_context_memory(h, 100000) == std::optional<std::int64_t>(2 * 2 * 8 * 7 * 100000));
+    CHECK(!fp::default_context_max(fp::ModelInfo{}).has_value());
+
+    // The Hugging Face config of the same model, with the vision tower.
+    std::string types;
+    for (int i = 0; i < 52; ++i) types += std::string(i ? "," : "") + (i % 4 == 3 ? "\"full_attention\"" : "\"sliding_attention\"");
+    write(d / "hf/config.json", R"({"model_type": "muse_glimmer", "vision_config": {"hidden_size": 1536, "layer_types": ["window_attention"]},
+        "text_config": {"max_position_embeddings": 1048576, "num_hidden_layers": 52, "hidden_size": 6656, "num_attention_heads": 32,
+        "num_key_value_heads": 2, "head_dim": 128, "sliding_window": 2048, "layer_types": [)" + types + "]}}");
+    const auto hf = fp::from_mlx_dir(d / "hf");
+    CHECK(hf.vision == std::optional<bool>(true));
+    CHECK(fp::estimate_context_memory(hf, 1048576) == fp::estimate_context_memory(*info, 1048576));
+}
+
 // Fixed-seed mutation loop: every mutated GGUF header parses or fails cleanly (run under ASan).
 TEST(modelinfo_gguf_mutation_loop) {
     auto base = astrala::fs::read_file(kGolden / "perlayer.gguf");

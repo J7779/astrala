@@ -1,10 +1,13 @@
 // Settings → App & appearance extras: theme presets, custom accent (contrast-checked), density, text size,
 // reduced motion, startup animation, language, navigation, onboarding, install, app lock and open at login.
+// Theme and the built-in accents are under Appearance, which shows a note when something here overrides them.
 
 import { h, put, icon, api, BOOT, loadCss } from '../core.js';
-import { toast, toastError, segmented, select, switchRow, field, topDialog } from '../ui.js';
-import { t, LANGS, setLanguage, browserLanguage } from '../i18n.js';
-import { P, savePrefs, flushPrefs, applyAppearance, setAccentHex, openMoreSheet, startTour, openShortcuts, canInstall, promptInstall, refreshLock } from '../app.js';
+import { toast, toastError, segmented, switchRow, topDialog } from '../ui.js';
+import { t } from '../i18n.js';
+import { P, savePrefs, applyAppearance, setAccentHex, openMoreSheet, startTour, openShortcuts, canInstall, promptInstall } from '../app.js';
+import { textSize, languageSelect, motionRow, replaySplash } from './looks.js';
+import { lockCard } from './lock.js';
 
 const local = !(BOOT.config && BOOT.config.mode === 'server');
 const PRESET_SW = {
@@ -42,52 +45,6 @@ function accent() {
   return h('div.col.gap8', h('div.appx-accent', input, clear), checks, h('div.body-s.muted', t('appx.accent_hint')));
 }
 
-function sizeRange() {
-  const out = h('span.mono', `${Math.round((P.font_scale || 1) * 100)}%`);
-  const r = h('input', { type: 'range', min: '85', max: '130', step: '5', value: String(Math.round((P.font_scale || 1) * 100)), 'aria-label': t('appx.font_size') });
-  r.addEventListener('input', () => { out.textContent = `${r.value}%`; savePrefs({ font_scale: +r.value / 100 }); applyAppearance(); });
-  return h('div.appx-range', icon('remove', 's20'), r, icon('add', 's20'), out);
-}
-
-function language() {
-  const auto = LANGS.find((l) => l[0] === browserLanguage());
-  const opts = [{ value: '', label: t('appx.lang_auto', { lang: auto ? auto[1] : 'English' }) }, ...LANGS.map(([v, label]) => ({ value: v, label }))];
-  const sel = select(opts, P.lang || '', async (v) => { savePrefs({ lang: v }); flushPrefs(); await setLanguage(v); const { redrawSettings } = await import('../settings.js'); redrawSettings(); }, 'input');
-  sel.setAttribute('aria-label', t('appx.language'));
-  sel.id = 'appx-lang';
-  return sel;
-}
-
-function lockCard() {
-  const box = h('div.col.gap8');
-  const draw = async () => {
-    const st = await refreshLock();
-    box.textContent = '';
-    const cur = h('input.input', { type: 'password', autocomplete: 'current-password', placeholder: t('lock.current') });
-    const pw = h('input.input', { type: 'password', autocomplete: 'new-password', placeholder: t('lock.passphrase') });
-    const idle = h('input.input', { type: 'number', min: '0', max: '1440', value: String(st.idle_minutes ?? 15) });
-    let onStart = st.on_start !== false;
-    const save = async (patch) => {
-      try {
-        await api('/api/appx/lock', 'PUT', { ...(st.enabled ? { current: cur.value } : {}), ...patch });
-        toast(t('appx.saved')); draw();
-      } catch (e) { toastError(e); }
-    };
-    put(box, h('div.body-s.muted', t('lock.hint')),
-      st.enabled ? field(t('lock.current'), cur) : null,
-      field(st.enabled ? t('lock.new_passphrase') : t('lock.passphrase'), pw),
-      field(t('lock.idle'), idle),
-      switchRow(t('lock.on_start'), null, onStart, (v) => { onStart = v; }),
-      h('div.row.gap8.wrap',
-        h('button.btn.small.filled', { type: 'button', onclick: () => save({ enabled: true, idle_minutes: +idle.value || 0, on_start: onStart, ...(pw.value ? { passphrase: pw.value } : {}) }) },
-          icon('lock'), t(st.enabled ? 'lock.save' : 'lock.enable')),
-        st.enabled ? h('button.btn.small.text', { type: 'button', onclick: () => save({ enabled: false }) }, t('lock.disable')) : null,
-        st.enabled ? h('button.btn.small.tonal', { type: 'button', onclick: async () => { await api('/api/appx/lock/lock', 'POST'); location.assign('/lock'); } }, icon('lock'), t('lock.lock_now')) : null));
-  };
-  draw().catch(() => put(box, h('div.body-s.muted', '—')));
-  return box;
-}
-
 function launcherCard() {
   const box = h('div');
   api('/api/appx/launcher').then((st) => {
@@ -101,6 +58,7 @@ function launcherCard() {
 
 export const section = {
   id: 'appx', get label() { return t('settings.appx', null, 'App & appearance extras'); }, icon: 'auto_awesome',
+  onMode() {},   // the same in both modes; what was typed stays
   render() {
     loadCss('/static/css/appx.css');
     return h('div.col.gap16.appx-settings',
@@ -108,13 +66,13 @@ export const section = {
       card(t('appx.accent'), accent()),
       card(t('appx.density'), segmented([{ value: 'comfortable', label: t('density.comfortable') }, { value: 'compact', label: t('density.compact') }], P.density,
         (v) => { savePrefs({ density: v }); applyAppearance(); }),
-      h('div.title-s', t('appx.font_size')), sizeRange(),
-      switchRow(t('appx.motion'), t('appx.motion_hint'), P.motion === 'reduce', (v) => { savePrefs({ motion: v ? 'reduce' : 'system' }); applyAppearance(); })),
+      h('div.title-s', t('appx.font_size')), textSize(),
+      motionRow()),
       card(t('appx.splash'), h('div.row.gap8.wrap',
         segmented(['classic', 'constellation', 'warp', 'shooting'].map((v) => ({ value: v, label: t('splash.' + v) })), P.splash, (v) => { savePrefs({ splash: v }); applyAppearance(); }),
-        h('button.btn.small.tonal', { type: 'button', onclick: () => { sessionStorage.removeItem('astrala.splash'); location.reload(); } }, icon('play_arrow'), t('appx.replay'))),
+        h('button.btn.small.tonal', { type: 'button', onclick: replaySplash }, icon('play_arrow'), t('appx.replay'))),
       h('div.body-s.muted', t('appx.splash_hint'))),
-      card(t('appx.language'), language()),
+      card(t('appx.language'), languageSelect('appx-lang')),
       card(t('appx.navigation'), h('div.body-s.muted', t('nav.customize_hint')),
         h('div.row.gap8.wrap', h('button.btn.small.tonal', { type: 'button', onclick: () => openMoreSheet(true) }, icon('tune'), t('nav.customize')),
           canInstall() ? h('button.btn.small.tonal', { type: 'button', onclick: promptInstall }, icon('download'), t('pwa.install')) : null)),

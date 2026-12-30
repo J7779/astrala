@@ -1,4 +1,4 @@
-/* Workbench page (static/js/pages/workbench.js) and Settings → Coding tools (static/js/settings/devtools.js). */
+/* Workbench page (static/js/pages/workbench.js and workbench/) and Settings → Coding tools (static/js/settings/devtools.js). */
 
 .wb-page { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 16px 20px 0; gap: 8px; box-sizing: border-box; }
 .wb-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -6,6 +6,9 @@
 .wb-bar { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; flex-wrap: wrap; }
 .wb-root { max-width: min(520px, 100%); min-width: 0; flex: 1; }
 .wb-mode { margin-left: auto; }
+.wb-tabs { display: flex; align-items: center; border-bottom: 1px solid var(--outline-variant); }
+.wb-tabs .tabs { flex: 1; min-width: 0; border-bottom: 0; }
+.wb-tabs > .icon-btn { flex: none; }
 .wb-body { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 12px; }
 .wb-split { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 12px; min-height: 0; flex: 1; }
 .wb-side, .wb-main { min-height: 0; overflow: auto; border: 1px solid var(--outline-variant); border-radius: var(--shape-m); background: var(--surface-low); }
@@ -18,7 +21,6 @@
   padding: 4px 8px; border-radius: var(--shape-xs); cursor: pointer; font-size: .875rem; min-width: 0; }
 .wb-node:hover, .wb-hit:hover, .wb-sym:hover, .wb-commit-row:hover, .wb-file-open:hover { background: var(--surface-container); }
 .wb-node:focus-visible, .wb-hit:focus-visible, .wb-sym:focus-visible, .wb-commit-row:focus-visible, .wb-file-open:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
-.wb-node.dir .ms { transition: transform var(--dur-1) var(--ease); }
 .wb-node.dir.open .ms { transform: rotate(90deg); }
 .wb-node.outside { opacity: .5; cursor: default; }
 .wb-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -51,6 +53,10 @@
 .wb-msg { width: 100%; box-sizing: border-box; resize: vertical; font: .875rem var(--font-mono); }
 .wb-group { display: flex; flex-direction: column; }
 .wb-group-head { display: flex; align-items: center; gap: 4px; padding: 4px; }
+.wb-history > summary { cursor: pointer; list-style: none; }
+.wb-history > summary::-webkit-details-marker { display: none; }
+.wb-history > summary .ms, .wb-node.dir .ms { transition: transform var(--dur-1) var(--ease); }
+.wb-history[open] > summary .ms { transform: rotate(90deg); }
 .wb-file { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .wb-file-open { flex: 1; }
 .wb-acts { display: flex; flex: none; }
@@ -93,10 +99,10 @@
 @media (max-width: 720px) {
   .wb-page { padding: 8px 8px 0; }
   .wb-split { grid-template-columns: 1fr; grid-template-rows: minmax(160px, 35%) 1fr; }
+  .wb-split:has(.wb-git-side) { grid-template-rows: minmax(260px, 55%) 1fr; }   /* the commit box and the file list */
   .wb-mode { margin-left: 0; }
   .wb-sbs { grid-template-columns: 1fr; }
-}
-@media (max-width: 720px) {
   .wb-bar { flex-basis: 100%; }
   .wb-root { min-width: 120px; }
 }
+@media (prefers-reduced-motion: reduce) { .wb-history > summary .ms, .wb-node.dir .ms { transition: none; } }

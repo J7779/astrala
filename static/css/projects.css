@@ -43,6 +43,11 @@
 .pj-kbs { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow: auto; }
 .pj-kb { display: flex; align-items: center; gap: 8px; }
 
+.pj-form .more-opts > summary { cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 40px; color: var(--primary); font: 600 .875rem/1.4 var(--font); list-style: none; }
+.pj-form .more-opts > summary::-webkit-details-marker { display: none; }
+.pj-form .more-opts > summary::before { content: ''; flex: none; width: 7px; height: 7px; margin: 0 4px; border-right: 2px solid; border-bottom: 2px solid; transform: rotate(-45deg); }
+.pj-form .more-opts[open] > summary::before { transform: rotate(45deg); }
+
 .ws-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .ws-top .tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .ws-card { display: flex; flex-direction: column; gap: 4px; }

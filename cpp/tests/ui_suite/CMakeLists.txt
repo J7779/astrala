@@ -13,10 +13,13 @@ if(TARGET astrala-server AND TARGET astrala_base AND TARGET astrala_crypto)
     add_executable(test_ui_suite ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp ${CMAKE_CURRENT_SOURCE_DIR}/uikit.cpp ${_ui_tests})
   endif()
   target_link_libraries(test_ui_suite PRIVATE astrala_base astrala_crypto)
+  if(NOT ASTRALA_WINDOWS)
+    target_link_libraries(test_ui_suite PRIVATE sqlite3)   # uikit.cpp: the Advanced mode preference of the test accounts
+  endif()
   target_include_directories(test_ui_suite PRIVATE ${CMAKE_SOURCE_DIR}/tests ${CMAKE_CURRENT_SOURCE_DIR})
-  # port-ui2 files (ui2_support.hpp) and port-ui1 files (chat/appupdate_ported_test.cpp): the HTTP kit's fakes, its kit/tools engines, the feat_mcp fake stdio server, sqlite3.
+  # port-ui2 files (ui2_support.hpp) and port-ui1 files (chat/appupdate_ported_test.cpp): the HTTP kit's fakes, its kit/tools engines, the feat_mcp fake stdio server.
   if(TARGET astrala_http_suite)
-    target_link_libraries(test_ui_suite PRIVATE astrala_http_suite sqlite3)
+    target_link_libraries(test_ui_suite PRIVATE astrala_http_suite)
     target_compile_definitions(test_ui_suite PRIVATE UI_HAVE_KIT=1)
     foreach(_ui2_tool astrala-fake-sd-cli astrala-fake-sd-video astrala-fake-audio-engine astrala-test-mcp-fake-stdio)
       if(TARGET ${_ui2_tool})

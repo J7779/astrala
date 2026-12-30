@@ -10,7 +10,7 @@
 # one CMake tree, and each needs its own ggml: stable-diffusion.cpp builds leejet/ggml with extensions
 # (GGML_MAX_NAME=160, which changes struct ggml_tensor; GGML_TYPE_F8_E5M2; GGML_GLU_OP_SITU; scheduler callbacks;
 # extra Metal kernels), acestep.cpp builds the ServeurpersoCom/ggml fork with GGML_MAX_NAME=128 and an older API,
-# whisper.cpp v1.9.6 vendors an older ggml than llama.cpp v1.1.1. isolate.cmake then makes every project one object
+# whisper.cpp v1.9.6 vendors an older ggml than llama.cpp b13805. isolate.cmake then makes every project one object
 # whose only global symbols are its <tool>_main entry points (all of its ggml and code local), and the executable
 # below links the four objects with the dispatcher. Each ggml copy keeps its Metal shader library embedded.
 #

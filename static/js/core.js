@@ -233,12 +233,17 @@ export function ctxShort(n) {
 }
 
 // ---- reasoning, by what the model can do (mirrors modelinfo.reasoning_params on the server)
-const EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'];
-const EFFORT_NAMES = { none: 'Off', minimal: 'Minimal', low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Max' };
-const APP_EFFORTS = [['off', 'Off', 'Answer directly'], ['low', 'Low', 'Think briefly'], ['high', 'High', 'Think it through'], ['xhigh', 'Max', 'Longest reasoning the model supports']];
+const EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'];
+const EFFORT_NAMES = { none: 'Off', minimal: 'Minimal', low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra high', max: 'Max' };
+const EFFORT_SUBS = { minimal: 'Barely think', low: 'Think briefly', medium: 'Balance speed and thought', high: 'Think it through', xhigh: 'Think at length', max: 'Longest reasoning the model supports' };
+// What a chat or setting may hold (kReasoningSettings on the server), and the other spellings it reads.
+const APP_EFFORTS = ['off', 'low', 'medium', 'high', 'xhigh', 'max'];
+const EFFORT_ALIASES = { off: 'none', none: 'none', false: 'none', 0: 'none', on: 'high', true: 'high' };
+const effortOf = (v) => { const s = String(v || 'high').trim().toLowerCase(); return EFFORT_ALIASES[s] || (EFFORTS.includes(s) ? s : 'medium'); };
 /** What the reasoning control offers for a model's `capabilities`.
- *  kind: 'free' (nothing known: all four efforts) | 'none' | 'toggle' | 'effort' | 'always';
- *  options: [{value, label, sub, disabled}] in the app's off/low/high/xhigh; label(value) and on(value) describe a chat's setting. */
+ *  kind: 'free' (nothing known: the usual efforts) | 'none' | 'toggle' | 'effort' | 'always';
+ *  options: [{value, label, sub, disabled}], off first, then every level the model has, as the app's
+ *  off/low/medium/high/xhigh/max; label(value) and on(value) describe a chat's setting. */
 export function reasoningFor(caps) {
   const r = (caps && caps.reasoning) || {};
   const ev = r.evidence ? ` (${r.evidence})` : '';
@@ -246,23 +251,28 @@ export function reasoningFor(caps) {
   if (!r.supported && r.known) return fixed('none', 'Not supported', false, `This model does not support reasoning${ev}.`);
   if (r.supported && r.mode === 'always') return fixed('always', 'Always on', true, `This model always reasons; it cannot be switched off${ev}.`);
   if (r.supported && r.mode === 'toggle') {
-    return { kind: 'toggle', why: `This model can only switch reasoning on or off${ev}.`, label: (v) => (v === 'off' ? 'Off' : 'On'), on: (v) => v !== 'off',
+    return { kind: 'toggle', why: `This model can only switch reasoning on or off${ev}.`, label: (v) => (effortOf(v) === 'none' ? 'Off' : 'On'), on: (v) => effortOf(v) !== 'none',
       options: [{ value: 'off', label: 'Off', sub: 'Answer directly' }, { value: 'high', label: 'On', sub: 'Think before answering' }] };
   }
   if (r.supported && r.mode === 'effort') {
     const rank = (lv) => EFFORTS.indexOf(lv);
     let avail = (r.levels || []).filter((lv) => rank(lv) > 0).sort((a, b) => rank(a) - rank(b));
     if (!avail.length) avail = ['low', 'medium', 'high'];
-    const near = (req) => (avail.includes(req) ? req : avail.reduce((best, lv) => (Math.abs(rank(lv) - rank(req)) < Math.abs(rank(best) - rank(req)) ? lv : best)));
+    // "xhigh" was the highest setting before "max": it stays the most a model has.
+    const near = (req) => (avail.includes(req) ? req : req === 'xhigh' && avail.includes('max') ? 'max' : avail.reduce((best, lv) => (Math.abs(rank(lv) - rank(req)) < Math.abs(rank(best) - rank(req)) ? lv : best)));
     const canOff = (r.levels || []).includes('none');
-    const level = (v) => (v === 'off' ? (canOff ? 'none' : near(avail.includes('minimal') ? 'minimal' : 'low')) : near(v || 'high'));
+    const level = (v) => { const req = effortOf(v); return req === 'none' ? (canOff ? 'none' : near(avail.includes('minimal') ? 'minimal' : 'low')) : near(req); };
     const options = [{ value: 'off', label: 'Off', sub: canOff ? 'Answer directly' : `This model cannot turn reasoning off; its lowest level is ${EFFORT_NAMES[level('off')]}.`, disabled: !canOff }];
-    const seen = new Set();
-    for (const [value, , sub] of APP_EFFORTS.slice(1)) { const lv = level(value); if (!seen.has(lv)) { seen.add(lv); options.push({ value, label: EFFORT_NAMES[lv], sub }); } }
+    for (const lv of avail) {
+      // "minimal" is not a setting of its own: offered through the setting that reaches it, if one does.
+      const value = APP_EFFORTS.includes(lv) ? lv : APP_EFFORTS.slice(1).find((v) => level(v) === lv);
+      if (value) options.push({ value, label: EFFORT_NAMES[lv], sub: EFFORT_SUBS[lv] });
+    }
     return { kind: 'effort', canOff, options, why: `Levels this model has: ${[...(canOff ? ['off'] : []), ...avail].join(', ')}${ev}.`, label: (v) => EFFORT_NAMES[level(v)], on: (v) => level(v) !== 'none' };
   }
-  const names = Object.fromEntries(APP_EFFORTS.map(([v, l]) => [v, l]));
-  return { kind: 'free', options: APP_EFFORTS.map(([value, label, sub]) => ({ value, label, sub })), label: (v) => names[v] || 'High', on: (v) => v !== 'off' };
+  const free = [{ value: 'off', label: 'Off', sub: 'Answer directly' },
+    ...APP_EFFORTS.slice(1, -1).map((value) => ({ value, label: EFFORT_NAMES[value], sub: EFFORT_SUBS[value] }))];   // "max": only models known to have it
+  return { kind: 'free', options: free, label: (v) => EFFORT_NAMES[effortOf(v)], on: (v) => effortOf(v) !== 'none' };
 }
 
 // ---- event bus + state

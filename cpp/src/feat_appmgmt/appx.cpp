@@ -194,7 +194,7 @@ Json default_prefs() {
     return Json::object({{"preset", Json("default")}, {"accent_hex", Json("")}, {"density", Json("comfortable")},
                          {"font_scale", Json(1.0)}, {"motion", Json("system")}, {"splash", Json("classic")},
                          {"lang", Json("")}, {"nav_order", Json::array()}, {"nav_pinned", Json::array()},
-                         {"tour_done", Json(false)}, {"whatsnew_seen", Json("")}});
+                         {"tour_done", Json(false)}, {"whatsnew_seen", Json("")}, {"advanced", Json(false)}});
 }
 
 bool hex_colour_ok(std::string_view hex) noexcept {
@@ -239,6 +239,7 @@ Result<Json> clean_prefs(const Json& patch) {
             v = std::move(pages);
         }
         if (k == "tour_done" && !v.is_bool()) return fail("invalid", "tour_done: true or false", 400);
+        if (k == "advanced" && !v.is_bool()) return fail("invalid", "advanced: true or false", 400);
         if (k == "whatsnew_seen" && !(v.is_string() && code_points(v.str()) <= 32))
             return fail("invalid", "whatsnew_seen: a version string", 400);
         if (k == "accent_hex") {

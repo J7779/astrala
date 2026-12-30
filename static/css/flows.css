@@ -97,3 +97,17 @@
   .fl-var { grid-template-columns: 1fr; }
 }
 .fl-mirror { transform: scaleX(-1); }
+.fl-side[hidden] { display: none; }
+/* first run: no flows yet */
+.fl-grid.first { grid-template-columns: minmax(0, 1fr); }
+.fl-grid.first .empty { padding: 24px 12px; }
+.fl-starters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; width: min(100%, 640px); margin-top: 12px; }
+.fl-starters .fl-starter.card { display: grid; justify-items: start; gap: 4px; color: var(--on-surface); }
+.fl-starters .fl-starter .ms { font-size: 24px; color: var(--primary); opacity: 1; }
+.fl-keys { font-size: 13px; color: var(--on-surface-variant); }
+.fl-keys summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; border-radius: var(--shape-s); }
+.fl-keys summary .ms { font-size: 18px; }
+.fl-keys dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 4px 0 0; }
+.fl-keys dt { font-weight: 600; color: var(--on-surface); } .fl-keys dd { margin: 0; }
+.fl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fl-step { position: relative; }

@@ -187,6 +187,7 @@ private:
     Json models_ = Json::array();
     std::map<std::string, std::int64_t, std::less<>> ctx_, ctx_max_, requested_ctx_;
     std::map<std::string, Json, std::less<>> meta_;
+    std::map<std::string, bool, std::less<>> vision_;    // Ollama: what /api/show said; not there for old servers
     std::vector<std::pair<std::string, double>> used_;   // insertion-ordered (Python dict)
     std::string unload_note_;
 };

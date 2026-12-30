@@ -92,6 +92,7 @@ TEST(rerank_scores_key_guardian_and_gate) {
     REQUIRE(rig.rr->scores(m, "cat", kDocs, {}).has_value());
     CHECK_EQ(rig.starts.load(), 1);
     CHECK(rig.rr->pid() == pid);
+    CHECK(sfs::is_directory(rig.root / "data" / "runtime" / "engine-config"));   // its own llama.cpp configuration folder
     // The key file is 0600 under runtime/ and the child refuses requests without the key (another loopback client).
     sfs::path key;
     for (const auto& e : sfs::directory_iterator(rig.root / "data" / "runtime"))

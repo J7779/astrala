@@ -46,7 +46,7 @@ function parseList(lines, i, opts) {
       continue;
     }
     const task = m[3].match(/^\[( |x|X)\]\s+(.*)$/);
-    items.push(task ? `<span class="task ${task[1] === ' ' ? '' : 'done'}"></span>${inline(task[2], opts)}` : inline(m[3], opts));
+    items.push(task ? `<span class="task ${task[1] === ' ' ? '' : 'done'}" role="img" aria-label="${task[1] === ' ' ? 'To do' : 'Done'}"></span>${inline(task[2], opts)}` : inline(m[3], opts));
     i++;
     while (i < lines.length && /^\s+\S/.test(lines[i]) && !LIST_RE.test(lines[i]) && !/^\s*```/.test(lines[i])) {
       items[items.length - 1] += ' ' + inline(lines[i].trim(), opts);
@@ -94,7 +94,7 @@ export function highlightDiff(code) {
 
 function codeBlock(lang, body, done) {
   const code = done ? highlight(body, (lang || '').toLowerCase()) : esc(body);
-  return `<pre class="code"><div class="code-head"><span>${esc(lang || 'text')}</span><button data-copy title="Copy code"><span class="ms s16">content_copy</span>Copy</button></div><code>${code}</code></pre>`;
+  return `<pre class="code"><div class="code-head"><span>${esc(lang || 'text')}</span><button type="button" data-copy title="Copy code"><span class="ms s16" aria-hidden="true">content_copy</span>Copy</button></div><code>${code}</code></pre>`;
 }
 
 export function md(src, opts = {}) {
@@ -130,7 +130,7 @@ export function md(src, opts = {}) {
       i += 2;
       const rows = [];
       while (i < lines.length && lines[i].includes('|') && !/^\s*$/.test(lines[i])) rows.push(cells(lines[i++]));
-      out.push(`<div class="table-wrap"><table class="table"><thead><tr>${head.map((c) => `<th>${inline(c, opts)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${inline(c, opts)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+      out.push(`<div class="table-wrap"><table class="table"><thead><tr>${head.map((c) => `<th scope="col">${inline(c, opts)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${inline(c, opts)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
     } else if (LIST_RE.test(line)) {
       const [html, ni] = parseList(lines, i, opts);
       out.push(html);

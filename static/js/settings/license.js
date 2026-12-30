@@ -22,6 +22,7 @@ const STATE_LABEL = {
 
 export const section = {
   id: 'license', label: 'Licence', icon: 'verified_user',
+  onMode() {},   // the same in both modes; what was typed stays
   render() {
     loadCss('/static/css/license.css');
     box = h('div.col.gap16.lic-sec', h('div.muted', 'Loading…'));

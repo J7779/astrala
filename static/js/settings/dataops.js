@@ -3,6 +3,7 @@
 
 import { h, icon, api, BOOT, put, loadCss, downloadUrl, bytes, dateTime } from '../core.js';
 import { toast, toastError, confirmDialog, promptDialog, dialog, switchRow, segmented, progress, field } from '../ui.js';
+import { advancedPart, syncAdvanced } from './shell-parts.js';
 
 const isServer = () => (BOOT.config || {}).mode === 'server';
 const isAdmin = () => !isServer() || !!(BOOT.me && (BOOT.me.role === 'admin' || BOOT.me.is_admin));
@@ -13,7 +14,7 @@ const KIND = { manual: 'Manual', scheduled: 'Scheduled', safety: 'Safety', uploa
 let box = null; let poll = 0;
 
 export const section = {
-  id: 'dataops', label: 'Backup & restore', icon: 'save',
+  id: 'dataops', label: 'Backup & restore', icon: 'save', onMode: syncAdvanced,
   render() {
     loadCss('/static/css/dataops.css');
     box = h('div.col.gap16.dops', h('div.muted', 'Loading…'));
@@ -75,7 +76,8 @@ function createCard(st) {
       watchJob(bar, run);
     } catch (e) { toastError(e); }
   }
-  const parts = h('div.col', ...Object.entries(PART_LABELS).map(([k, [label, sub]]) => switchRow(label, sub, inc[k], (v) => { inc[k] = v; })));
+  // Simple mode backs up everything; a part that was switched off stays in view
+  const parts = advancedPart(h('div.col', ...Object.entries(PART_LABELS).map(([k, [label, sub]]) => switchRow(label, sub, inc[k], (v) => { inc[k] = v; }))), () => Object.values(inc).includes(false));
   return h('div.card.outlined.col.dops-card',
     h('div.row', icon('inventory_2'), h('div.grow', h('div.title-s', 'Full backup'),
       h('div.body-s.muted', 'One archive with the database, settings, model presets, agents, knowledge bases, uploads, icons, LoRA adapters and rules. Saved on this server; download it to keep a copy elsewhere.')),

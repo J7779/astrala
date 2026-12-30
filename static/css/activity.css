@@ -82,3 +82,18 @@
 .am-chunk-h { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 13px; min-width: 0; overflow-wrap: anywhere; }
 .am-meta { font-size: 12px; color: var(--on-surface-variant); overflow-wrap: anywhere; }
 .am-snip { font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 140px; overflow: auto; }
+/* Simple mode: the steps of a turn as sentences */
+.am-bar[hidden] { display: none; }
+.am-body { grid-row: 2; }
+.am-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.am-step { position: relative; display: flex; align-items: flex-start; gap: 8px; min-width: 0; font-size: 13px; line-height: 1.45; }
+.am-step.nested { padding-left: 18px; }
+.am-step-ico { flex: none; width: 20px; display: inline-grid; place-items: center; height: 19px; color: var(--on-surface-variant); }
+.am-step-ico .ms { font-size: 18px; }
+.am-step-tx { min-width: 0; display: grid; overflow-wrap: anywhere; }
+.am-step-note { font-size: 12px; color: var(--on-surface-variant); }
+.am-step.s-failed .am-step-ico, .am-step.s-refused .am-step-ico { color: var(--error); }
+.am-step.s-waiting, .am-step.s-failed, .am-step.s-refused, .am-step.s-warn { font-weight: 500; }
+.am-step-note { font-weight: 400; }
+.am-direct { margin: 0; font-size: 13px; color: var(--on-surface-variant); }
+.am-steps .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

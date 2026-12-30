@@ -223,9 +223,10 @@ std::optional<std::string> first_marker(std::string_view t) {
     return std::nullopt;
 }
 
-constexpr std::array<std::string_view, 6> kEffortWords{"none", "minimal", "low", "medium", "high", "xhigh"};
+constexpr std::array<std::string_view, 7> kEffortWords{"none", "minimal", "low", "medium", "high", "xhigh", "max"};
 
-std::set<std::string> effort_found(std::string_view t) {
+// Level words in quotes anywhere in a piece of text.
+std::set<std::string> quoted_levels(std::string_view t) {
     std::set<std::string> found;
     for (std::size_t i = 0; i < t.size(); ++i) {   // ['"](word)['"]
         if (t[i] != '\'' && t[i] != '"') continue;
@@ -238,6 +239,12 @@ std::set<std::string> effort_found(std::string_view t) {
             }
         }
     }
+    return found;
+}
+
+// "Reasoning: <level>" anywhere in a piece of text.
+std::set<std::string> stated_levels(std::string_view t) {
+    std::set<std::string> found;
     constexpr std::string_view lead = "Reasoning:";
     for (std::size_t i = t.find(lead); i != std::string_view::npos; i = t.find(lead, i + 1)) {   // Reasoning:\s*(word)\b
         std::size_t j = i + lead.size();
@@ -250,6 +257,111 @@ std::set<std::string> effort_found(std::string_view t) {
         }
     }
     return found;
+}
+
+// One {% ... %} or {{ ... }} of a template.
+struct JinjaTag {
+    bool statement = false;
+    std::string code;                    // with every string literal emptied, so quoted words never count as names
+    std::vector<std::string> literals;   // the string literals
+};
+
+// The tags of a template (comments left out) and the plain text between them.
+std::pair<std::vector<JinjaTag>, std::string> split_template(std::string_view t) {
+    std::vector<JinjaTag> tags;
+    std::string plain;
+    for (std::size_t i = 0; i < t.size();) {
+        const char kind = t[i] == '{' && i + 1 < t.size() ? t[i + 1] : '\0';
+        if (kind == '#') {
+            const auto end = t.find("#}", i + 2);
+            if (end == std::string_view::npos) break;
+            i = end + 2;
+            continue;
+        }
+        if (kind != '%' && kind != '{') {
+            plain.push_back(t[i++]);
+            continue;
+        }
+        JinjaTag tag;
+        tag.statement = kind == '%';
+        int depth = 0;   // dictionaries inside an expression: "}}" may close two of them
+        for (i += 2; i < t.size(); ++i) {
+            const char c = t[i];
+            if (c == '\'' || c == '"') {
+                std::string lit;
+                for (++i; i < t.size() && t[i] != c; ++i) {
+                    if (t[i] == '\\' && i + 1 < t.size()) ++i;
+                    lit.push_back(t[i]);
+                }
+                tag.literals.push_back(std::move(lit));
+                tag.code += "''";
+                continue;
+            }
+            if (i + 1 < t.size() && t[i + 1] == '}' && (tag.statement ? c == '%' : c == '}' && depth == 0)) break;
+            if (c == '{') ++depth;
+            else if (c == '}' && depth > 0) --depth;
+            tag.code.push_back(c);
+        }
+        i = std::min(t.size(), i + 2);
+        tags.push_back(std::move(tag));
+    }
+    return {std::move(tags), std::move(plain)};
+}
+
+// "set NAME = expression" -> NAME and the expression; an empty name for anything else (also for ns.attribute).
+std::pair<std::string, std::string_view> assignment(const JinjaTag& tag) {
+    std::string_view c = text_strip(tag.code);
+    if (!tag.statement) return {};
+    while (!c.empty() && (c.front() == '-' || c.front() == '+' || is_ws(static_cast<unsigned char>(c.front())))) c.remove_prefix(1);
+    if (!c.starts_with("set") || c.size() < 4 || !is_ws(static_cast<unsigned char>(c[3]))) return {};
+    c = text_strip(c.substr(3));
+    std::size_t n = 0;
+    while (n < c.size() && is_word(static_cast<unsigned char>(c[n]))) ++n;
+    const std::string_view rest = text_strip(c.substr(n));
+    if (n == 0 || !rest.starts_with('=')) return {};
+    return {std::string(c.substr(0, n)), text_strip(rest.substr(1))};
+}
+
+// The effort levels a template knows. Only words in tags that work with the effort count: its comparisons, the list or
+// map it is looked up in, and a variable set from it. The same words elsewhere ('high' as an image detail, 'none' as a
+// tool choice) are not levels. A template whose tags name fewer than two says what it can in its text.
+std::set<std::string> effort_found(std::string_view t, const std::vector<JinjaTag>& tags, std::string_view plain) {
+    std::vector<std::string> names;   // variables set from the effort
+    const auto mentions = [&](std::string_view code) {
+        return code.find("effort") != std::string_view::npos ||
+               std::ranges::any_of(names, [&](const std::string& n) { return has_word(code, n); });
+    };
+    for (const auto& tag : tags) {
+        const auto [name, value] = assignment(tag);
+        std::size_t n = 0;
+        while (n < value.size() && is_word(static_cast<unsigned char>(value[n]))) ++n;
+        if (!name.empty() && n > 0 && mentions(value.substr(0, n)) && name.find("effort") == std::string::npos) names.push_back(name);
+    }
+    std::set<std::string> found;
+    const auto add = [&](const JinjaTag& tag) {
+        for (const auto& lit : tag.literals)
+            if (std::ranges::find(kEffortWords, std::string_view(lit)) != kEffortWords.end()) found.insert(lit);
+    };
+    for (const auto& tag : tags) {
+        if (mentions(tag.code)) {
+            add(tag);
+            continue;
+        }
+        const auto name = assignment(tag).first;   // {% set budgets = {'low': 1, ...} %} ... budgets[reasoning_effort]
+        if (!name.empty() && std::ranges::any_of(tags, [&](const JinjaTag& o) { return mentions(o.code) && has_word(o.code, name); })) add(tag);
+    }
+    if (std::ranges::count_if(found, [](const auto& l) { return l != "none"; }) < 2) {
+        found.merge(quoted_levels(plain));
+        found.merge(stated_levels(t));
+    }
+    return found;
+}
+
+// The template tests enable_thinking (rather than only printing it): enable_thinking = false turns reasoning off.
+bool tests_enable_thinking(const std::vector<JinjaTag>& tags) {
+    return std::ranges::any_of(tags, [](const JinjaTag& t) {
+        return has_word(t.code, "enable_thinking") && (has_word(t.code, "if") || has_word(t.code, "elif"));
+    });
 }
 
 bool tools_in(std::string_view t) {
@@ -292,7 +404,8 @@ std::pair<Reasoning, std::optional<bool>> detect_from_template(const std::option
     const bool has_kwarg = bare_thinking(code);
     const auto marker = first_marker(tpl);
     if (has_effort) {
-        const auto found = effort_found(tpl);
+        const auto [tags, plain] = split_template(tpl);
+        const auto found = effort_found(tpl, tags, plain);
         std::vector<std::string> levels;
         for (const auto lv : kEffortWords)
             if (found.contains(std::string(lv)) && lv != "none") levels.emplace_back(lv);
@@ -305,9 +418,13 @@ std::pair<Reasoning, std::optional<bool>> detect_from_template(const std::option
             for (const auto d : kDefaultLevels) keep.emplace_back(d);
             levels = std::move(keep);
         }
+        // Both controls: "off" is enable_thinking = false (such templates refuse an effort they do not know).
+        const bool off_flag = has_enable && std::ranges::find(levels, "none") == levels.end() && tests_enable_thinking(tags);
+        if (off_flag) levels.insert(levels.begin(), "none");
         std::string joined;
         for (std::size_t i = 0; i < levels.size(); ++i) joined += (i ? "/" : "") + levels[i];
-        return {make(true, "effort", levels, "reasoning_effort", "template reads reasoning_effort (" + joined + ")"), tools};
+        return {make(true, "effort", levels, off_flag ? "reasoning_effort, enable_thinking" : "reasoning_effort",
+                     "template reads reasoning_effort (" + joined + ")" + (off_flag ? " and enable_thinking" : "")), tools};
     }
     if (has_enable)
         return {make(true, "toggle", {}, "enable_thinking", std::string("template reads enable_thinking") + (has_soft ? " and /no_think" : "")),
@@ -322,9 +439,10 @@ std::pair<Reasoning, std::optional<bool>> detect_from_template(const std::option
 
 namespace {
 
-constexpr std::array<std::string_view, 8> kDimSuffixes{".context_length", ".block_count", ".embedding_length", ".attention.head_count",
+constexpr std::array<std::string_view, 11> kDimSuffixes{".context_length", ".block_count", ".embedding_length", ".attention.head_count",
                                                        ".attention.head_count_kv", ".vocab_size", ".attention.key_length",
-                                                       ".attention.value_length"};
+                                                       ".attention.value_length", ".attention.sliding_window",
+                                                       ".attention.sliding_window_pattern", ".attention.key_length_swa"};
 constexpr std::array<std::string_view, 4> kWantPrefixes{"general.", "tokenizer.chat_template", "clip.", "mtmd."};
 constexpr std::uint32_t kTString = 8, kTArray = 9;
 
@@ -577,6 +695,21 @@ Result<Json> read_gguf_metadata(const std::filesystem::path& path, std::uint64_t
 
 namespace {
 
+// Records the layers whose KV cache is a sliding window: swa[i] for layer i. Nothing is recorded without a window.
+void set_sliding(Json& a, const std::vector<bool>& swa, std::optional<std::int64_t> window, std::optional<std::int64_t> head_dim_swa) {
+    const auto n = std::ranges::count(swa, true);
+    if (n == 0 || !window) return;
+    a.set("sliding_window", static_cast<long long>(*window));
+    a.set("n_layer_swa", static_cast<long long>(n));
+    if (head_dim_swa) a.set("head_dim_swa", static_cast<long long>(*head_dim_swa));
+    if (a["n_head_kv"].is_array()) {   // heads per layer: how many of them are in windowed layers
+        std::int64_t heads = 0;
+        for (std::size_t i = 0; i < std::min(swa.size(), a["n_head_kv"].size()); ++i)
+            if (swa[i]) heads += std::max<std::int64_t>(0, a["n_head_kv"][i].int_or(0));
+        a.set("n_head_kv_swa", static_cast<long long>(heads));
+    }
+}
+
 Json arch_from_kv(const Json& kv, const Json& arch_name) {
     Json a = Json::object();
     const bool named = arch_name.truthy() && arch_name.is_string();
@@ -607,6 +740,21 @@ Json arch_from_kv(const Json& kv, const Json& arch_name) {
             val = same ? ints[0] : ints;
         }
         a.set(name, std::move(val));
+    }
+    // attention.sliding_window_pattern: true per windowed layer, or a number n (every n-th layer is global). Without a
+    // pattern the header does not say which layers are windowed (or whether any is), so all count in full.
+    const Json* window = pick("attention.sliding_window");
+    const Json* pattern = pick("attention.sliding_window_pattern");
+    if (window != nullptr && pattern != nullptr) {
+        const auto layers = static_cast<std::size_t>(std::min<std::int64_t>(to_int(a["n_layer"]).value_or(0), 4096));
+        std::vector<bool> swa(layers, false);
+        if (pattern->is_array()) {
+            for (std::size_t i = 0; i < std::min(layers, pattern->size()); ++i) swa[i] = (*pattern)[i].truthy();
+        } else if (const auto every = to_int(*pattern); every && *every > 1) {
+            for (std::size_t i = 0; i < layers; ++i) swa[i] = static_cast<std::int64_t>(i) % *every != *every - 1;
+        }
+        const Json* dim = pick("attention.key_length_swa");
+        set_sliding(a, swa, to_int(*window), dim != nullptr ? to_int(*dim) : std::nullopt);
     }
     static constexpr std::pair<std::string_view, std::string_view> kGeneral[] = {
         {"general.size_label", "params"}, {"general.parameter_count", "params"}, {"general.name", "name"}};
@@ -760,6 +908,10 @@ ModelInfo from_mlx_dir(const std::filesystem::path& d) {
     }
     if (!a.contains("n_head_kv") && a.contains("n_head")) a.set("n_head_kv", a["n_head"]);
     if (info.context_max) a.set("n_ctx_train", static_cast<long long>(*info.context_max));
+    std::vector<bool> swa;
+    const Json layer_types = get({"layer_types"});
+    for (const auto& t : layer_types.items()) swa.push_back(t.is_string() && t.str() == "sliding_attention");
+    set_sliding(a, swa, to_int(get({"sliding_window"})), std::nullopt);
     const Json& q = cfg["quantization"].truthy() ? cfg["quantization"] : cfg["quantization_config"];
     if (q.is_object() && q["bits"].truthy()) a.set("quant_bits", q["bits"]);
     info.arch = std::move(a);
@@ -951,6 +1103,8 @@ std::string clamp_level(std::string_view req, const std::vector<std::string>& le
         if (rank_of(l) >= 0 && l != "none") avail.push_back(l);
     if (avail.empty()) avail = default_levels();
     if (std::ranges::find(avail, req) != avail.end()) return std::string(req);
+    // "xhigh" was the app's highest setting before "max": it stays the most a model has.
+    if (req == "xhigh" && std::ranges::find(avail, "max") != avail.end()) return "max";
     const int target = rank_of(req) >= 0 ? rank_of(req) : rank_of("medium");
     return *std::ranges::min_element(avail, [&](const std::string& a, const std::string& b) {
         return std::pair{std::abs(rank_of(a) - target), rank_of(a)} < std::pair{std::abs(rank_of(b) - target), rank_of(b)};
@@ -962,7 +1116,7 @@ std::string clamp_level(std::string_view req, const std::vector<std::string>& le
 Json reasoning_params(const ModelInfo& info, std::string_view requested_in) {
     static const std::map<std::string, std::string, std::less<>> kAliases{
         {"off", "off"}, {"none", "off"}, {"false", "off"}, {"0", "off"}, {"", "off"}, {"on", "high"}, {"true", "high"},
-        {"minimal", "minimal"}, {"low", "low"}, {"medium", "medium"}, {"high", "high"}, {"xhigh", "xhigh"}, {"max", "xhigh"}};
+        {"minimal", "minimal"}, {"low", "low"}, {"medium", "medium"}, {"high", "high"}, {"xhigh", "xhigh"}, {"max", "max"}};
     const std::string requested(requested_in.empty() ? std::string_view("off") : requested_in);
     const auto it = kAliases.find(lower(text_strip(requested)));
     const std::string req = it != kAliases.end() ? it->second : "medium";
@@ -992,7 +1146,8 @@ Json reasoning_params(const ModelInfo& info, std::string_view requested_in) {
     res.set("send", true);
     if (req == "off") {
         if (std::ranges::find(r.levels, "none") != r.levels.end()) {
-            res.set("reasoning_effort", "none");
+            if (r.control.find("enable_thinking") != std::string::npos) res.set("enable_thinking", false);
+            else res.set("reasoning_effort", "none");
             res.set("note", "reasoning off");
             return res;
         }
@@ -1005,7 +1160,8 @@ Json reasoning_params(const ModelInfo& info, std::string_view requested_in) {
     const std::string lv = clamp_level(req, r.levels);
     res.set("reasoning_effort", lv);
     res.set("effective", lv);
-    res.set("note", lv == req ? std::string() : std::format("'{}' not offered by this model; using {}", requested, lv));
+    const bool top = (req == "max" && lv == "xhigh") || (req == "xhigh" && lv == "max");   // the most either way
+    res.set("note", lv == req || top ? std::string() : std::format("'{}' not offered by this model; using {}", requested, lv));
     return res;
 }
 
@@ -1036,9 +1192,25 @@ std::optional<std::int64_t> estimate_context_memory(const ModelInfo& info, std::
         heads_total = static_cast<double>(*n_layer) * static_cast<double>(*k);
     }
     if (heads_total <= 0) return std::nullopt;
-    const double bytes = 2.0 * heads_total * static_cast<double>(n_ctx) * static_cast<double>(*head_dim) * kv_bits / 8.0;
+    // Windowed layers hold min(n_ctx, window of every slot + one batch) cells (llama_kv_cache_iswa), the others n_ctx.
+    double heads_swa = 0, cells_swa = 0, dim_swa = 0;
+    if (const auto window = to_int(a["sliding_window"]); window && *window < n_ctx / kSwaSlots) {
+        const double layers = static_cast<double>(to_int(a["n_layer_swa"]).value_or(0));
+        heads_swa = kv.is_array() ? static_cast<double>(to_int(a["n_head_kv_swa"]).value_or(0)) : layers * static_cast<double>(to_int(kv).value_or(0));
+        heads_swa = std::min(heads_swa, heads_total);
+        const std::int64_t cells = (*window * kSwaSlots + kSwaBatch + kSwaPad - 1) / kSwaPad * kSwaPad;
+        cells_swa = static_cast<double>(std::min(n_ctx, cells));
+        dim_swa = static_cast<double>(to_int(a["head_dim_swa"]).value_or(*head_dim));
+    }
+    const double cells = (heads_total - heads_swa) * static_cast<double>(n_ctx) * static_cast<double>(*head_dim) + heads_swa * cells_swa * dim_swa;
+    const double bytes = 2.0 * cells * kv_bits / 8.0;
     if (!std::isfinite(bytes) || bytes > 9.0e18) return std::nullopt;
     return static_cast<std::int64_t>(bytes);
+}
+
+std::optional<std::int64_t> default_context_max(const ModelInfo& info) {
+    if (!info.context_max) return std::nullopt;
+    return std::min(*info.context_max, kDefaultContextCap);
 }
 
 std::pair<std::int64_t, std::optional<std::string>> clamp_context(std::int64_t n, const ModelInfo& info) {

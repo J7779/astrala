@@ -27,7 +27,7 @@
     <button type="button" class="pc-icon-btn" id="pc-close" title="Close" aria-label="Close chat"><span class="ms" aria-hidden="true">close</span></button>
     {% endif %}
   </header>
-  <main class="pc-log" id="pc-log" aria-live="polite" aria-label="Conversation">
+  <main class="pc-log" id="pc-log" aria-live="polite" aria-label="Conversation" tabindex="0">
     <section class="pc-welcome" id="pc-welcome">
       {% if agent.greeting %}<p class="pc-greeting">{{ agent.greeting }}</p>{% else %}<p class="pc-greeting">Hi! How can I help?</p>{% endif %}
       <div class="pc-starters" id="pc-starters"></div>

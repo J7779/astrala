@@ -62,6 +62,14 @@ struct LlamaRuntimeConfig {
     bool memory_fit = true;
     bool memory_watch = true;
     FitEstimator fit_estimator;
+    // Room for parallel subagents (settings subagent_parallel, subagent_context), asked for at every load: how many
+    // conversations beside the main one, and the tokens for each. Empty or slots 0: the pool is one conversation.
+    struct SubagentRoom {
+        int slots = 0;
+        std::int64_t tokens_each = 0;
+        std::int64_t max_pool = 0;
+    };
+    std::function<SubagentRoom()> subagent_room;
 };
 
 // presets.llama_binary: command_override, else platform::engine_command("llama-server") = {astrala-engine, "llama-server"}
@@ -139,6 +147,7 @@ public:
     [[nodiscard]] std::optional<std::int64_t> context_size(std::string_view name) const override;
     [[nodiscard]] bool supports_vision(std::string_view name) const override;
     [[nodiscard]] std::optional<int> concurrency(std::string_view name) const override;
+    [[nodiscard]] std::optional<app::ContextPool> context_pool(std::string_view name) const override;
     [[nodiscard]] std::set<std::string> request_features(std::string_view name) const override;
     [[nodiscard]] std::optional<std::int64_t> memory_bytes() const override;
     void stream(std::string_view name, const app::ChatRequest& request, const app::ProviderSink& sink,
@@ -165,9 +174,9 @@ public:
         std::string_view name, std::optional<std::int64_t> context, std::uint16_t port, const std::filesystem::path& key_file) const;
     // The memory plan of a start (memfit.hpp): `argv` (program + server args) with --ctx-size / --cache-ram set so the
     // model fits in the spare memory, and the warnings; Error{"memory"} when it cannot fit. Unchanged when memory_fit
-    // is off.
+    // is off. `pool` gets the size of the shared context pool, 0 when it is one conversation's context.
     [[nodiscard]] Result<std::pair<std::vector<std::string>, std::vector<std::string>>> fit_memory(
-        std::string_view name, std::vector<std::string> argv) const;
+        std::string_view name, std::vector<std::string> argv, std::int64_t* pool = nullptr) const;
     // One pass of the running watch (tests call it directly): when the Mac has been under the reserve for
     // kLowMemorySamples readings, the model holding the most memory is stopped. Returns the stopped model's name.
     std::optional<std::string> memory_watch_pass(proc::LowMemoryWatch& watch);

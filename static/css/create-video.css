@@ -7,7 +7,7 @@
 .vid-tile figcaption { color: var(--on-surface-variant); }
 .vid-thumb { position: relative; padding: 0; border: 0; background: var(--surface-high); color: var(--on-surface-variant);
   border-radius: var(--shape-m); overflow: hidden; cursor: pointer; aspect-ratio: 16 / 9; display: grid; place-items: center;
-  transition: transform .15s ease; }
+  transition: transform var(--dur-2) var(--ease); }
 .vid-thumb:hover { transform: scale(1.015); }
 .vid-thumb:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .vid-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -19,9 +19,7 @@
 .vid-pick-item { padding: 0; border: 0; border-radius: var(--shape-s, 8px); overflow: hidden; cursor: pointer; aspect-ratio: 1; background: var(--surface-high); }
 .vid-pick-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .vid-pick-item:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.vid-family { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--outline-variant); }
-.vid-family .btn { align-self: flex-start; }
-.vid-job-label { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .vid-thumb { transition: none; } .vid-thumb:hover { transform: none; } }
 @media (max-width: 600px) {
   .vid-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }

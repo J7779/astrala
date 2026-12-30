@@ -9,6 +9,7 @@
 
 #include "astrala/base/fs.hpp"
 #include "astrala/base/text.hpp"
+#include "astrala/feat_providers/modelinfo.hpp"
 #include "util.hpp"
 
 namespace astrala::feat_localmodels {
@@ -25,6 +26,7 @@ constexpr std::string_view kBlocked[] = {
     "models-preset", "models-max", "models-memory-margin", "models-autoload", "no-models-autoload", "path",
     "api-prefix", "log-file", "ssl-key-file", "ssl-cert-file", "alias", "offline", "help", "usage", "version",
     "props", "media-path", "media-allow-private-urls", "sleep-idle-seconds", "log-prompts-dir", "slot-save-path",
+    "cache-disk", "kv-offload-dir", "service-sock",
 };
 constexpr std::string_view kTrue[] = {"1", "true", "on", "yes", ""};
 constexpr std::string_view kFalse[] = {"0", "false", "off", "no"};
@@ -609,7 +611,7 @@ Json Presets::sampling(std::string_view model_id) const {
         if (auto i = py_int(*v)) out.set("max_tokens", Json(*i));
     }
     if (const std::string* v = kv_find(values, "astrala-reasoning");
-        v != nullptr && (*v == "off" || *v == "low" || *v == "high" || *v == "xhigh"))
+        v != nullptr && feat_providers::is_reasoning_setting(*v))
         out.set("reasoning", Json(*v));
     return out;
 }

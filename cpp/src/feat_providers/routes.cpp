@@ -207,6 +207,7 @@ Status install_routes(app::Routes& routes, app::Services& svc, std::shared_ptr<P
                 const Json caps = env->meta->public_info(m["id"].str());
                 Json item = m;
                 item.set("capabilities", caps);
+                if (m["provider_kind"].string_or("") == "ollama" && caps["vision"].is_bool()) item.set("vision", caps["vision"]);
                 item.set("context_max", caps["context_max"]);
                 item.set("context", m["context"].truthy() ? m["context"] : caps["context_default"]);
                 out.push_back(std::move(item));

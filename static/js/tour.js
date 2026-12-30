@@ -4,7 +4,10 @@
 import { $, h, put, icon, BOOT, modKey } from './core.js';
 import { dialog } from './ui.js';
 import { t } from './i18n.js';
-import { P, savePrefs, NAV, navEligible, pageModule, go, codeOk } from './app.js';
+import { P, savePrefs } from './prefs.js';
+import { isAdvanced } from './mode.js';
+import { pageModule, go, codeOk } from './shell/router.js';
+import { NAV, navEligible } from './shell/nav.js';
 
 // ------------------------------------------------------------------ tour
 const STEPS = [
@@ -16,6 +19,10 @@ const STEPS = [
   { id: 'settings', target: '#rail-settings' },
 ];
 let active = null;
+const onCodePage = () => /^(#\/?((chat|code)(\/.*)?)?)?$/.test(location.hash);   // also when there is no page in the address
+const targetOf = (step) => { const sel = typeof step.target === 'function' ? step.target() : step.target; return sel ? $(sel) : null; };
+/** Simple mode may leave out a control on the Code page: the tour then leaves out its step instead of pointing nowhere. */
+const stepsNow = () => STEPS.filter((s) => isAdvanced() || !codeOk() || !s.target || visible(targetOf(s)));
 
 function visible(el) {
   if (!el) return false;
@@ -36,13 +43,16 @@ export async function startTour({ force = false } = {}) {
   if (!force) {
     // Opened by itself: never over a dialog, and never by pulling someone away from the page they opened.
     if (!(await whenFree()) || active || P.tour_done) return;
-    if (location.hash && !/^#\/?(chat|code)?(\/|$)/.test(location.hash) && codeOk()) return;
+    if (!onCodePage() && codeOk()) return;
   }
   // The tour points at the Code page's controls; an account without Code (server mode, not admin) sees it on Agents.
   if (codeOk()) {
-    if (location.hash && !/^#\/?(chat|code)?(\/|$)/.test(location.hash)) go('/code');
+    if (!onCodePage()) go('/code');
     try { await pageModule('chat'); } catch {}
+    for (let n = 0; n < 40 && $('#page-chat').hidden; n++) await new Promise((r) => setTimeout(r, 25));   // the address change is on its way
   }
+  if (active) return;
+  const steps = stepsNow();
   let i = 0;
   const back = document.activeElement;
   const scrim = h('div.tour-scrim', { 'aria-hidden': 'true' });
@@ -55,9 +65,7 @@ export async function startTour({ force = false } = {}) {
     if (back && back.focus) back.focus();
   };
   const place = () => {
-    const s = STEPS[i];
-    const sel = typeof s.target === 'function' ? s.target() : s.target;
-    const el = sel ? $(sel) : null;
+    const el = targetOf(steps[i]);
     const W = innerWidth; const H = innerHeight; const pw = pop.offsetWidth || 340; const ph = pop.offsetHeight || 180;
     if (visible(el)) {
       const r = el.getBoundingClientRect();
@@ -73,9 +81,9 @@ export async function startTour({ force = false } = {}) {
     }
   };
   const draw = () => {
-    const s = STEPS[i]; const last = i === STEPS.length - 1;
+    const s = steps[i]; const last = i === steps.length - 1;
     pop.textContent = '';
-    put(pop, h('div.label-m.muted', t('tour.step_of', { n: i + 1, total: STEPS.length })),
+    put(pop, h('div.label-m.muted', t('tour.step_of', { n: i + 1, total: steps.length })),
       h('h2.title-m#tour-title', t(`tour.${s.id}.title`)), h('p.body-m#tour-body', t(`tour.${s.id}.body`)),
       h('div.tour-actions',
         h('button.btn.small.text', { type: 'button', 'data-act': 'skip', onclick: () => finish(true) }, t('tour.skip')),
@@ -88,7 +96,7 @@ export async function startTour({ force = false } = {}) {
   // keys work wherever focus is while the tour is open (a page may move focus as it mounts)
   const onKey = (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(true); }
-    else if (e.key === 'ArrowRight' && i < STEPS.length - 1) { e.preventDefault(); e.stopPropagation(); i++; draw(); }
+    else if (e.key === 'ArrowRight' && i < steps.length - 1) { e.preventDefault(); e.stopPropagation(); i++; draw(); }
     else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); e.stopPropagation(); i--; draw(); }
     else if (e.key === 'Tab') {
       const f = [...pop.querySelectorAll('button')];
@@ -116,7 +124,7 @@ export async function openWhatsNew() {
   const news = await loadNews();
   const list = h('div.whatsnew-list', (news.items || []).slice(0, 20).map((it) => h('div.whatsnew-item', icon(it.icon || 'star'),
     h('div', h('div.title-s', it.title), h('div.body-m.muted', it.text)))));
-  dialog({ title: t('whatsnew.title', { version: news.version }), iconName: 'new_releases', body: list,
+  dialog({ title: t('whatsnew.title', { version: news.version }), iconName: 'auto_awesome', body: list,
     actions: [{ label: t('common.close') }], onClose: () => savePrefs({ whatsnew_seen: news.version }) });
 }
 /** Show "What's new" once per version, to accounts that already know the app (tour done). */

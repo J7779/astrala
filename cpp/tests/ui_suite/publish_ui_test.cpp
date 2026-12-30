@@ -47,9 +47,8 @@ TEST(ui_publish_test_publish_tab_key_and_hosted_page) {
         REQUIRE(b.ok());
         REQUIRE(b.new_page({.width = 1280, .height = 800}));
         REQUIRE(b.goto_url(w.l.srv.base() + "/#/agents/" + aid + "/publish"));
-        REQUIRE(b.wait_role("button", "Publish", true, {}, 15s));
-        CHECK(b.click_js(std::format("[...document.querySelectorAll('button')].filter((e) => e.getClientRects().length && (e.getAttribute('aria-label')"
-                                     " || [...e.childNodes].filter((n) => !(n.nodeType === 1 && n.getAttribute('aria-hidden') === 'true')).map((n) => n.textContent).join('')).trim() === 'Publish').pop()")));
+        // By id, not by name: the tab in the tab bar is a button called "Publish" too, and is there before the panel is.
+        REQUIRE(b.click("#pub-publish", {}, 15s));
         REQUIRE(b.wait_visible(".pub-status.live", 15s));
         CHECK(b.inner_text(".pub-status.live").contains("version 1"));
         // an API key: the secret is shown once with a copy button
@@ -119,6 +118,9 @@ TEST(ui_publish_test_widget_on_an_allowed_origin) {
         return kit::raw_reply(html->second, "text/html; charset=utf-8");
     });
     const std::string origin = std::format("http://127.0.0.1:{}", host.port());
+    // Published here too, so this test also passes when it runs without the one above: /embed/ is a 404 page that
+    // cannot be framed until the agent has a published version.
+    REQUIRE(http(port, "POST", "/api/publish/" + aid + "/publish", "{}").status == 200);
     const Json key = http(port, "POST", "/api/publish/" + aid + "/keys",
                           Json::object({{"name", "Shop"}, {"kind", "widget"}, {"allowed_origins", Json(Json::Array{Json(origin)})}}).dump())
                          .json()["key"];
@@ -151,9 +153,15 @@ TEST(ui_publish_test_widget_on_an_allowed_origin) {
         REQUIRE(b.new_page({.width = 1280, .height = 800, .nosplash_script = false}));
         REQUIRE(b.goto_url(std::format("http://localhost:{}/", host.port())));
         CHECK(b.click(".astrala-launcher", {}, 10s));
-        b.wait_ms(1500);
-        const Json ready = eval_in_frame(b, "/embed/", "document.body && document.body.dataset.ready");
-        CHECK(ready != Json("1"));   // an unlisted site cannot show the chat
+        // The browser's own report of the refusal, naming the listed site. (The frame itself is no evidence: localhost
+        // and 127.0.0.1 are different sites, so Chrome gives the frame its own DevTools target, which eval_in_frame
+        // cannot see whether or not the chat loaded.)
+        const auto refused = [&b, want = "frame-ancestors " + origin + "\""] {
+            const auto errors = b.errors();
+            return std::ranges::any_of(errors, [&want](const std::string& e) { return e.contains(want); });
+        };
+        for (int i = 0; i < 100 && !refused(); ++i) b.wait_ms(100);
+        CHECK(refused());   // an unlisted site cannot show the chat
     }
     host.shutdown();
 }

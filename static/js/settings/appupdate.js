@@ -14,8 +14,9 @@ let st = null;
 let busy = false;
 
 export const section = {
-  id: 'appupdate', label: 'Updates', icon: 'sync', first: true,
+  id: 'appupdate', label: 'Updates', icon: 'sync',
   visible: isAdmin,
+  onMode() {},   // the same in both modes; what was typed stays
   render() {
     loadCss('/static/css/appupdate.css');
     box = h('div.col.gap16.au-sec', h('div.muted', 'Loading…'));

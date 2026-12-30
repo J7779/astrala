@@ -565,3 +565,57 @@ TEST(view_rerank_unknown_or_unsupported_provider) {
     REQUIRE(!e);
     CHECK_EQ(e.error().message, std::string("This provider has no HTTP endpoint for reranking (add the rerank server as a custom provider)."));
 }
+
+// Parallel subagents (StreamOptions::shared_context): they hold parts of the model's context pool, so they run side by
+// side on a model whose limit is one request, but never beside an ordinary request.
+TEST(sched_requests_with_reserved_context_run_side_by_side) {
+    auto p = fake();
+    p->gen_time = 0.3;
+    auto r = make_manager({p});
+    app::StreamOptions shared;
+    shared.shared_context = true;
+    {
+        std::vector<std::jthread> ts;
+        for (int i = 0; i < 3; ++i) ts.emplace_back([&] { (void)gen(*r.m, "fake::a", shared); });
+        sleep_for(0.2);
+        CHECK_EQ(r.m->generating(), 3);
+    }
+    CHECK_EQ(r.m->generating(), 0);
+    CHECK_EQ(p->count("load"), 1);
+}
+
+TEST(sched_an_ordinary_request_waits_for_the_shared_ones_and_is_not_starved) {
+    auto p = fake();
+    p->gen_time = 0.08;
+    auto r = make_manager({p});
+    (void)gen(*r.m, "fake::a");
+    app::StreamOptions shared;
+    shared.shared_context = true;
+    std::atomic<bool> stop{false};
+    std::atomic<int> beside{0};
+    double waited = 0;
+    {
+        std::vector<std::jthread> ts;
+        for (int i = 0; i < 3; ++i)
+            ts.emplace_back([&] {
+                while (!stop) {   // steps of a subagent: the next request follows at once
+                    auto o = shared;
+                    (void)gen(*r.m, "fake::a", o);
+                }
+            });
+        sleep_for(0.1);
+        const double t0 = wall();
+        Json messages = Json::array();
+        messages.push_back(Json::object({{"role", "user"}, {"content", "hi"}}));
+        r.m->stream("fake::a", app::ChatRequest{messages, Json(), Json::object()}, {},
+                    [&](const app::ProviderEvent&) {
+                        beside = std::max(beside.load(), r.m->generating());
+                        return true;
+                    }, {});
+        waited = wall() - t0;
+        stop = true;
+    }
+    CHECK_EQ(beside.load(), 1);   // it had the model to itself
+    CHECK(waited < 1.0);
+    CHECK_EQ(r.m->generating(), 0);
+}

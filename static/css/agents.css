@@ -1,0 +1,17 @@
+/* Agent Studio editor (js/pages/agents/*): tab bar with "More options" and the Simple form (.ag-*). The entry shell and
+   test panel (.ae-*, .stp-*) are in studiotest.css, cards and lists in app.css. */
+.ag-tabs { display: flex; align-items: center; min-width: 0; border-bottom: 1px solid var(--outline-variant); }
+.ag-tabs > .tabs { flex: 0 1 auto; min-width: 0; border-bottom: 0; }
+.ag-tabs-more { flex: none; margin-left: 4px; }
+.ag-form { max-width: 760px; }
+.ag-form h2 { margin: 0; }
+.ag-form textarea.instructions { min-height: 160px; }
+.ag-switches { display: flex; flex-direction: column; }
+.ag-switches [data-group] { min-height: 48px; margin-left: 12px; width: calc(100% - 12px); }
+.ag-more > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; list-style: none; border-radius: var(--shape-s); }
+.ag-more > summary::-webkit-details-marker { display: none; }
+.ag-more > summary::before { content: '\25B8'; color: var(--on-surface-variant); }
+.ag-more[open] > summary::before { content: '\25BE'; }
+.ag-more[open] > summary { margin-bottom: 12px; }
+.ag-more > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
+.ag-query { min-width: 180px; }

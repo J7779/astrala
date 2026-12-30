@@ -26,6 +26,14 @@
 .pub-tag { font-size: 12px; padding: 2px 8px; border-radius: var(--shape-full); background: var(--secondary-container); color: var(--on-secondary-container); }
 .pub-tag.bad { background: var(--error-container); color: var(--on-error-container); }
 
+.pub-reach { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: 14px; }
+.pub-reach .ms { color: var(--on-surface-variant); }
+.pub-more > summary { cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 12px 4px; border-radius: var(--shape-s); list-style: none; }
+.pub-more > summary::before { content: '\25B8'; color: var(--on-surface-variant); }
+.pub-more[open] > summary::before { content: '\25BE'; }
+.pub-more > summary::-webkit-details-marker { display: none; }
+.pub-more > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
 /* ------------------------------------------------------------------ hosted page and widget frame */
 .pc { margin: 0; height: 100dvh; font-family: var(--font); background: var(--surface); color: var(--on-surface);
   --pc-accent: var(--primary); --pc-on-accent: var(--on-primary); }
@@ -75,7 +83,8 @@
 .pc-form { display: flex; align-items: flex-end; gap: 8px; margin: 0 16px; padding: 6px 6px 6px 16px; border: 1px solid var(--outline-variant);
   border-radius: 26px; background: var(--surface-low); }
 .pc-form:focus-within { border-color: var(--pc-accent); }
-.pc-form textarea { flex: 1; border: 0; outline: 0; resize: none; background: transparent; color: inherit; font: inherit; font-size: 15px;
+/* 16px: iOS zooms the page when a smaller field gets focus */
+.pc-form textarea { flex: 1; border: 0; outline: 0; resize: none; background: transparent; color: inherit; font: inherit; font-size: 16px;
   line-height: 1.5; padding: 8px 0; max-height: 160px; min-width: 0; }
 .pc-send { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--pc-accent); color: var(--pc-on-accent); cursor: pointer; flex: none; }
 .pc-send:disabled { opacity: .5; cursor: default; }

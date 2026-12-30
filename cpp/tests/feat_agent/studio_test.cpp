@@ -8,7 +8,7 @@ using namespace astrala::feat_agent;
 
 TEST(normalize_defaults_and_limits) {
     auto a = normalize_agent(Json::object({{"name", "   "}, {"permission_mode", "yolo"}, {"color", "#zzzzzz"},
-                                           {"settings", Json::object({{"temperature", "0.5"}, {"top_k", "7"}, {"reasoning", "max"},
+                                           {"settings", Json::object({{"temperature", "0.5"}, {"top_k", "7"}, {"reasoning", "extreme"},
                                                                       {"max_steps", 3.9}, {"bogus", 1}})},
                                            {"retention_days", 5}, {"kb_mode", "x"}, {"id", "../../etc"}}),
                              true, 100.0, {}, nullptr);

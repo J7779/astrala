@@ -373,7 +373,8 @@ account (systemd unit, container) and keep `allow_auto_mode` to admins.
 - `requests_per_minute` (default 30) and `tokens_per_day` (default 0 = unlimited) per user;
   admins can override both for individual users in Admin. Counters are kept in the database, so they
   hold across restarts and across several instances.
-- `per_user_concurrent` (default 1): simultaneous generations per person; more wait in the queue.
+- `per_user_concurrent` (default 1): simultaneous generations per person; more wait in the queue. In server mode it
+  also limits how many subagents of one chat run at the same time: raise it for parallel subagents.
 - `max_concurrent_per_model` (default 1): simultaneous generations per managed local model (a
   llama.cpp preset's `parallel` setting overrides it).
 - `queue_max` (default 64): waiting requests before new ones are refused with "The server is busy".

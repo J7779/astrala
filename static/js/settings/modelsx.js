@@ -2,9 +2,12 @@
 // schedule, benchmark, arena, library notes / disk usage / updates / import, chat templates, routing and fallback,
 // LoRA adapters for llama.cpp models. Backend: feat_modelsx (cpp/src/feat_modelsx). Admin-only parts are hidden for
 // others.
+// Simple mode shows memory in short and the disk usage; everything else, and every setting that is not at its default
+// value, is behind "More options" or Advanced mode. Parts are hidden, not left out, so switching loses no input.
 
-import { h, icon, api, BOOT, put, loadCss, bytes, dateTime, num } from '../core.js';
+import { h, icon, api, BOOT, put, on, loadCss, dateTime, num } from '../core.js';
 import { toast, toastError, dialog, confirmDialog, select, switchEl, tabs, progress, emptyState } from '../ui.js';
+import { isAdvanced } from '../mode.js';
 
 const isServer = () => (BOOT.config || {}).mode === 'server';
 const isAdmin = () => !isServer() || !!(BOOT.me && (BOOT.me.role === 'admin' || BOOT.me.is_admin));
@@ -12,26 +15,48 @@ const gb = (b) => (b == null ? '–' : `${(b / 1e9).toFixed(1)} GB`);
 const VERDICT = { ok: ['ok', 'fits'], tight: ['warn', 'tight fit'], 'too-large': ['err', 'too large'], remote: ['', 'not managed here'], unknown: ['', 'unknown'] };
 const vChip = (v) => { const [c, t] = VERDICT[v] || VERDICT.unknown; return h('span.mx-chip' + (c ? '.' + c : ''), t); };
 
-let box = null, pane = null, tab = 'memory', models = [], S = {};
+let box = null, bar = null, pane = null, moreBtn = null, tab = 'memory', models = [], S = {}, more = false, offMode = null;
+
+// ------------------------------------------------------------------ what Simple mode leaves out
+const parts = new Map();   // node → () => boolean: show it in Simple mode too
+/** Mark a node as an advanced part. `force` is asked again on every update, so a changed setting stays in view. */
+const adv = (node, force = () => false) => { parts.set(node, force); return node; };
+const showAll = () => isAdvanced() || more;
+function applyMode() {
+  for (const [node, force] of parts) {
+    if (box.contains(node)) node.hidden = !showAll() && !force(); else parts.delete(node);
+  }
+  moreBtn.hidden = isAdvanced() || more;
+}
+/** Which tabs Simple mode shows: the first two, the open one, and routing when it changes which model answers. */
+const TABS = [{ id: 'memory', label: 'Memory', icon: 'memory' }, { id: 'bench', label: 'Benchmark', icon: 'speed' },
+  { id: 'arena', label: 'Arena', icon: 'swap_horiz' }, { id: 'library', label: 'Library', icon: 'inventory_2' },
+  { id: 'templates', label: 'Templates & routing', icon: 'route' }, { id: 'lora', label: 'LoRA adapters', icon: 'model_training' }];
+const usualTab = (id) => id === 'memory' || id === 'library' || id === tab || (id === 'templates' && !!(S.routing?.enabled || S.fallback?.length));
 
 export const section = {
   id: 'modelsx', label: 'Memory & performance', icon: 'speed',
   render() {
     loadCss('/static/css/modelsx.css');
+    parts.clear(); more = false;
     pane = h('div.mx-pane');
-    const items = [{ id: 'memory', label: 'Memory', icon: 'memory' }, { id: 'bench', label: 'Benchmark', icon: 'speed' },
-      { id: 'arena', label: 'Arena', icon: 'swap_horiz' }, { id: 'library', label: 'Library', icon: 'inventory_2' },
-      { id: 'templates', label: 'Templates & routing', icon: 'route' }];
-    if (isAdmin()) items.push({ id: 'lora', label: 'LoRA adapters', icon: 'model_training' });
-    const bar = tabs(items, tab, (id) => { tab = id; draw(); });
-    box = h('div.col.gap16.mx-sec', bar, pane);
+    bar = tabs(TABS.filter((t) => t.id !== 'lora' || isAdmin()), tab, (id) => { tab = id; draw(); });
+    moreBtn = h('button.btn.text.mx-more', { type: 'button', onclick: () => { more = true; applyMode(); } }, icon('expand_more'), 'More options');
+    box = h('div.col.gap16.mx-sec', bar, pane, moreBtn);
+    for (const b of bar.children) adv(b, () => usualTab(b.dataset.id));
+    applyMode();
+    offMode?.();
+    offMode = on('mode', () => { if (live()) applyMode(); });
     init();
     return box;
   },
 };
 
 async function init() {
-  try { models = (await api('/api/models')).models.filter((m) => !m.embedding && !m.missing); } catch (e) { toastError(e); }
+  try {
+    models = (await api('/api/models')).models.filter((m) => !m.embedding && !m.missing);
+    if (isAdmin()) S = await api('/api/modelsx/settings');
+  } catch (e) { toastError(e); }
   draw();
 }
 
@@ -43,6 +68,7 @@ function draw() {
   pane.textContent = '';
   const fn = { memory: drawMemory, bench: drawBench, arena: drawArena, library: drawLibrary, templates: drawTemplates, lora: drawLoraTab }[tab];
   fn(pane);
+  applyMode();
 }
 
 function card(title, ...kids) { return h('section.mx-card', h('h4.title-s', title), ...kids); }
@@ -52,17 +78,19 @@ function row(label, control, help) { return h('label.mx-row', h('span.mx-lab', l
 async function drawMemory(el) {
   const status = h('div.mx-status', h('span.muted', 'Reading memory…'));
   const fitBox = h('div.col.gap8');
-  put(el, card('Now', status), card('Will it fit?', fitCalculator(fitBox), fitBox), card('Hugging Face model', hfEstimator()));
+  put(el, card('Now', status), card('Will it fit?', fitCalculator(fitBox), fitBox), adv(card('Hugging Face model', hfEstimator())));
+  applyMode();
   try {
     const st = await api('/api/modelsx/status');
     status.textContent = '';
     const mem = st.memory || {};
-    put(status, h('span.mx-chip.' + ({ normal: 'ok', warn: 'warn', critical: 'err' }[st.pressure.level] || ''), `pressure: ${st.pressure.level}`),
+    put(status, adv(h('span.mx-chip.' + ({ normal: 'ok', warn: 'warn', critical: 'err' }[st.pressure.level] || ''), `pressure: ${st.pressure.level}`), () => st.pressure.level !== 'normal'),
       h('span', `RAM ${gb(mem.used)} used of ${gb(mem.total)}`),
       h('span', `one model may use ${gb(st.limit)} (${st.limit_reason})`),
       st.power && st.power.has_battery ? h('span.mx-chip', st.power.on_battery ? `on battery ${st.power.percent ?? ''}%` : 'on power') : null);
   } catch (e) { status.textContent = e.message; }
   if (isAdmin()) await drawMemorySettings(el);
+  applyMode();
 }
 
 function fitCalculator(out) {
@@ -73,11 +101,12 @@ function fitCalculator(out) {
     if (!m.value) return;
     try {
       const f = await api(`/api/modelsx/fit?model=${encodeURIComponent(m.value)}${ctx.value ? '&context=' + Number(ctx.value) : ''}`);
-      const parts = [['weights', f.weights], ['KV cache', f.kv], ['projector', f.projector], ['draft', f.draft], ['LoRA', f.lora], ['overhead', f.overhead]].filter((p) => p[1]);
+      const sizes = [['weights', f.weights], ['KV cache', f.kv], ['projector', f.projector], ['draft', f.draft], ['LoRA', f.lora], ['overhead', f.overhead]].filter((p) => p[1]);
       put(out, h('div.mx-fit', vChip(f.verdict), h('b', gb(f.total)), h('span.muted', `at ${num(f.context)} tokens · limit ${gb(f.limit)} (${f.limit_reason})`),
-        f.factor !== 1 ? h('span.muted', `calibrated ×${f.factor} from ${f.samples} measured load(s)`) : null,
+        f.factor !== 1 ? adv(h('span.muted', `calibrated ×${f.factor} from ${f.samples} measured load(s)`)) : null,
         f.approximate ? h('span.muted', 'approximate') : null),
-      h('div.mx-bars', parts.map(([k, v]) => h('div.mx-bar', h('span', k), h('i', { style: { width: `${Math.max(2, (v / f.raw) * 100)}%` } }), h('span.mono', gb(v))))));
+      adv(h('div.mx-bars', sizes.map(([k, v]) => h('div.mx-bar', h('span', k), h('i', { style: { width: `${Math.max(2, (v / f.raw) * 100)}%` } }), h('span.mono', gb(v)))))));
+      applyMode();
       if (isAdmin() && f.managed) {
         put(out, h('div.row.gap8', h('button.btn.small.tonal', { type: 'button', onclick: async () => {
           try {
@@ -115,7 +144,7 @@ function hfEstimator() {
 
 async function drawMemorySettings(el) {
   try { S = await api('/api/modelsx/settings'); } catch (e) { toastError(e); return; }
-  const save = async (patch) => { try { S = await api('/api/modelsx/settings', 'PUT', patch); toast('Saved'); } catch (e) { toastError(e); } };
+  const save = async (patch) => { try { S = await api('/api/modelsx/settings', 'PUT', patch); toast('Saved'); applyMode(); } catch (e) { toastError(e); } };
   const num_ = (v, k, step = 0.5) => h('input', { type: 'number', step, min: 0, value: v, style: { width: '110px' }, 'aria-label': k, onchange: (e) => save({ [k]: Number(e.target.value) }) });
   const pairOut = h('div.body-s.muted');
   const helper = select(modelOptions(), S.helper_model, async (v) => { await save({ helper_model: v }); pair(); });
@@ -132,16 +161,16 @@ async function drawMemorySettings(el) {
   }
   put(el, card('Limits',
     row('When a model would not fit', select([{ value: 'warn', label: 'Warn and load' }, { value: 'refuse', label: 'Refuse to load' }, { value: 'off', label: 'Do nothing' }], S.fit_mode, (v) => save({ fit_mode: v }))),
-    row('Memory budget (GB)', num_(S.memory_budget_gb, 'memory_budget_gb'), '0 = one model at a time. Above 0, models that fit together stay loaded together.'),
-    row('Share of RAM one model may use', num_(S.ram_fraction, 'ram_fraction', 0.05), 'Used when no budget is set (macOS lets the GPU use about 75%).'),
-    row('Helper model', helper, 'A small model for titles and subagents that can stay next to the main one.'), pairOut),
+    adv(row('Memory budget (GB)', num_(S.memory_budget_gb, 'memory_budget_gb'), '0 = one model at a time. Above 0, models that fit together stay loaded together.'), () => S.memory_budget_gb > 0),
+    adv(row('Share of RAM one model may use', num_(S.ram_fraction, 'ram_fraction', 0.05), 'Used when no budget is set (macOS lets the GPU use about 75%).'), () => S.ram_fraction !== 0.75),
+    adv(row('Helper model', helper, 'A small model for titles and subagents that can stay next to the main one.'), () => !!S.helper_model), adv(pairOut, () => !!S.helper_model)),
   card('Automatic',
-    row('Unload idle models under memory pressure', switchEl(S.pressure_unload, (v) => save({ pressure_unload: v }), { label: 'Unload idle models under memory pressure' })),
+    row('Unload idle models under memory pressure', switchEl(S.pressure_unload, (v) => save({ pressure_unload: v }), { label: 'Unload idle models under memory pressure' }), 'Frees memory when the computer runs short of it.'),
     row('Battery mode', switchEl(S.battery_mode, (v) => save({ battery_mode: v }), { label: 'Battery mode' }), 'On battery, refuse larger models and prefer the battery model in Auto.'),
-    row('Largest model on battery (GB)', num_(S.battery_max_gb, 'battery_max_gb')),
-    row('Battery model', select(modelOptions(), S.battery_model, (v) => save({ battery_model: v }))),
-    row('Auto-size context in Auto routing', switchEl(S.auto_context, (v) => save({ auto_context: v }), { label: 'Auto-size context' }))),
-  card('Preload schedule', preloadEditor(save)), card('Recent memory events', eventsBox()));
+    adv(row('Largest model on battery (GB)', num_(S.battery_max_gb, 'battery_max_gb')), () => S.battery_mode || S.battery_max_gb !== 8),
+    adv(row('Battery model', select(modelOptions(), S.battery_model, (v) => save({ battery_model: v }))), () => S.battery_mode || !!S.battery_model),
+    adv(row('Auto-size context in Auto routing', switchEl(S.auto_context, (v) => save({ auto_context: v }), { label: 'Auto-size context' })), () => S.auto_context)),
+  adv(card('Preload schedule', preloadEditor(save)), () => S.preload_enabled || S.preload?.length > 0), adv(card('Recent memory events', eventsBox())));
   pair();
 }
 
@@ -224,25 +253,27 @@ function drawArena(el) {
 
 export async function openArena() {
   const host = h('div.mx-arena-host');
-  dialog({ title: 'Arena', iconName: 'swap_horiz', body: host, size: 'large', className: 'mx-arena-dialog' });
   const mod = await import('../pages/arena.js');
+  dialog({ title: 'Arena', iconName: 'swap_horiz', body: host, size: 'large', className: 'mx-arena-dialog', onClose: () => mod.hide() });
   await mod.mount(host);
 }
 
 // ------------------------------------------------------------------ library
 async function drawLibrary(el) {
   const notesBox = h('div.col.gap4');
-  put(el, card('Favourites, tags, notes and aliases', notesBox));
   let notes = [];
+  put(el, adv(card('Favourites, tags, notes and aliases', notesBox), () => !isAdmin() || notes.length > 0));   // without the rest, it is all this tab has
   try { notes = (await api('/api/modelsx/notes')).notes; } catch (e) { toastError(e); }
   const byModel = Object.fromEntries(notes.map((n) => [n.model, n]));
   const sorted = [...models].sort((a, b) => (byModel[b.id]?.favorite ? 1 : 0) - (byModel[a.id]?.favorite ? 1 : 0));
   put(notesBox, ...sorted.slice(0, 200).map((m) => noteRow(m, byModel[m.id] || { favorite: false, tags: [], note: '', alias: '' })));
+  applyMode();
   if (!isAdmin()) return;
   const disk = h('div.col.gap8', h('span.muted', 'Measuring…'));
   const upd = h('div.col.gap4', h('button.btn.tonal', { type: 'button', onclick: () => checkUpdates(upd) }, icon('refresh'), 'Check for newer revisions'));
   const imp = h('div.col.gap4', h('span.muted', 'Looking for Ollama and LM Studio models…'));
-  put(el, card('Disk usage', disk), card('Updates', upd), card('Import from Ollama / LM Studio', imp));
+  put(el, card('Disk usage', disk), adv(card('Updates', upd)), card('Import from Ollama / LM Studio', imp));
+  applyMode();
   drawDisk(disk, 30);
   drawImport(imp);
 }

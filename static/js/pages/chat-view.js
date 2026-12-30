@@ -2,7 +2,7 @@
 // nested subagent transcripts, diffs, sources, per-reply metrics). Each assistant message keeps
 // its DOM and patches only what changed, so streaming stays cheap.
 
-import { h, icon, S, num, compact, duration, copyText, api, put } from '../core.js';
+import { h, icon, S, num, duration, copyText, api, put } from '../core.js';
 import { md, StreamRenderer, highlightDiff } from '../md.js';
 import { toast, toastError } from '../ui.js';
 import { audioPlayers } from '../audio-input.js';   // audioin
@@ -170,11 +170,11 @@ export class AssistantView {
     this.metaKey = key;
     this.metaEl.textContent = '';
     if (live || this.ctx.nested) {
-      if (this.ctx.nested && m.stats && m.stats.output_tokens) put(this.metaEl, h('span.stat', `${num(m.stats.output_tokens)} tok · ${m.stats.tps || 0} tok/s`));
+      if (this.ctx.nested && m.stats && m.stats.output_tokens) put(this.metaEl, h('span.stat.adv-only', `${num(m.stats.output_tokens)} tok · ${m.stats.tps || 0} tok/s`));
       return;
     }
     const bits = statsLine(m.stats);
-    if (bits.length) put(this.metaEl, h('div.stats', bits.map(([, text, title]) => h('span.stat', { title }, text))));
+    if (bits.length) put(this.metaEl, h('div.stats.adv-only', bits.map(([, text, title]) => h('span.stat', { title }, text))));
     const actions = h('div.actions');
     if (m.content) put(actions, h('button.icon-btn.small', { title: 'Copy reply', onclick: async () => { if (await copyText(m.content)) toast('Copied'); } }, icon('content_copy')));
     if (this.ctx.isLast(m) && this.ctx.regenerate && !busy) put(actions, h('button.icon-btn.small', { title: 'Regenerate (keeps this reply as a branch)', onclick: () => this.ctx.regenerate() }, icon('refresh')));
@@ -324,7 +324,7 @@ export function userBubble(m, { onEdit, onCopy, onBranch, extra } = {}) {
   put(bubble, text);
   put(node, h('div.uactions',
     onEdit ? h('button.icon-btn.small', { title: 'Edit and resend (keeps the original as a branch)', onclick: onEdit }, icon('edit')) : null,
-    onBranch ? h('button.icon-btn.small', { title: 'Branch from here', onclick: onBranch }, icon('account_tree')) : null,
+    onBranch ? h('button.icon-btn.small.adv-only', { title: 'Branch from here', onclick: onBranch }, icon('account_tree')) : null,
     h('button.icon-btn.small', { title: 'Copy', onclick: onCopy }, icon('content_copy'))), bubble);
   if (extra) put(node, extra);
   return node;

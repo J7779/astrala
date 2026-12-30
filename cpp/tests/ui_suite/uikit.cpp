@@ -7,6 +7,7 @@
 #include <poll.h>
 #include <signal.h>
 #include <spawn.h>
+#include <sqlite3.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -353,6 +354,33 @@ std::string server_binary() { return env_or("ASTRALA_SERVER_BIN", UI_SERVER_BIN)
 Server::Server(fs::path data, std::vector<std::string> args, std::vector<std::string> env, std::uint16_t port)
     : data_(std::move(data)), args_(std::move(args)), env_(std::move(env)), port_(port != 0 ? port : free_port()) {}
 
+namespace {
+
+// AccountMode::advanced: the row PUT /api/appx/prefs {"advanced": true} would store, for the accounts that exist and,
+// through a trigger, for each one created while the server runs. Written to the database rather than over HTTP because
+// tests create accounts by many routes (admin API, invites, the sign-up form) and only some of them ever sign in with
+// a client of this kit; signing in here would also add sessions and audit entries that tests count. An account that
+// already has preferences keeps them, so a test may restart a server on the same folder.
+bool store_advanced_mode(const fs::path& data) {
+    sqlite3* db = nullptr;
+    bool ok = sqlite3_open_v2((data / "astrala.db").c_str(), &db, SQLITE_OPEN_READWRITE, nullptr) == SQLITE_OK;
+    if (ok) {
+        sqlite3_busy_timeout(db, 5000);
+        ok = sqlite3_exec(db,
+                          "BEGIN IMMEDIATE;"
+                          "INSERT OR IGNORE INTO appx_prefs (user_id, data, updated) SELECT id, '{\"advanced\": true}', 0 FROM users;"
+                          "CREATE TRIGGER IF NOT EXISTS uikit_advanced_mode AFTER INSERT ON users BEGIN"
+                          " INSERT OR IGNORE INTO appx_prefs (user_id, data, updated) VALUES (NEW.id, '{\"advanced\": true}', 0); END;"
+                          "COMMIT;",
+                          nullptr, nullptr, nullptr) == SQLITE_OK;
+    }
+    if (!ok) std::fputs(std::format("  uikit: could not store Advanced mode: {}\n", sqlite3_errmsg(db)).c_str(), stderr);
+    sqlite3_close(db);
+    return ok;
+}
+
+}   // namespace
+
 bool Server::start(std::chrono::seconds wait) {
     std::vector<std::string> argv{server_binary(), "--no-load", "--port", std::to_string(port_), "--root", UI_REPO};
     argv.insert(argv.end(), args_.begin(), args_.end());
@@ -361,7 +389,8 @@ bool Server::start(std::chrono::seconds wait) {
     if (!child_.start(argv, env, data_ / "server.log")) return false;
     const auto until = std::chrono::steady_clock::now() + wait;
     while (std::chrono::steady_clock::now() < until) {
-        if (http(port_, "GET", "/healthz", {}, {}, 2s).status == 200) return true;
+        if (http(port_, "GET", "/healthz", {}, {}, 2s).status == 200)
+            return accounts_ == AccountMode::fresh || store_advanced_mode(data_);
         if (child_.wait_exit(0ms) >= 0) return false;
         std::this_thread::sleep_for(100ms);
     }
@@ -386,7 +415,8 @@ int run_server_once(const std::vector<std::string>& args, const std::vector<std:
 
 // ------------------------------------------------------------------------------------------------ fake backend
 
-FakeBackend::FakeBackend(std::string kind, std::uint16_t port) : kind_(std::move(kind)) {
+FakeBackend::FakeBackend(std::string kind, std::uint16_t port, bool effort_model) : kind_(std::move(kind)) {
+    if (effort_model) models_.emplace_back("fake-effort");
     fd_ = ::socket(AF_INET, SOCK_STREAM, 0);
     if (fd_ < 0) return;
     const int one = 1;
@@ -408,6 +438,11 @@ FakeBackend::~FakeBackend() {
         workers_.clear();   // joins
     }
     if (fd_ >= 0) ::close(fd_);
+}
+
+std::vector<Json> FakeBackend::thinks() {
+    const std::lock_guard lock(think_mu_);
+    return thinks_;
 }
 
 void FakeBackend::serve(std::stop_token st) {
@@ -459,13 +494,12 @@ void FakeBackend::handle(int fd) {
         write_all(fd, std::format("{:x}\r\n{}\r\n", piece.size(), piece));
         std::this_thread::sleep_for(5ms);
     };
-    static const std::array<std::string_view, 3> models{"fake-native", "fake-tags", "fake-embed"};
     if (method == "GET") {
         if (kind_ == "ollama" && path == "/api/version") return reply(Json::object({{"version", "0.0-fake"}}));
         if (kind_ == "ollama" && (path == "/api/tags" || path == "/api/ps")) {
             Json arr = Json::array();
             if (path == "/api/tags")
-                for (auto m : models)
+                for (const std::string_view m : models_)
                     arr.push_back(Json::object({{"name", m}, {"size", 1234567890}, {"details", Json::object({
                         {"family", m.find("embed") != std::string_view::npos ? "bert" : "fake"}, {"families", Json(Json::Array{Json("fake")})},
                         {"parameter_size", "2B"}, {"quantization_level", "Q4_K_M"}, {"format", "gguf"}})}}));
@@ -473,7 +507,7 @@ void FakeBackend::handle(int fd) {
         }
         if (kind_ == "lmstudio" && path == "/api/v0/models") {
             Json arr = Json::array();
-            for (auto m : models) {
+            for (const std::string_view m : models_) {
                 const bool embed = m.find("embed") != std::string_view::npos;
                 arr.push_back(Json::object({{"id", m}, {"type", embed ? "embeddings" : "llm"}, {"state", "not-loaded"},
                                             {"max_context_length", 8192}, {"quantization", "4bit"}, {"loaded_context_length", nullptr},
@@ -484,7 +518,7 @@ void FakeBackend::handle(int fd) {
         }
         if (path == "/v1/models") {
             Json arr = Json::array();
-            for (auto m : models) arr.push_back(Json::object({{"id", m}, {"object", "model"}}));
+            for (const std::string_view m : models_) arr.push_back(Json::object({{"id", m}, {"object", "model"}}));
             return reply(Json::object({{"object", "list"}, {"data", arr}}));
         }
         return reply(Json::object({{"error", "not found"}}), 404);
@@ -492,13 +526,15 @@ void FakeBackend::handle(int fd) {
     const std::string model(body["model"].is_string() ? body["model"].str() : body["name"].str());
     if (kind_ == "ollama" && path == "/api/show") {
         Json caps = Json::array();
-        if (model == "fake-native") for (auto c : {"completion", "tools", "thinking"}) caps.push_back(c);
+        if (model == "fake-native" || model == "fake-effort") for (auto c : {"completion", "tools", "thinking"}) caps.push_back(c);
         else if (model == "fake-tags") for (auto c : {"completion", "tools"}) caps.push_back(c);
         else if (model == "fake-embed") caps.push_back("embedding");
         else caps.push_back("completion");
         return reply(Json::object({{"model_info", Json::object({{"general.architecture", "fake"}, {"fake.context_length", 4096}})},
                                    {"capabilities", caps}, {"parameters", "num_ctx 2048"},
-                                   {"template", "{{ if .Tools }}tools{{ end }}{{ if .Think }}think{{ end }}{{ .Prompt }}"}}));
+                                   {"template", model == "fake-effort"
+                                                    ? "{{ if .Tools }}tools{{ end }}{{ if .Think }}{{ .ThinkLevel }}{{ end }}{{ .Prompt }}"
+                                                    : "{{ if .Tools }}tools{{ end }}{{ if .Think }}think{{ end }}{{ .Prompt }}"}}));
     }
     if (kind_ == "ollama" && path == "/api/generate") return reply(Json::object({{"done", true}, {"unloaded", body["keep_alive"] == Json(0)}}));
     if (path == "/v1/embeddings") {
@@ -534,7 +570,11 @@ void FakeBackend::handle(int fd) {
         return out;
     };
     if (kind_ == "ollama" && path == "/api/chat") {
-        if (body["think"].truthy() && model != "fake-native") return reply(Json::object({{"error", model + " does not support thinking"}}), 400);
+        {
+            const std::lock_guard lock(think_mu_);
+            thinks_.push_back(body["think"]);
+        }
+        if (body["think"].truthy() && model != "fake-native" && model != "fake-effort") return reply(Json::object({{"error", model + " does not support thinking"}}), 400);
         write_all(fd, "HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n");
         auto msg = [&](Json m) {
             m.set("role", "assistant");

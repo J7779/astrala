@@ -16,8 +16,9 @@
 
   --shape-xs: 4px; --shape-s: 8px; --shape-m: 12px; --shape-l: 16px; --shape-xl: 28px; --shape-full: 999px;
   --ease: cubic-bezier(.2, 0, 0, 1); --ease-out: cubic-bezier(.05, .7, .1, 1); --ease-in: cubic-bezier(.3, 0, .8, .15);
-  --dur-1: 100ms; --dur-2: 200ms; --dur-3: 320ms; --dur-4: 480ms;
-  --rail-w: 88px; --bar-h: 64px;
+  --dur-1: 100ms; --dur-2: 200ms; --dur-3: 320ms;
+  --rail-w: 88px;
+  --tap: 40px;   /* smallest hit target on touch screens */
 
   /* fixed brand colours: the night sky behind the mark, and starlight gold */
   --night-0: #2e2675; --night-1: #15123a; --night-2: #0a0920; --starlight: #ffc35a;
@@ -34,12 +35,12 @@
   --warning: #8a5300; --warning-container: #ffddb5;
   --surface: #fcf8ff; --surface-dim: #dcd8e2; --surface-bright: #fcf8ff;
   --surface-lowest: #ffffff; --surface-low: #f6f2fb; --surface-container: #f0ecf5; --surface-high: #ebe6f0; --surface-highest: #e5e1ea;
-  --on-surface: #1c1b21; --on-surface-variant: #47464f; --outline: #787680; --outline-variant: #c9c5d1;
+  --on-surface: #1c1b21; --on-surface-variant: #47464f; --outline: #6d6b75; --outline-variant: #c9c5d1;
   --inverse-surface: #313036; --inverse-on-surface: #f4eff8; --inverse-primary: #c7bfff;
   --scrim: rgba(18, 14, 34, .42); --shadow-rgb: 40, 30, 80;
   --code-bg: #f3f0f8; --code-fg: #2b2a33;
   --diff-add: #d8f5dc; --diff-del: #fde1df; --diff-add-fg: #14532d; --diff-del-fg: #8c1d18;
-  --chart-1: #5847c8; --chart-2: #0f9d8c; --chart-3: #e0862b; --chart-4: #c2417c; --chart-5: #3d7fe0; --chart-6: #6d8f1f; --chart-7: #8c6ad9; --chart-8: #8a8794;
+  --chart-1: #5847c8; --chart-2: #0f9d8c; --chart-3: #c26c14; --chart-4: #c2417c; --chart-5: #2c68c4; --chart-6: #6d8f1f; --chart-7: #8c6ad9; --chart-8: #8a8794;
   --grid: rgba(28, 27, 33, .09);
 }
 
@@ -96,3 +97,7 @@
 .label-s { font: 600 .6875rem/1.45 var(--font); letter-spacing: .05em; }
 .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .muted { color: var(--on-surface-variant); }
+
+/* Simple / Advanced mode (js/mode.js). Prefer advancedOnly() for what a page builds; these are for static markup. */
+:root:not([data-mode="advanced"]) .adv-only { display: none !important; }
+:root[data-mode="advanced"] .simple-only { display: none !important; }

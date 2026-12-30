@@ -4,7 +4,7 @@
 .st-row > .grow, .st-head > .grow { flex: 1 1 160px; min-width: 0; }
 .st-body, .st-grid, .st-list, .st-pane, .st-suite-edit { display: grid; gap: 10px; min-width: 0; }
 .st-card { border: 1px solid var(--outline-variant); border-radius: var(--shape-l); padding: 14px; background: var(--surface-low); display: grid; gap: 10px; min-width: 0; }
-.st-card h3 { margin: 0; font: 600 15px/1.3 var(--font); display: flex; align-items: center; gap: 8px; text-transform: capitalize; }
+.st-card h3 { margin: 0; font: 600 15px/1.3 var(--font); display: flex; align-items: center; gap: 8px; }
 .st-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
 .st-envs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
 .st-chip { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--shape-full); font-size: 12px; background: var(--secondary-container); color: var(--on-secondary-container); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
@@ -27,6 +27,7 @@
 .st-tool, .st-chunk, .st-item, .st-turn { display: grid; gap: 6px; padding: 8px 10px; border-radius: var(--shape-m); background: var(--surface-container); min-width: 0; }
 .st-approve { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 10px; border-radius: var(--shape-m); background: var(--tertiary-container); color: var(--on-tertiary-container); }
 .st-compose { display: flex; gap: 8px; align-items: flex-end; }
+.st-compose .btn { padding: 0 16px; } .st-compose .btn .ms { margin: 0; }
 .st-input { flex: 1 1 auto; min-width: 0; resize: vertical; }
 .st-suite { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: var(--shape-m); border: 1px solid var(--outline-variant); background: var(--surface); color: var(--on-surface); cursor: pointer; font: inherit; min-width: 0; flex-wrap: wrap; }
 .st-suite:hover, .st-suite:focus-visible { background: var(--surface-high); }
@@ -82,7 +83,7 @@
 .stp-opts > summary { cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--on-surface-variant); padding: 2px 0; }
 .stp-opts[open] > summary { margin-bottom: 8px; }
 .stp-dirty[hidden] { display: none; }
-.stp-body { display: grid; min-height: 0; min-width: 0; gap: 12px; grid-template-rows: minmax(0, 1fr); }
+.stp-body { grid-row: 4; display: grid; min-height: 0; min-width: 0; gap: 12px; grid-template-rows: minmax(0, 1fr); }
 .stp-conv, .stp-act { min-height: 0; min-width: 0; display: grid; gap: 8px; }
 .stp-conv { grid-template-rows: minmax(0, 1fr) auto auto; }
 .stp-act { grid-template-rows: minmax(0, 1fr); }
@@ -101,3 +102,21 @@
 .st-msg.bot.sel { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
 .stp-show { margin-left: auto; }
 .agent-card .ae-actions { display: flex; gap: 6px; align-items: center; }
+/* Simple mode: what the agent did, in words, under its reply */
+.stp-did { border-top: 1px solid var(--outline-variant); padding-top: 8px; min-width: 0; }
+.stp-did > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--on-surface-variant); }
+.stp-did[open] > summary { margin-bottom: 6px; }
+.stp-optnote { color: var(--on-surface); font-weight: 500; overflow-wrap: anywhere; }
+/* Actions tab (actions.js, action-dialogs.js): what an action may use, and its inputs as rows in Simple mode */
+.act-tab .act-perm { white-space: normal; overflow-wrap: anywhere; }
+.act-cred { display: flex; gap: 6px; align-items: flex-start; overflow-wrap: anywhere; }
+.act-cred .ms { font-size: 16px; }
+.act-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr) auto auto; gap: 8px; align-items: center; }
+.act-in .input.dense { width: 100%; min-width: 0; min-height: 40px; }
+.ae .empty .btn .ms { font-size: 18px; opacity: 1; }
+.st-first { justify-content: center; }
+.act-in .check { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+@media (max-width: 600px) {
+  .act-in { grid-template-columns: minmax(0, 1fr) auto; padding: 8px; border-radius: var(--shape-m); background: var(--surface-low); }
+  .act-in > select, .act-in > input:nth-of-type(2) { grid-column: 1 / -1; }
+}

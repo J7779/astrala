@@ -3,7 +3,7 @@
 // field) and the "Changes" panel (files a task changed, accept/reject, link to the Workbench review).
 // Backend: astrala/features/codeenv.py (admin-only in server mode) and /api/devtools/review.
 
-import { h, icon, api, put, debounce, loadCss, shortModel } from './core.js';
+import { h, icon, api, put, loadCss, shortModel } from './core.js';
 import { dialog, toast, toastError, confirmDialog, promptDialog } from './ui.js';
 
 const tilde = (p) => (p || '').replace(/^\/Users\/[^/]+|^\/home\/[^/]+/, '~');
@@ -26,14 +26,26 @@ export async function useFolder(path) {
  * The chip row under the message box.
  * opts: { modeEl, getCwd() -> path|'' , defaultCwd() -> path, pick() (open the picker), getModel() -> id, onModel(anchor),
  *         showFolder() -> bool (false: only the mode and model chips) }
+ * setModelState({ dot, text, locked, title }) shows the model's state on its chip (null: the name only).
  */
 export function envBar(opts) {
   loadCss('/static/css/code-env.css');
   const folder = h('button.chip.state.ce-folder#ce-folder', { type: 'button', onclick: () => opts.pick() });
   const git = h('span.chip.small.static.ce-git', { hidden: true });
-  const model = h('button.chip.state.ce-model', { type: 'button', onclick: (e) => opts.onModel(e.currentTarget) });
+  const model = h('button.chip.state.ce-model', { type: 'button', 'aria-haspopup': 'menu', onclick: (e) => opts.onModel(e.currentTarget) });
   const el = h('div.ce-bar', { role: 'toolbar', 'aria-label': 'Environment' }, folder, git, opts.modeEl || null, h('span.grow'), model);
-  let infoFor = null; let seq = 0;
+  let infoFor = null; let seq = 0; let state = null;
+  function drawModel() {
+    const m = opts.getModel();
+    model.textContent = '';
+    put(model, state && state.dot ? h(`span.dot.${state.dot}`, { 'aria-hidden': 'true' }) : icon('deployed_code', 's16'), h('span.t', m ? shortModel(m) : 'Choose a model'),
+      state && state.text ? h('span.ce-model-state', state.text) : null, icon(state && state.locked ? 'lock' : 'expand_more', 's16'));
+    model.title = (state && state.title) || (m ? `Model: ${m}` : 'Choose a model');
+  }
+  function setModelState(next) {
+    if (JSON.stringify(next) === JSON.stringify(state)) return;
+    state = next; drawModel();
+  }
   async function loadInfo(path) {
     const my = ++seq;
     let d = null;
@@ -56,16 +68,13 @@ export function envBar(opts) {
     folder.title = cwd ? `Working folder: ${cwd}\nClick to change it` : `No folder chosen: tools use the default (${tilde(shown) || 'from Settings'}). Click to choose one.`;
     folder.classList.toggle('on', !!cwd);
     folder.setAttribute('aria-label', cwd ? `Working folder ${cwd}. Change folder` : 'Choose a working folder');
-    const m = opts.getModel();
-    model.textContent = '';
-    put(model, icon('deployed_code', 's16'), h('span.t', m ? shortModel(m) : 'Choose a model'), icon('expand_more', 's16'));
-    model.title = m ? `Model: ${m}` : 'Choose a model';
+    drawModel();
     const showFolder = !opts.showFolder || opts.showFolder();
     folder.hidden = !showFolder;
     if (!cwd || !showFolder) { git.hidden = true; infoFor = null; return; }
     if (force || infoFor !== cwd) { if (infoFor !== cwd) git.hidden = true; infoFor = cwd; loadInfo(cwd); }
   }
-  return { el, refresh };
+  return { el, refresh, setModelState, modelEl: model };
 }
 
 // ------------------------------------------------------------------ folder picker

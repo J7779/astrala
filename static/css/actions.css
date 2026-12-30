@@ -14,8 +14,6 @@
 .act-run > summary { cursor: pointer; list-style: none; }
 .act-run > summary::-webkit-details-marker { display: none; }
 .act-run[open] > summary { margin-bottom: 8px; }
-.act-audit > summary { cursor: pointer; }
-.act-audit .nowrap { white-space: nowrap; }
 .act-test-out:empty { display: none; }
 @media (max-width: 600px) {
   .act-method { min-width: 48px; }
@@ -23,3 +21,4 @@
 }
 .act-paused { color: var(--md-sys-color-error, #b3261e); }
 .act-row .tx .s .ms, .act-row .tx .s .material-symbols-outlined { font-size: 16px; vertical-align: -3px; }
+.act-settings .nowrap { white-space: nowrap; }

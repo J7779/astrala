@@ -82,7 +82,7 @@ export function audioComposer({ onChange } = {}) {
   const items = [];   // { name, status: 'uploading'|'ready', clip, local }
   let recording = null;
   const box = h('div.ai-chips', { hidden: true });
-  const button = h('button.icon-btn.ai-rec-btn', { type: 'button', title: 'Record a voice message', 'aria-label': 'Record a voice message' }, icon('radio_button_unchecked'));
+  const button = h('button.icon-btn.ai-rec-btn', { type: 'button', title: 'Record a voice message', 'aria-label': 'Record a voice message' }, icon('mic'));
   const changed = () => { render(); if (onChange) onChange(); };
 
   function render() {
@@ -148,7 +148,7 @@ export function audioComposer({ onChange } = {}) {
     let blob = null;
     try { blob = await r.done; } catch (e) { toast(e.message || String(e), { error: true }); }
     recording = null;
-    button.classList.remove('recording'); button.replaceChildren(icon('radio_button_unchecked')); button.setAttribute('aria-pressed', 'false'); button.title = 'Record a voice message';
+    button.classList.remove('recording'); button.replaceChildren(icon('mic')); button.setAttribute('aria-pressed', 'false'); button.title = 'Record a voice message';
     changed();
     if (!blob || !blob.size) return;
     let wav = null;

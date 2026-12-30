@@ -26,6 +26,8 @@ inline constexpr std::string_view kEmbedFiles[] = {
 inline constexpr std::uintmax_t kMaxLibraryConfigBytes = 16u << 20;   // config.json read by the scan
 inline constexpr double kLibraryCacheSeconds = 5.0;                     // Library.scan(max_age=5.0)
 
+// Whether a .gguf file name is a DFlash, Eagle3 or DSpark drafter (role "draft"): offered with its model, never run by itself.
+[[nodiscard]] bool is_companion_drafter(std::string_view filename);
 // "model" | "mmproj" | "draft" | "other" for a .gguf file name.
 [[nodiscard]] std::string gguf_role(std::string_view filename);
 // The quantization label of a GGUF file name ("Q4_K_M", "BF16", ...), "GGUF" when there is none.

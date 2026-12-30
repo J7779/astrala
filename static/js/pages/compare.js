@@ -1,24 +1,27 @@
 // Compare and council: one prompt, 2–4 chat models run one after another (only one large model fits in memory)
 // through the streaming /v1/chat/completions endpoint, answers side by side with their speed. Council mode then
 // gives the anonymised answers to a chair model for a synthesis and a verdict per answer. Runs are saved per user.
+// Simple mode is: pick models, ask, compare. Its "More" menu has the rest: council, system prompt, prompts, saved runs
+// and the blind arena. A council that is on, a system prompt or a vote that is set always shows.
 
-import { h, icon, put, S, api, refreshModels, shortModel, providerOf, copyText, dateTime, num, loadCss } from '../core.js';
-import { toast, toastError, dialog, confirmDialog, switchEl, select, emptyState } from '../ui.js';
+import { h, icon, put, on, S, api, refreshModels, shortModel, providerOf, copyText, dateTime, num, loadCss } from '../core.js';
+import { toast, toastError, dialog, confirmDialog, switchEl, menu, select, emptyState } from '../ui.js';
+import { isAdvanced } from '../mode.js';
 import { md } from '../md.js';
 import { openPromptLibrary } from '../prompts.js';
 
 const MAX = 4;
 const LABELS = ['A', 'B', 'C', 'D'];
 let root; const els = {};
-const st = { picked: [], council: false, chair: '', running: false, ctrl: null, run: null };
+const st = { more: false, picked: [], council: false, chair: '', running: false, ctrl: null, run: null };
 
 const chatModels = () => S.models.filter((m) => !m.embedding && !m.missing);
 
 export async function mount(el) {
   root = el;
   loadCss('/static/css/chatx.css');
-  els.system = h('textarea.cx-system', { rows: 2, placeholder: 'Optional system prompt for every model', 'aria-label': 'System prompt' });
-  els.prompt = h('textarea.cx-prompt-box', { rows: 4, placeholder: 'Ask something to compare the models on…', 'aria-label': 'Prompt',
+  els.system = h('textarea.input.cx-system', { rows: 2, placeholder: 'Optional system prompt for every model', 'aria-label': 'System prompt' });
+  els.prompt = h('textarea.input.cx-prompt-box', { rows: 4, placeholder: 'Ask something to compare the models on…', 'aria-label': 'Prompt',
     onkeydown: (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); start(); } } });
   els.models = h('div.cx-models', { role: 'group', 'aria-label': 'Models to compare' });
   els.chair = h('span.cx-chair');
@@ -27,21 +30,40 @@ export async function mount(el) {
   els.stop = h('button.btn.tonal', { type: 'button', hidden: true, onclick: () => stop() }, icon('stop'), 'Stop');
   els.hint = h('span.body-s.muted');
   els.results = h('div.cx-results');
+  els.sys = h('details.cx-sys', h('summary', 'System prompt'), els.system);
+  els.councilRow = h('div.cx-row', h('label.cx-council', els.councilSw, h('span', 'Council')), els.chair);
+  const prompts = () => openPromptLibrary({ onInsert: (t) => { els.prompt.value = t; els.prompt.focus(); } });
+  const arena = () => import('../settings/modelsx.js').then((m) => m.openArena());
+  const more = (e) => menu(e.currentTarget, [
+    { label: 'Council and system prompt', icon: 'forum', on: st.more, run: () => { st.more = !st.more; syncMode(); } },
+    { label: 'Prompts', icon: 'library_books', run: prompts }, { label: 'Saved runs', icon: 'history', run: history }, { label: 'Blind arena', icon: 'swap_horiz', run: arena },
+  ], { alignRight: true });
   put(root, h('div.page-scroll', h('div.page-inner.wide',
-    h('header.page-head', h('div.grow', h('h1.headline', 'Compare'),
-      h('p.body-m.muted', 'Run one prompt on several models, one after another, and compare the answers. Council mode lets a chair model weigh them.')),
-    h('button.btn.tonal', { type: 'button', onclick: () => openPromptLibrary({ onInsert: (t) => { els.prompt.value = t; els.prompt.focus(); } }) }, icon('library_books'), 'Prompts'),
-    h('button.btn.tonal', { type: 'button', onclick: () => history() }, icon('history'), 'Saved runs'),
-    h('button.btn.tonal', { type: 'button', onclick: () => import('../settings/modelsx.js').then((m) => m.openArena()) }, icon('swap_horiz'), 'Blind arena')),
+    h('header.page-head', h('div.grow', h('div.row', h('h1.headline.grow', 'Compare'),
+      h('button.icon-btn.simple-only', { type: 'button', title: 'More', 'aria-label': 'More', 'aria-haspopup': 'menu', onclick: more }, icon('more_vert'))),
+      h('p.body-m.muted', 'Run one prompt on several models, one after another, and compare the answers. ', h('span.adv-only', 'Council mode lets a chair model weigh them.'))),
+    h('button.btn.tonal.adv-only', { type: 'button', onclick: prompts }, icon('library_books'), 'Prompts'),
+    h('button.btn.tonal.adv-only', { type: 'button', onclick: () => history() }, icon('history'), 'Saved runs'),
+    h('button.btn.tonal.adv-only', { type: 'button', onclick: arena }, icon('swap_horiz'), 'Blind arena')),
     h('section.card.outlined.cx-form-card',
-      h('details.cx-sys', h('summary', 'System prompt'), els.system),
+      els.sys,
       els.prompt,
       h('div.cx-row', h('span.cx-lab', 'Models'), els.models),
-      h('div.cx-row', h('label.cx-council', els.councilSw, h('span', 'Council')), els.chair),
+      els.councilRow,
       h('div.cx-row.cx-actions', els.run, els.stop, els.hint)),
     els.results)));
+  syncMode();
+  on('mode', syncMode);
   if (!S.models.length) { try { await refreshModels(); } catch (e) { toastError(e); } }
   renderModels();
+}
+
+const full = () => isAdvanced() || st.more;
+/** Show the controls of the mode, and in Simple mode also those that are in use. */
+function syncMode() {
+  els.sys.hidden = !full() && !els.system.value.trim();
+  els.councilRow.hidden = !full() && !st.council;
+  if (st.run && els.cards) st.run.answers.forEach((_, i) => updateCard(i));
 }
 
 export async function show() { if (!st.running) renderModels(); }
@@ -179,6 +201,7 @@ let rafC = 0;
 function scheduleCouncil() { if (!rafC) rafC = requestAnimationFrame(() => { rafC = 0; renderCouncil(); }); }
 
 function statsLine(s) {
+  if (!full()) return s.time != null ? `${s.time} s` : '';
   const bits = [];
   if (s.tokens != null) bits.push(`${num(s.tokens)} tokens`);
   if (s.tps != null) bits.push(`${s.tps} tok/s`);
@@ -202,7 +225,8 @@ function renderRun() {
 function updateCard(i) {
   const a = st.run.answers[i]; const card = els.cards && els.cards[i];
   if (!card) return;
-  const best = st.run.votes && st.run.votes.best === i;
+  const voted = !!st.run.votes && st.run.votes.best != null;
+  const best = voted && st.run.votes.best === i;
   card.classList.toggle('best', best);
   card.textContent = '';
   const status = a.running ? h('span.cx-status.live', icon('pending'), 'Answering…') : a.pending ? h('span.cx-status', 'Waiting') :
@@ -215,7 +239,7 @@ function updateCard(i) {
     body,
     h('footer.cx-answer-foot', h('span.cx-stats', statsLine(a.stats || {})), h('span.grow'),
       h('button.icon-btn', { type: 'button', title: 'Copy answer', 'aria-label': `Copy answer ${LABELS[i]}`, disabled: !a.text, onclick: async () => toast((await copyText(a.text)) ? 'Copied' : 'Could not copy') }, icon('content_copy')),
-      h('button.btn.small' + (best ? '.filled' : '.text'), { type: 'button', 'aria-pressed': String(best), disabled: st.running || !st.run.id || !a.text, title: 'Mark as the best answer', onclick: () => vote(i) }, icon('star'), best ? 'Best' : 'Best?')));
+      !full() && !voted ? null : h('button.btn.small' + (best ? '.filled' : '.text'), { type: 'button', 'aria-pressed': String(best), disabled: st.running || !st.run.id || !a.text, title: 'Mark as the best answer', onclick: () => vote(i) }, icon('star'), best ? 'Best' : 'Best?')));
 }
 
 function renderCouncil() {
@@ -272,6 +296,6 @@ async function reopen(id) {
     st.run = { id: r.id, prompt: r.prompt, system: r.system, answers: r.answers, council: r.council, votes: r.votes || {} };
     els.prompt.value = r.prompt; els.system.value = r.system || '';
     st.picked = r.models.filter((m) => chatModels().some((x) => x.id === m));
-    renderModels(); renderRun();
+    renderModels(); renderRun(); syncMode();
   } catch (e) { toastError(e); }
 }

@@ -91,11 +91,19 @@ private:
 
 [[nodiscard]] std::vector<std::string> base_env(const fs::path& data);   // environ minus ASTRALA_* / ORRERY_*, + scratch
 
+// The interface mode every account on a test server starts with. A new account of the product starts in Simple mode;
+// almost every test here drives a control that only Advanced mode shows, so the kit's servers give each account (the
+// local owner, the administrator, and every account made later, by any route) the stored preference `advanced` = true.
+// It is the product's own preference row, so pages, reloads and the API behave as for a user who turned it on. A test
+// of Simple mode, or of the switch itself, asks for AccountMode::fresh and gets the product's default.
+enum class AccountMode { advanced, fresh };
+
 // tests/harness.py Server: astrala-server --no-load --port P [args] with ASTRALA_DATA=data.
 class Server {
 public:
     explicit Server(fs::path data, std::vector<std::string> args = {}, std::vector<std::string> env = {},
                     std::uint16_t port = 0);
+    void set_accounts(AccountMode mode) noexcept { accounts_ = mode; }   // before start(); default AccountMode::advanced
     [[nodiscard]] bool start(std::chrono::seconds wait = 40s);
     [[nodiscard]] std::string base() const { return "http://127.0.0.1:" + std::to_string(port_); }
     [[nodiscard]] std::uint16_t port() const noexcept { return port_; }
@@ -105,6 +113,7 @@ private:
     fs::path data_;
     std::vector<std::string> args_, env_;
     std::uint16_t port_;
+    AccountMode accounts_ = AccountMode::advanced;
     Child child_;
 };
 [[nodiscard]] std::string server_binary();
@@ -114,16 +123,22 @@ int run_server_once(const std::vector<std::string>& args, const std::vector<std:
 // ---- fake Ollama / LM Studio (tests/fake_openai_server.py) -------------------------------------------------------
 class FakeBackend {
 public:
-    FakeBackend(std::string kind, std::uint16_t port);
+    // effort_model adds "fake-effort" (Ollama kind): a model whose template takes a reasoning level, not only on / off.
+    FakeBackend(std::string kind, std::uint16_t port, bool effort_model = false);
     ~FakeBackend();
     FakeBackend(const FakeBackend&) = delete;
     FakeBackend& operator=(const FakeBackend&) = delete;
     [[nodiscard]] bool ok() const noexcept { return fd_ >= 0; }
+    // "think" of every /api/chat request so far, oldest first (true / false / a level; null when it was not sent).
+    [[nodiscard]] std::vector<Json> thinks();
 private:
     void serve(std::stop_token st);
     void handle(int fd);
     std::string kind_;
+    std::vector<std::string> models_{"fake-native", "fake-tags", "fake-embed"};
     int fd_ = -1;
+    std::mutex think_mu_;   // guards thinks_
+    std::vector<Json> thinks_;
     std::mutex mu_;   // guards workers_
     std::vector<std::jthread> workers_;
     std::jthread loop_;

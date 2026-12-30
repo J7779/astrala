@@ -18,6 +18,8 @@
   "max_steps": 30,
   "load_rules": true,
   "subagents_enabled": true,
+  "subagent_parallel": 0,
+  "subagent_context": 0,
   "auto_compact": true,
   "compact_threshold": 0.85,
   "redact_exports": false,

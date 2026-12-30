@@ -55,6 +55,8 @@ constexpr std::size_t kMaxImageBytes = 20u * 1024 * 1024;
 // A reply cut off by the output limit (finish_reason "length") with no tool call is continued at most this many times
 // a turn; these are the words the model is given to continue with.
 constexpr int kMaxLengthContinues = 3;
+constexpr std::string_view kReportNow =
+    "Your context is almost full. Do not use any more tools. Write your final report now: what you found or did, and what is left.";
 constexpr std::string_view kContinueAfterText =
     "Your reply was cut off by the output length limit. Continue exactly where it stopped, without repeating anything.";
 constexpr std::string_view kContinueAfterThinking =
@@ -344,6 +346,11 @@ public:
     std::uint64_t run_token = ApprovalBroker::new_run_token();
     std::shared_ptr<std::stop_source> stop_src;
     std::shared_ptr<std::set<std::string>> seen_ids = std::make_shared<std::set<std::string>>();
+    // Guards what a run shares with subagents that work at the same time: *auto_allow, *todos and *seen_ids.
+    std::shared_ptr<std::mutex> shared_mu = std::make_shared<std::mutex>();
+    std::int64_t used_tokens = 0;       // context the last model call used (prompt and reply); 0 = not reported
+    std::int64_t token_limit = 0;       // a parallel subagent's part of the context pool; 0 = the whole context
+    bool shared_context = false;        // that part is reserved (StreamOptions::shared_context)
     AgentService* owner_svc = nullptr;
 
     const std::string& session_id() const noexcept override { return session_id_; }
@@ -635,7 +642,9 @@ Specs AgentService::build_tools(const RunCtx& ctx, const Json* only) const {
         put("delegate",
             Spec{function_schema("delegate",
                                  "Hand a self-contained task to a subagent. It works on its own with its own tools and returns a report; "
-                                 "it does not see this conversation, so put everything it needs in the task.\nAvailable subagents:\n" + roster,
+                                 "it does not see this conversation, so put everything it needs in the task. For several "
+                                 "independent tasks, call this once per task in the same reply: they run at the same time when there is "
+                                 "room. Never let two of them change the same files.\nAvailable subagents:\n" + roster,
                                  Json::object({{"agent", Json::object({{"type", "string"}, {"enum", names}, {"description", "Which subagent."}})},
                                                {"task", Json::object({{"type", "string"}, {"description", "Complete instructions for the subagent."}})}}),
                                  {"agent", "task"}),
@@ -1620,6 +1629,7 @@ std::optional<AgentService::Generated> AgentService::generate(RunCtx& ctx, Json&
     app::StreamOptions so;
     so.user = ctx.user_;
     so.context = ctx.context;
+    so.shared_context = ctx.shared_context;
     so.on_wait = [&](const Json& w) {
         if (w["type"] == Json("ready")) {
             t0 = std::chrono::steady_clock::now();
@@ -1656,8 +1666,11 @@ std::optional<AgentService::Generated> AgentService::generate(RunCtx& ctx, Json&
         case K::tool_call: {
             // C++ hardening: ids must be usable and unique within the run; arguments an object within a size cap.
             std::string id = ev.call_id;
-            if (!valid_call_id(id) || ctx.seen_ids->contains(id)) id = detail::new_call_id();
-            ctx.seen_ids->insert(id);
+            {
+                std::scoped_lock l(*ctx.shared_mu);
+                if (!valid_call_id(id) || ctx.seen_ids->contains(id)) id = detail::new_call_id();
+                ctx.seen_ids->insert(id);
+            }
             Json args = detail::parse_arguments(ev.arguments);
             if (const std::size_t size = args.dump().size(); size > kMaxArgumentBytes)
                 args = Json::object({{"_oversized", static_cast<std::int64_t>(size)}});
@@ -1710,6 +1723,7 @@ std::optional<AgentService::Generated> AgentService::generate(RunCtx& ctx, Json&
     stats.set("context_size", cs ? Json(*cs) : Json());
     const std::int64_t used = stats["prompt_tokens"].int_or(0) + stats["output_tokens"].int_or(0);
     stats.set("context_used", used ? Json(used) : Json());
+    ctx.used_tokens = used;
     stats.set("memory_gb", Json());
     stats.set("queue_wait", waited);
     record_reply(ctx, stats, step, calls.size());
@@ -1758,6 +1772,18 @@ std::string AgentService::loop(RunCtx& ctx, Json& messages, const Specs& tools) 
     std::string carried;   // text of replies cut off by the output limit, continued in the next step
     std::string last_sig;
     int repeats = 0;
+    // A parallel subagent stays inside its part of the context pool: what a step may write, how long a tool result may
+    // be, and when it has to report. What was added since the last reply is estimated at 3 bytes a token.
+    std::size_t counted = 0;            // messages that ctx.used_tokens covers
+    const std::int64_t reserve = ctx.token_limit / 8;
+    const auto in_use = [&]() -> std::int64_t {
+        std::size_t bytes = 0;
+        for (std::size_t i = counted; i < messages.size(); ++i) bytes += messages[i].dump().size();
+        if (counted == 0) {
+            for (const auto& [n, s] : tools) bytes += s.schema.dump().size();
+        }
+        return (counted == 0 ? 0 : ctx.used_tokens) + static_cast<std::int64_t>(bytes / 3);
+    };
     for (std::int64_t step = 0;; ++step) {
         if (step >= ctx.max_steps) {
             ctx.unfinished = "steps";
@@ -1775,7 +1801,17 @@ std::string AgentService::loop(RunCtx& ctx, Json& messages, const Specs& tools) 
         const bool first_turn = step == 0 && !ctx.prefix_mode.empty() && ctx.depth_ == 0;
         const std::size_t base_len = messages.size();
         const Json system0 = messages.size() > 0 ? messages[0] : Json();
-        auto got = generate(ctx, messages, tools, step);
+        std::optional<Json> limited;    // the parameters, with what is left as the output limit
+        bool last = false;
+        if (ctx.token_limit > 0) {
+            const std::int64_t left = ctx.token_limit - in_use();
+            last = step > 0 && left <= reserve;
+            if (last) messages.push_back(Json::object({{"role", "user"}, {"content", std::string(kReportNow)}}));
+            limited = ctx.params;
+            const std::int64_t room = std::max<std::int64_t>(left - 128, 512);
+            limited->set("max_tokens", max_out > 0 ? std::min(max_out, room) : room);
+        }
+        auto got = generate(ctx, messages, last ? Specs{} : tools, step, {}, limited ? &*limited : nullptr);
         if (!got) return final;
         auto& [assistant, calls, stats] = *got;
         if (first_turn) {
@@ -1796,6 +1832,11 @@ std::string AgentService::loop(RunCtx& ctx, Json& messages, const Specs& tools) 
             (void)base_len;
         }
         messages.push_back(assistant);
+        counted = ctx.used_tokens > 0 ? messages.size() : 0;
+        if (last) {
+            const std::string report(assistant["content"].string_or(""));
+            return report.empty() ? final : carried + report;
+        }
         const bool cut = stats["finish_reason"] == Json("length");
         const std::string said(assistant["content"].string_or(""));
         if (cut && calls.empty()) {
@@ -1837,9 +1878,41 @@ std::string AgentService::loop(RunCtx& ctx, Json& messages, const Specs& tools) 
             ctx.send(Json::object({{"type", "notice"}, {"message", "Stopped because the model kept repeating the same tool call."}}));
             return final;
         }
+        const auto finish = [&](const Json& call, CallResult r) {
+            if (ctx.token_limit > 0) {
+                const std::int64_t bytes = std::max<std::int64_t>((ctx.token_limit - reserve - in_use()) * 3, 1500);
+                if (std::cmp_greater(r.text.size(), bytes)) {
+                    const std::size_t chars = detail::cp_len(r.text);
+                    const std::size_t keep = chars * static_cast<std::size_t>(bytes) / r.text.size();
+                    r.text = std::string(cp_head(r.text, keep)) + std::format("\n[truncated {} characters: little context is left]", chars - keep);
+                }
+            }
+            Json ev = Json::object({{"type", "tool_result"}, {"id", call["id"]}, {"name", call["name"]}, {"content", r.text},
+                                    {"is_error", r.is_error}});
+            if (r.meta.truthy()) ev.set("meta", r.meta);
+            ctx.send(std::move(ev));
+            messages.push_back(Json::object({{"role", "tool"}, {"tool_call_id", call["id"]}, {"content", r.text}}));
+        };
+        // Several subagents asked for in one reply run at the same time. Not in a guarded run: the guard screens one
+        // stream of events.
+        const bool can_share = ctx.depth_ == 0 && !ctx.guard && repeats < 2 &&
+                               std::ranges::any_of(tools, [](const auto& t) { return t.first == "delegate" && t.second.kind == "internal"; });
         std::size_t index = 0;
-        for (const auto& call : calls) {
+        for (std::size_t at = 0; at < calls.size(); ++at) {
+            const Json& call = calls[at];
             if (ctx.stopped()) return final;
+            if (can_share) {
+                std::size_t end = at;
+                while (end < std::min(calls.size(), kMaxCallsPerTurn) && calls[end]["name"] == Json("delegate")) ++end;
+                if (end > at + 1) {
+                    // Not subspan(): with C++26's span(initializer_list) its {pointer, count} becomes a list of two Json.
+                    const std::span<const Json> group(calls.data() + at, end - at);
+                    if (!run_delegates(ctx, group, tools, finish)) return final;
+                    index += end - at;
+                    at = end - 1;
+                    continue;
+                }
+            }
             CallResult r;
             if (++index > kMaxCallsPerTurn) {
                 r = {std::format("Refused: more than {} tool calls in one reply.", kMaxCallsPerTurn), true, Json()};
@@ -1850,11 +1923,7 @@ std::string AgentService::loop(RunCtx& ctx, Json& messages, const Specs& tools) 
                 r = run_call(ctx, call, tools);
             }
             if (ctx.stopped()) return final;
-            Json ev = Json::object({{"type", "tool_result"}, {"id", call["id"]}, {"name", call["name"]}, {"content", r.text},
-                                    {"is_error", r.is_error}});
-            if (r.meta.truthy()) ev.set("meta", r.meta);
-            ctx.send(std::move(ev));
-            messages.push_back(Json::object({{"role", "tool"}, {"tool_call_id", call["id"]}, {"content", r.text}}));
+            finish(call, std::move(r));
         }
     }
     return final;
@@ -1907,7 +1976,7 @@ std::pair<std::string, std::string> AgentService::approve(RunCtx& ctx, const Jso
         decision = "allow", how = "auto";
     } else if (!spec.needs_approval) {
         return {"allow", "not_required"};
-    } else if (ctx.auto_allow->contains(name)) {
+    } else if ([&] { std::scoped_lock l(*ctx.shared_mu); return ctx.auto_allow->contains(name); }()) {
         decision = "allow", how = "preapproved";
     } else if (!ctx.policy_json.is_null() && ctx.policy_.no_approval) {
         // A published / unattended run has nobody to ask: only tools an admin enabled for it run.
@@ -1926,7 +1995,10 @@ std::pair<std::string, std::string> AgentService::approve(RunCtx& ctx, const Jso
         // The answer is bound to these exact arguments (the call object is immutable while it waits).
         if (args_digest(call["arguments"]) != digest) how = "deny";
         if (how == "always" && !every_time) {
-            ctx.auto_allow->insert(name);
+            {
+                std::scoped_lock l(*ctx.shared_mu);
+                ctx.auto_allow->insert(name);
+            }
             (void)ctx.emit_plain(Json::object({{"type", "auto_allow"}, {"name", name}}));
         }
         decision = how == "deny" ? "deny" : "allow";
@@ -1968,7 +2040,7 @@ ToolEnv AgentService::tool_env(RunCtx& ctx) const {
     return env;
 }
 
-AgentService::CallResult AgentService::run_call(RunCtx& ctx, const Json& call, const Specs& tools) {
+AgentService::CallResult AgentService::run_call(RunCtx& ctx, const Json& call, const Specs& tools, const SubagentPlan* plan) {
     const std::string name(call["name"].string_or(""));
     const Json args = call["arguments"].is_object() ? call["arguments"] : Json::object();
     const Spec* spec = nullptr;
@@ -2067,7 +2139,7 @@ AgentService::CallResult AgentService::run_call(RunCtx& ctx, const Json& call, c
     } else if (name == "knowledge_search") {
         out = {knowledge_tool(ctx, args), false, Json()};
     } else if (name == "delegate") {
-        out = delegate(ctx, call, args);
+        out = delegate(ctx, call, args, plan);
     } else {
         out = {"Unknown tool: " + name, true, Json()};
     }
@@ -2100,7 +2172,10 @@ std::string AgentService::todo(RunCtx& ctx, const Json& args) {
         todos.push_back(Json::object({{"content", std::string(cp_head(py_strip(py_str(t["content"])), kMaxTodoChars))},
                                       {"status", (st == "pending" || st == "in_progress" || st == "completed") ? st : std::string("pending")}}));
     }
-    *ctx.todos = todos;
+    {
+        std::scoped_lock l(*ctx.shared_mu);
+        *ctx.todos = todos;
+    }
     (void)ctx.emit_plain(Json::object({{"type", "todos"}, {"todos", todos}}));
     std::size_t done = 0;
     for (const auto& t : todos.items()) done += t["status"] == Json("completed") ? 1 : 0;
@@ -2124,7 +2199,147 @@ std::string AgentService::knowledge_tool(RunCtx& ctx, const Json& args) {
     return textv + "\n\nCite the excerpts you use as [n].";
 }
 
-AgentService::CallResult AgentService::delegate(RunCtx& ctx, const Json& call, const Json& args) {
+std::string AgentService::subagent_model(const RunCtx& ctx, const Json& sub) const {
+    if (!sub["model"].truthy()) return ctx.model_id_;
+    const std::string id = svc_->models().resolve(py_str(sub["model"]));
+    return id.empty() ? py_str(sub["model"]) : id;
+}
+
+std::unique_ptr<PoolLedger::Share> AgentService::reserve_subagents(RunCtx& ctx, const std::string& model, int want, const Json& first_call) {
+    const auto serial = [] { return std::make_unique<PoolLedger::Share>(); };
+    const auto limits = subagent_limits(ctx.settings_);
+    const auto sep = model.find("::");
+    if (limits.parallel == 1 || want < 2 || sep == std::string::npos) return serial();
+    const auto provider = svc_->models().provider(model.substr(0, sep));
+    if (!provider) return serial();
+    const std::string name = model.substr(sep + 2);
+    const auto most = concurrency_limits(*svc_);
+    if (most.per_user > 0) want = std::min(want, most.per_user);
+    const bool same = model == ctx.model_id_;
+    auto pool = provider->context_pool(name);
+    if (!pool && provider->managed() && !same) {
+        // Another local model: load it first (the notices go to the first card), then its pool is known.
+        app::StreamOptions so;
+        so.user = ctx.user_;
+        so.on_wait = [&](const Json& w) {
+            Json e = w.is_object() ? w : Json::object();
+            if (!e["type"].is_string()) e.set("type", "loading");
+            e.set("parent", first_call["id"]);
+            ctx.send(std::move(e));
+        };
+        if (auto lease = svc_->models().acquire(model, so, ctx.stop_token())) pool = provider->context_pool(name);
+    }
+    const int local = provider->concurrency(name).value_or(most.local);
+    if (pool) {
+        // Beside the group, `local - 1` ordinary requests of others may run: their context stays out of the plan.
+        const std::int64_t others = pool->shared ? std::max(0, local - 1) * pool->per_conversation : 0;
+        if (!pool->shared) want = std::min(want, local);
+        return pools_.reserve(model, *pool, (same ? ctx.used_tokens : 0) + others, limits, want);
+    }
+    if (provider->managed()) return serial();
+    // Ollama, a cloud provider, ...: its own limit decides, and it manages its own memory.
+    SubagentPlan plan;
+    plan.count = std::max(1, std::min({want, limits.most(), provider->concurrency(name).value_or(most.remote)}));
+    return std::make_unique<PoolLedger::Share>(nullptr, std::string(), plan);
+}
+
+bool AgentService::run_delegates(RunCtx& ctx, std::span<const Json> calls, const Specs& tools,
+                                 const std::function<void(const Json& call, CallResult result)>& finish) {
+    // The calls on one model run together; other models follow, so that two local models never take turns in memory.
+    const Json subs = subagents_for(ctx);
+    std::vector<std::pair<std::string, std::vector<std::size_t>>> groups;
+    for (std::size_t i = 0; i < calls.size(); ++i) {
+        const Json& agent = calls[i]["arguments"]["agent"];
+        const std::string wanted(py_strip(py_str(agent.truthy() ? agent : Json(""))));
+        std::string model;   // "" = no such subagent: delegate() says so
+        for (const auto& s : subs.items()) {
+            if (py_str(s["name"]) == wanted) model = subagent_model(ctx, s);
+        }
+        auto it = std::ranges::find_if(groups, [&](const auto& g) { return g.first == model; });
+        if (it == groups.end()) it = groups.insert(groups.end(), {model, {}});
+        it->second.push_back(i);
+    }
+    // The subagents send events at the same time: one at a time leaves the run.
+    struct Serial {
+        RunCtx& c;
+        std::function<bool(app::Event)> inner;
+        std::mutex mu;
+        explicit Serial(RunCtx& run) : c(run), inner(run.emit_raw) {
+            c.emit_raw = [this](app::Event ev) {
+                std::scoped_lock l(mu);
+                return inner(std::move(ev));
+            };
+        }
+        Serial(const Serial&) = delete;
+        Serial& operator=(const Serial&) = delete;
+        ~Serial() { c.emit_raw = std::move(inner); }
+    } serial(ctx);
+
+    std::mutex mu;
+    std::condition_variable cv;
+    std::vector<std::optional<CallResult>> results(calls.size());   // guarded by mu
+    std::size_t sent = 0;
+    // Hands on every result whose turn has come (`finish` runs without mu, on this thread only).
+    const auto flush = [&] {
+        while (sent < calls.size()) {
+            std::optional<CallResult> r;
+            {
+                std::scoped_lock l(mu);
+                r.swap(results[sent]);
+            }
+            if (!r) return;
+            finish(calls[sent++], std::move(*r));
+        }
+    };
+    for (const auto& group : groups) {
+        const std::string& model = group.first;
+        const std::vector<std::size_t>& members = group.second;
+        if (ctx.stopped()) return false;
+        const auto share = reserve_subagents(ctx, model, static_cast<int>(members.size()), calls[members.front()]);
+        const SubagentPlan plan = share->plan();
+        std::size_t next = 0, done = 0;   // guarded by mu
+        const auto work = [&] {
+            for (;;) {
+                std::size_t i = 0;
+                {
+                    std::scoped_lock l(mu);
+                    if (next == members.size() || ctx.stopped()) return;
+                    i = members[next++];
+                }
+                CallResult r;
+                try {
+                    r = run_call(ctx, calls[i], tools, &plan);
+                } catch (const std::exception& e) {
+                    r = {std::string("The subagent failed: ") + e.what(), true, Json()};
+                } catch (...) {
+                    r = {"The subagent failed.", true, Json()};
+                }
+                {
+                    std::scoped_lock l(mu);
+                    results[i] = std::move(r);
+                    ++done;
+                }
+                cv.notify_all();
+            }
+        };
+        std::vector<std::jthread> threads;
+        for (int t = 0; t < plan.count; ++t) threads.emplace_back(work);
+        for (std::size_t seen = 0; seen < members.size() && !ctx.stopped();) {
+            {
+                std::unique_lock l(mu);
+                cv.wait_for(l, std::chrono::milliseconds(200), [&] { return done > seen; });
+                seen = done;
+            }
+            if (!ctx.stopped()) flush();
+        }
+        threads.clear();   // joined before the reserved context is given back
+    }
+    if (ctx.stopped()) return false;
+    flush();
+    return true;
+}
+
+AgentService::CallResult AgentService::delegate(RunCtx& ctx, const Json& call, const Json& args, const SubagentPlan* plan) {
     const Json subs = subagents_for(ctx);
     const std::string wanted(py_strip(py_str(args["agent"].truthy() ? args["agent"] : Json(""))));
     const Json* sub = nullptr;
@@ -2136,12 +2351,12 @@ AgentService::CallResult AgentService::delegate(RunCtx& ctx, const Json& call, c
     const std::string task(py_strip(py_str(args["task"].truthy() ? args["task"] : Json(""))));
     if (sub == nullptr) return {"No subagent named '" + py_str(args["agent"]) + "'. Available: " + (names.empty() ? "none" : names) + ".", true, Json()};
     if (task.empty()) return {"The task for the subagent is empty.", true, Json()};
-    std::string model_id = ctx.model_id_;
-    if ((*sub)["model"].truthy()) {
-        model_id = svc_->models().resolve(py_str((*sub)["model"]));
-        if (model_id.empty()) model_id = py_str((*sub)["model"]);
-    }
+    const std::string model_id = subagent_model(ctx, *sub);
     RunCtx sc;
+    if (plan != nullptr) {
+        sc.token_limit = plan->tokens;
+        sc.shared_context = plan->shared;
+    }
     sc.owner_svc = this;
     sc.emit_raw = ctx.emit_raw;
     sc.guard = ctx.guard;
@@ -2173,6 +2388,7 @@ AgentService::CallResult AgentService::delegate(RunCtx& ctx, const Json& call, c
     sc.policy_ = ctx.policy_;
     sc.run_token = ctx.run_token;
     sc.seen_ids = ctx.seen_ids;
+    sc.shared_mu = ctx.shared_mu;
     Specs tools = build_tools(sc, &(*sub)["tools"]);
     std::erase_if(tools, [](const auto& p) { return p.first == "delegate"; });
     std::string system(py_strip((*sub)["system_prompt"].string_or("")));
@@ -2445,6 +2661,7 @@ Result<NestedResult> AgentService::run_nested(RunCtx& ctx, const NestedRun& spec
     sc.policy_ = detail::policy_from_json(pol);
     sc.run_token = ctx.run_token;
     sc.seen_ids = ctx.seen_ids;
+    sc.shared_mu = ctx.shared_mu;
     chain.push_back(tid);
     sc.chain = std::move(chain);
     Specs tools = build_tools(sc);
@@ -2519,8 +2736,11 @@ public:
         // The call as the model's own calls are taken in (generate's tool_call case): a usable id that is unique in the
         // run (the approval card and the recorder key on it), a name, an arguments object within the size cap.
         const std::string id(call["id"].string_or(""));
-        if (!valid_call_id(id) || c->seen_ids->contains(id)) return {"The tool call has no usable id.", true, Json()};
-        c->seen_ids->insert(id);
+        {
+            std::scoped_lock l(*c->shared_mu);
+            if (!valid_call_id(id) || c->seen_ids->contains(id)) return {"The tool call has no usable id.", true, Json()};
+            c->seen_ids->insert(id);
+        }
         Json args = call["arguments"].is_object() ? call["arguments"] : Json::object();
         if (const std::size_t size = args.dump().size(); size > kMaxArgumentBytes)
             args = Json::object({{"_oversized", static_cast<std::int64_t>(size)}});

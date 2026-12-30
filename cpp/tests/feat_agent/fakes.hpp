@@ -73,7 +73,9 @@ public:
     std::string_view id() const noexcept override { return "fake"; }
     std::string_view kind() const noexcept override { return "custom"; }
     std::string_view label() const noexcept override { return "Fake"; }
-    bool managed() const noexcept override { return false; }
+    std::optional<app::ContextPool> pool;   // set = a local model with this context pool, limit 1; set before a run
+    bool managed() const noexcept override { return pool.has_value(); }
+    std::optional<app::ContextPool> context_pool(std::string_view) const override { return pool; }
     bool multi() const noexcept override { return true; }
     Json detect(std::stop_token) override { return Json::object({{"available", true}, {"detail", ""}}); }
     Result<Json> list_models(std::stop_token) override { return Json::array(); }
@@ -84,7 +86,7 @@ public:
     bool verify_unloaded(std::string_view) override { return true; }
     std::optional<std::int64_t> context_size(std::string_view) const override { return 4096; }
     bool supports_vision(std::string_view) const override { return false; }
-    std::optional<int> concurrency(std::string_view) const override { return 4; }
+    std::optional<int> concurrency(std::string_view) const override { return pool ? 1 : 4; }
     std::set<std::string> request_features(std::string_view) const override { return {"seed", "stop"}; }
     std::optional<std::int64_t> memory_bytes() const override { return std::nullopt; }
     void stream(std::string_view, const app::ChatRequest&, const app::ProviderSink&, std::stop_token) override {}
@@ -105,6 +107,11 @@ public:
         return requests_;
     }
     std::atomic<int> streams{0};
+    // Instead of the script: the turn for a request (called from the generating threads, one at a time).
+    std::function<Turn(const app::ChatRequest&, const app::StreamOptions&)> reply;
+    std::chrono::milliseconds takes{0};                 // how long a stream() call of `reply` lasts
+    std::atomic<int> running{0}, most_running{0};
+    FakeProvider& fake() { return *provider_; }
 
     void add_provider(std::shared_ptr<app::Provider>) override {}
     std::shared_ptr<app::Provider> provider(std::string_view id) const override { return id == "fake" ? provider_ : nullptr; }
@@ -119,20 +126,33 @@ public:
     Result<std::unique_ptr<app::Lease>> acquire(std::string_view, const app::StreamOptions&, std::stop_token) override {
         return fail("unsupported", "no");
     }
-    void stream(std::string_view, const app::ChatRequest& request, const app::StreamOptions&, const app::ProviderSink& sink,
+    void stream(std::string_view, const app::ChatRequest& request, const app::StreamOptions& options, const app::ProviderSink& sink,
                 std::stop_token stop) override {
         ++streams;
         Turn turn;
         {
             std::scoped_lock l(mu_);
             requests_.push_back(request);
-            if (turns_.empty()) {
+            if (reply) {
+                turn = reply(request, options);
+            } else if (turns_.empty()) {
                 turn.events = {text_ev("(no script)"), done_ev()};
             } else {
                 turn = std::move(turns_.front());
                 turns_.pop_front();
             }
         }
+        struct Count {
+            FakeModels& m;
+            explicit Count(FakeModels& f) : m(f) {
+                const int n = ++m.running;
+                for (int seen = m.most_running; n > seen && !m.most_running.compare_exchange_weak(seen, n);) {}
+            }
+            Count(const Count&) = delete;
+            Count& operator=(const Count&) = delete;
+            ~Count() { --m.running; }
+        } count(*this);
+        if (reply) std::this_thread::sleep_for(takes);
         for (const auto& e : turn.events) {
             if (stop.stop_requested()) break;
             if (!sink(e)) return;
