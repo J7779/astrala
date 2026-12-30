@@ -52,6 +52,18 @@ Result<std::vector<IpAddress>> SystemResolver::resolve(std::string_view host, st
     if (name.empty() || name.size() > kMaxHostLength || name.find('\0') != std::string::npos)
         return fail("unresolved", "The host could not be resolved.");
     if (!netsock::startup()) return fail("unresolved", "The host could not be resolved.");
+#if ASTRALA_WINDOWS
+    {   // getaddrinfo refuses the short and hexadecimal IPv4 forms ("127.1", "0x7f.0.0.1") that it accepts elsewhere
+        // Looked up by name: MinGW has no header for it. The export has been in ntdll.dll since Windows Vista.
+        using Parse = LONG(NTAPI*)(const char*, BOOLEAN, const char**, in_addr*);
+        static const auto parse = reinterpret_cast<Parse>(
+            reinterpret_cast<void*>(::GetProcAddress(::GetModuleHandleW(L"ntdll.dll"), "RtlIpv4StringToAddressA")));
+        in_addr v4{};
+        const char* rest = nullptr;
+        if (parse != nullptr && parse(name.c_str(), FALSE, &rest, &v4) == 0 && rest != nullptr && *rest == '\0')
+            return std::vector<IpAddress>{IpAddress::from_v4(ntohl(v4.s_addr))};
+    }
+#endif
     addrinfo hints{};
     hints.ai_family = AF_UNSPEC;
     hints.ai_socktype = SOCK_STREAM;

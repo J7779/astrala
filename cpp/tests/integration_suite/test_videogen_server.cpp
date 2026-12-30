@@ -7,6 +7,7 @@
 // Deliberate differences: astrala.imagegen.tiny_png(64, 32, (9, 9, 9)) is i5::png(64, 32, {9, 9, 9}) (same image,
 // a stored-deflate encoding instead of PIL's).
 #include "i5_util.hpp"
+#include "programs.hpp"
 
 using namespace i5;
 
@@ -46,8 +47,7 @@ ServerMode& sm() {
         // a regular, non-symlink executable named astrala-engine in $ASTRALA_ENGINES_DIR, the first place searched.
         const auto engines = tmp / "engines";
         stdfs::create_directories(engines);
-        const auto cli = engines / "astrala-engine";
-        stdfs::copy_file(tool_path("fake-sd-video"), cli);
+        (void)astrala::testing::copy_program(tool_path("fake-sd-video"), engines / "astrala-engine");
         auto s = std::make_shared<ServerMode>("videogen-iso");
         s->server.env().emplace_back("ASTRALA_ENGINES_DIR", engines.string());
         // The Hugging Face cache is now the app's own <data>/models/hub (platform::hf_hub_dir(), NOPY.md); the Python

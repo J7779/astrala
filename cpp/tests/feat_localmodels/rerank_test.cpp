@@ -13,6 +13,7 @@
 #include "astrala/netclient/client.hpp"
 #include "astrala/netclient/guard.hpp"
 #include "fakes.hpp"
+#include "ps.hpp"
 #include "support.hpp"
 #include "util.hpp"
 #include "test.hpp"
@@ -121,16 +122,8 @@ TEST(rerank_scores_key_guardian_and_gate) {
     REQUIRE(wrong.has_value());
     CHECK_EQ(wrong->status, 401);
     // Loopback only, with the rerank flags and the key file on its command line; a guardian watches it.
-    proc::SpawnOptions o;
-    o.argv = {"/bin/ps", "-axo", "pid=,command="};
-    o.env = proc::Environment::engine();
-    proc::CaptureLimits lim;
-    lim.head_bytes = 16u << 20;
-    auto ps = proc::run_capture(o, lim);
-    REQUIRE(ps.has_value());
-    CHECK(ps->head.find(std::format("--astrala-guardian {} {}", ::getpid(), *pid)) != std::string::npos);
-    CHECK(ps->head.find(std::format("--rerank --host 127.0.0.1 --port {} --api-key-file {}", rig.rr->port(), key.string())) !=
-          std::string::npos);
+    CHECK(astrala::testing::ps_any(std::format("--astrala-guardian {} {}", ::getpid(), *pid)));
+    CHECK(astrala::testing::ps_any(std::format("--rerank --host 127.0.0.1 --port {} --api-key-file {}", rig.rr->port(), key.string())));
     // Another model restarts the child (and passes the gate again).
     const auto m2 = rig.model("r2.gguf");
     REQUIRE(rig.rr->scores(m2, "cat", kDocs, {}).has_value());
@@ -214,7 +207,9 @@ TEST(rerank_child_is_sandboxed) {
     REQUIRE(rig.rr->scores(rig.model("p.gguf", "probe"), "q", kDocs, {}).has_value());
     const auto log = rig.log();
     CHECK(log.find("probe write denied") != std::string::npos);   // the data folder is not writable
+#if !ASTRALA_WINDOWS   // there nothing but an administrator's filter can refuse it (proc/sandbox_windows.cpp, case 2)
     CHECK(log.find("probe net denied") != std::string::npos);     // no outbound network beyond loopback
+#endif
     CHECK(!sfs::exists(rig.root / "data" / "probe.txt"));
 }
 

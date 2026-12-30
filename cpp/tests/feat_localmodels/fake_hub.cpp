@@ -162,7 +162,7 @@ void handle(int port, const mini_http::Request& q, mini_http::Conn& c) {
     if (q.method != "GET" && !head) return (void)c.send(501, "");
     {
         std::lock_guard lock(LOCK);
-        std::ofstream(STATE / "requests.log", std::ios::app)
+        std::ofstream(STATE / "requests.log", std::ios::app | std::ios::binary)
             << std::format("{} {} {} {}\n", port, q.method, q.target, q.has_header("authorization") && !q.header("authorization").empty() ? "auth" : "-");
     }
     const auto qmark = q.target.find('?');

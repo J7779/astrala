@@ -25,10 +25,18 @@
 #include <vector>
 
 #include "kit/kit.hpp"
+#include "x2_sqlite.hpp"
 
 using namespace astrala::kit;
 
 namespace {
+// Folders of the system, refused as working folders.
+#if ASTRALA_WINDOWS
+const std::string kSystemFolder = "C:/Windows", kSystemUpper = "C:/WINDOWS";
+#else
+const std::string kSystemFolder = "/etc", kSystemUpper = "/USR";
+#endif
+
 
 const std::string MODEL = "custom-fake::scripted";
 
@@ -217,7 +225,7 @@ Response mcp(const std::string& base, const std::string& key, std::string_view m
 
 TEST(test_ag2_read_file_other_spellings_refused) {
     auto& L = local();
-    const std::string cfg = stdfs::canonical(L.data / "config.json").string();
+    const std::string cfg = stdfs::canonical(L.data / "config.json").generic_string();
     std::vector<std::string> spellings{cfg};
     if (case_insensitive()) spellings.push_back(replace_all(cfg, "/.test-data/", "/.TEST-DATA/"));
     if (firmlink()) spellings.push_back("/System/Volumes/Data" + cfg);
@@ -231,10 +239,14 @@ TEST(test_ag2_read_file_other_spellings_refused) {
 
 TEST(test_ag6_run_cwd_rules) {
     auto& L = local();
+#if ASTRALA_WINDOWS
+    std::vector<std::string> cwds{"C:/", kSystemFolder};
+#else
     std::vector<std::string> cwds{"/", "/usr"};
+#endif
     if (case_insensitive()) {
-        cwds.push_back("/USR");
-        cwds.push_back(replace_all(stdfs::canonical(L.data).string(), "/.test-data/", "/.TEST-DATA/"));
+        cwds.push_back(kSystemUpper);
+        cwds.push_back(replace_all(stdfs::canonical(L.data).generic_string(), "/.test-data/", "/.TEST-DATA/"));
     }
     for (const auto& cwd : cwds) {
         auto r = L.api->chat(user("hi"), obj({{"model", MODEL}, {"cwd", cwd}, {"temporary", true}}));
@@ -242,17 +254,14 @@ TEST(test_ag6_run_cwd_rules) {
                    std::format("{} {} {}", cwd, r.errors.empty() ? std::string() : r.errors[0], r.text));
     }
     // an agent's own working folder is refused when the agent is saved ...
-    auto refused = L.api->r("POST", "/api/agents", obj({{"name", "EtcAgent"}, {"model", MODEL}, {"cwd", "/etc"}}));
+    auto refused = L.api->r("POST", "/api/agents", obj({{"name", "EtcAgent"}, {"model", MODEL}, {"cwd", kSystemFolder}}));
     ASSERT_MSG(refused.status_code == 400, refused.text);
     // ... and, for an agent stored before that check existed, again at run time
     Json a = L.api->r("POST", "/api/agents", obj({{"name", "EtcAgent"}, {"model", MODEL}})).json();
     const std::string id = a["id"].str();
     REQUIRE(!id.empty() && id.find('\'') == std::string::npos);
-    // the stored record, as an older build left it (macOS's sqlite3 instead of Python's sqlite3 module)
-    auto db = run_command({"/usr/bin/sqlite3", "-cmd", ".timeout 10000", (L.data / "astrala.db").string(),
-                           std::format("UPDATE agents SET data=json_set(data, '$.cwd', '/etc') WHERE id='{}';", id)},
-                          harness_env({}));
-    ASSERT_MSG(db.returncode == 0, db.output);
+    // the stored record, as an older build left it
+    x2::Db(L.data / "astrala.db").exec("UPDATE agents SET data=json_set(data, '$.cwd', ?) WHERE id=?", {kSystemFolder, id});
     auto r = L.api->chat(user("hi"), obj({{"agent_id", id}, {"model", MODEL}, {"temporary", true}}));
     ASSERT_MSG(!r.errors.empty() && has(r.errors[0], "working folder cannot be used"),
                std::format("{} {}", r.errors.empty() ? std::string() : r.errors[0], r.text));
@@ -399,7 +408,7 @@ TEST(test_ag4_import_over_http) {
     auto r = api.r("POST", "/api/agents/import",
                    obj({{"astrala_agent", 1},
                         {"agent", obj({{"name", "Imported helper"}, {"instructions", "x"}, {"permission_mode", "auto"},
-                                       {"visibility", "org"}, {"cwd", "/etc"}, {"host_tools", arr({"run_command"})},
+                                       {"visibility", "org"}, {"cwd", kSystemFolder}, {"host_tools", arr({"run_command"})},
                                        {"tools", arr({"astrala_chat_list", "astrala_chat_read", "astrala_agent_delete", "web_search"})},
                                        {"knowledge", arr({obj({{"name", "k"},
                                                                {"sources", arr({obj({{"kind", "file"},

@@ -3,6 +3,8 @@
 // scratch helpers.
 #pragma once
 
+#include "programs.hpp"
+
 #include <sys/stat.h>
 
 #include <filesystem>

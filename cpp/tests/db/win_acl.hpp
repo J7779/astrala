@@ -1,7 +1,8 @@
 // Windows only, for tests: the Windows form of the POSIX mode checks (0600 / 0700 = a protected DACL that grants
 // access to the current user and SYSTEM only). Used by the db, crypto, actions and buildtools tests.
 //
-//   owner_only(p)          true if p's DACL is protected and every entry allows only the user or SYSTEM
+//   owner_only(p)          true if p's DACL is protected and every entry allows only the user or SYSTEM; with
+//                          `inherited` it may come from the folder
 //   set_dacl(p, sddl)      replaces p's DACL ("{me}" in the SDDL stands for the current user's SID); the chmod step
 //   current_user_sid()     the token user's SID as a string ("S-1-5-21-...")
 //   under_wine()           true when running under Wine (which stores ACLs but does not enforce them)
@@ -47,7 +48,7 @@ inline bool under_wine() {
     return ntdll != nullptr && ::GetProcAddress(ntdll, "wine_get_version") != nullptr;
 }
 
-inline bool owner_only(const std::filesystem::path& p) {
+inline bool owner_only(const std::filesystem::path& p, bool inherited = false) {
     PACL dacl = nullptr;
     PSECURITY_DESCRIPTOR sd = nullptr;
     if (::GetNamedSecurityInfoW(p.c_str(), SE_FILE_OBJECT, DACL_SECURITY_INFORMATION, nullptr, nullptr, &dacl,
@@ -57,7 +58,7 @@ inline bool owner_only(const std::filesystem::path& p) {
     SECURITY_DESCRIPTOR_CONTROL control = 0;
     DWORD revision = 0;
     if (dacl == nullptr || !::GetSecurityDescriptorControl(sd, &control, &revision)) return false;
-    if ((control & SE_DACL_PROTECTED) == 0) {
+    if (!inherited && (control & SE_DACL_PROTECTED) == 0) {
         // Wine stores the entries of a protected DACL but drops the protected flag (D:P(...) reads back as D:(...)),
         // so under Wine only the entries are checked; on Windows the flag is required.
         if (!under_wine()) return false;

@@ -1114,10 +1114,14 @@ Result<app::ToolResult> run_builtin(std::string_view name, const Json& args, con
     if (t == nullptr) return tool_error("KeyError", std::string(name));
     auto checked = check_arguments(t->schema["function"]["parameters"], args);
     if (!checked) return tool_error("ValueError", checked.error().message, "invalid");
-    auto r = t->run(*checked, env);
-    if (!r) return r;
-    r->text = clip(r->text);
-    return r;
+    try {
+        auto r = t->run(*checked, env);
+        if (!r) return r;
+        r->text = clip(r->text);
+        return r;
+    } catch (const fs::filesystem_error& e) {   // a path this system cannot express (Windows: text that is not UTF-8)
+        return tool_error("OSError", e.code().message());
+    }
 }
 
 Result<Json> undo_checkpoint(db::Database& db, std::int64_t checkpoint_id, bool force,

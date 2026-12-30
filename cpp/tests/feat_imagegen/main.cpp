@@ -9,6 +9,7 @@
 #include "http/testenv.hpp"
 #include "astrala/app/feature.hpp"
 #include "astrala/base/fs.hpp"
+#include "programs.hpp"
 #include "test.hpp"
 
 astrala::app::FeatureSet astrala_features_imagegen();
@@ -33,10 +34,10 @@ struct Environment {
         // platform::engine_command("sd-cli") finds the fake as ASTRALA_ENGINES_DIR/astrala-engine (a copy: links are refused);
         // it is run as `astrala-engine sd-cli ...` and ignores the tool name, as it parses options by flag.
         (void)astrala::fs::create_directories(base / "engine-bin", 0700);
-        stdfs::copy_file(ASTRALA_IG_FAKE_SDCLI, base / "engine-bin" / "astrala-engine", stdfs::copy_options::overwrite_existing, ec);
-        test_chmod(base / "engine-bin" / "astrala-engine", 0700);
+        (void)astrala::testing::copy_program(ASTRALA_IG_FAKE_SDCLI, base / "engine-bin" / "astrala-engine");
         ::setenv("ASTRALA_ENGINES_DIR", (base / "engine-bin").string().c_str(), 1);
         ::unsetenv("ASTRALA_CONTAINER");
+        ::setenv("ASTRALA_TEST_AVAILABLE_GB", "16", 1);   // the fake engine needs almost none (proc/memguard.cpp)
     }
 };
 const Environment g_env;

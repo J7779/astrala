@@ -158,7 +158,7 @@ void section_install_and_remove(int width, std::string_view scheme) {
     CHECK_EQ(b.inner_text(".lic-sec .lic-chip"), std::string("Trial"));
     CHECK(b.wait_js("(document.querySelector('#lic-global')?.innerText || '').includes('Trial: 14 days left.')", 5s));   // the admin banner
     CHECK_EQ(b.inner_text(".lic-sec .lic-code").size(), std::size_t{64});
-    CHECK_EQ(b.count_role("button", "Copy the machine code", false, ".lic-sec"), 1);
+    CHECK(uikit::count_is([&] { return b.count_role("button", "Copy the machine code", false, ".lic-sec"); }, 1));
     // a bad licence: plain-language error
     CHECK(b.fill(".lic-sec .lic-paste", "ASTRALA-LICENSE-1.nope.nope"));
     CHECK(b.click_role("button", "Install", false, ".lic-sec"));
@@ -184,7 +184,7 @@ void section_install_and_remove(int width, std::string_view scheme) {
     CHECK(b.click_js("(() => { const d = [...document.querySelectorAll('dialog[open], .dialog, [role=dialog]')].pop();"
                      " return d && [...d.querySelectorAll('button')].find((x) => x.innerText.trim() === 'Remove'); })()"));
     CHECK(b.wait_js("[...document.querySelectorAll('.lic-sec .lic-chip')].some((e) => e.innerText.trim() === 'Trial')"));
-    CHECK_EQ(b.count(".lic-sec .lic-details"), 0);
+    CHECK(uikit::count_is([&] { return b.count(".lic-sec .lic-details"); }, 0));
     CHECK(no_horizontal_overflow(b));
     const auto errors = b.errors();
     std::vector<std::string> unexpected;
@@ -209,8 +209,8 @@ TEST(ui_license_test_source_build_says_not_enforced) {
     REQUIRE(b.ok());
     open_section(b, l.srv.base(), 1280, "light", false);
     CHECK(b.inner_text(".lic-sec").contains("Licensing is not enforced in this build."));
-    CHECK_EQ(b.count(".lic-sec .lic-install"), 0);
-    CHECK_EQ(b.count(".lic-sec .lic-chip"), 0);
+    CHECK(uikit::count_is([&] { return b.count(".lic-sec .lic-install"); }, 0));
+    CHECK(uikit::count_is([&] { return b.count(".lic-sec .lic-chip"); }, 0));
     CHECK(report(b.errors()));
 }
 #endif

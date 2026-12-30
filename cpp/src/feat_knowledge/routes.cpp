@@ -10,6 +10,7 @@
 #include <format>
 
 #include "astrala/app/errors.hpp"
+#include "astrala/base/pathsep.hpp"
 #include "astrala/app/policy.hpp"
 #include "astrala/base/ids.hpp"
 #include "astrala/base/text.hpp"
@@ -137,7 +138,7 @@ std::expected<std::optional<std::pair<Json, Json>>, HttpError> kb_by_id(const En
 }
 
 std::string basename_of(std::string_view s) {
-    const auto p = s.rfind('/');
+    const auto p = astrala::text::last_separator(s);
     return std::string(p == std::string_view::npos ? s : s.substr(p + 1));
 }
 

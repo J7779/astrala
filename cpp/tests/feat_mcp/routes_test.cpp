@@ -10,6 +10,7 @@
 #include "astrala/proc/line_reader.hpp"
 #include "mcp_support.hpp"
 #include "support.hpp"
+#include "first_cleanup.hpp"
 #include "test.hpp"
 #ifdef ASTRALA_HAVE_AUTH
 #include "astrala/feat_auth/auth.hpp"
@@ -240,6 +241,7 @@ public:
         app_ = std::move(*created);
         REQUIRE(app_->listen().has_value());
         app_->startup();
+        astrala::testing::wait_first_cleanup(*app_);
         core_ = std::dynamic_pointer_cast<feat_auth::AuthCore>(app_->services().find<app::AuthService>());
         REQUIRE(core_ != nullptr);
     }

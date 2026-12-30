@@ -9,6 +9,7 @@
 // ASTRALA_CONF_X2_IN_PROCESS. Without it those parts are skipped with that reason (never passed).
 #include <algorithm>
 #include <cstdlib>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <string>
@@ -267,12 +268,19 @@ TEST(test_solution_import_replace_is_vetted) {
     Json a = s.builder_b->r("GET", "/api/agents/" + own["id"].str()).json();
     CHECK_EQ(a["instructions"], Json("x"));   // the import itself worked
     CHECK(a["cwd"] == Json("") && !a["host_tools"].truthy() && a["owner_id"] == Json(s.builder_b->id) && a["permission_mode"] == Json("ask"));
+#if ASTRALA_WINDOWS
+    const std::string dir = std::filesystem::temp_directory_path().generic_string();
+#else
+    const std::string dir = "/tmp";
+#endif
     // an administrator may keep a working directory (as with saving an agent); a builder replacing afterwards keeps
     // what the administrator set and cannot change it
-    CHECK_EQ(s.admin->r("PUT", "/api/agents/" + own["id"].str(), merged(a, obj({{"cwd", "/tmp"}}))).status_code, 200);
+    CHECK_EQ(s.admin->r("PUT", "/api/agents/" + own["id"].str(), merged(a, obj({{"cwd", dir}}))).status_code, 200);
+    const Json stored = s.builder_b->r("GET", "/api/agents/" + own["id"].str()).json()["cwd"];
+    CHECK(std::filesystem::path(stored.str()) == std::filesystem::path(dir));
     r = s.builder_b->r("POST", "/api/studiotest/solutions/import", obj({{"solution", solution()}, {"on_conflict", "replace"}, {"target_id", own["id"]}}));
     ASSERT_MSG(r.status_code == 200, r.text);
-    CHECK_EQ(s.builder_b->r("GET", "/api/agents/" + own["id"].str()).json()["cwd"], Json("/tmp"));
+    CHECK_EQ(s.builder_b->r("GET", "/api/agents/" + own["id"].str()).json()["cwd"], stored);
 }
 
 TEST(test_solution_import_custom_tools_need_the_right_to_author_code) {

@@ -55,6 +55,19 @@ double N(const Schedule& s, double after, std::string_view tz = "UTC", std::opti
     return r && *r ? **r : -1.0;
 }
 
+// Morocco gave up summer time in September 2026 (the fixtures were made with those rules): a system whose time zone
+// data is older gives other answers for it, and those cases say nothing about this code.
+bool zone_data_too_old(std::string_view tz) {
+    if (tz != "Africa/Casablanca" && tz != "Africa/El_Aaiun") return false;
+    auto z = load_zone(tz);
+    static const bool old = [&] {
+        const bool is = z && (*z)->offset_at_utc(1'798'761'600) != 0;   // 2027-01-01
+        if (is) std::fprintf(stderr, "  this system's time zone data is from before September 2026: Morocco is not compared\n");
+        return is;
+    }();
+    return old;
+}
+
 Json load_fixtures() {
     std::ifstream in(std::string(ASTRALA_RUNS_FIXTURES) + "/schedules.json", std::ios::binary);
     std::stringstream ss;
@@ -232,6 +245,7 @@ TEST(next_run_matches_python_in_many_zones_and_dst_edges) {
     REQUIRE(fx["next"].size() >= 5000);
     std::size_t mismatches = 0;
     for (const auto& c : fx["next"].items()) {
+        if (zone_data_too_old(c["tz"].str())) continue;
         auto s = parse_schedule(c["text"].str());
         REQUIRE(s.has_value());
         auto r = next_run(*s, c["after"].double_or(0), c["tz"].str());
@@ -259,6 +273,7 @@ TEST(interval_and_decide_match_python) {
         CHECK_EQ(N(*s, c["after"].double_or(0)), c["next_free"].double_or(-2));
     }
     for (const auto& c : fx["decide"].items()) {
+        if (zone_data_too_old(c["tz"].str())) continue;
         auto s = parse_schedule(c["text"].str());
         REQUIRE(s.has_value());
         std::optional<double> due;
@@ -325,7 +340,11 @@ TEST(schedule_parser_mutation_loop) {
 }
 
 TEST(tzif_reader_hostile_and_mutation) {
+#if ASTRALA_WINDOWS
+    std::ifstream in(std::filesystem::path(ASTRALA_BUILD_DIR) / "resources/zoneinfo/America/New_York", std::ios::binary);
+#else
     std::ifstream in("/usr/share/zoneinfo/America/New_York", std::ios::binary);
+#endif
     std::stringstream ss;
     ss << in.rdbuf();
     const std::string good = ss.str();

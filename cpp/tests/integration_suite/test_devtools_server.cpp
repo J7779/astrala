@@ -7,6 +7,11 @@
 using namespace i2;
 
 namespace {
+#if ASTRALA_WINDOWS
+const std::string kGitPath = getenv_str("PATH").value_or("");
+#else
+const std::string kGitPath = "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin";
+#endif
 
 struct Route {
     std::string method, path;
@@ -52,7 +57,7 @@ World& W() {
         w->sm->start();
         const auto repo = run_dir("devtools-int-" + random_hex(4));
         const std::vector<std::pair<std::string, std::string>> env{
-            {"PATH", "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin"}, {"HOME", repo.string()}, {"GIT_CONFIG_NOSYSTEM", "1"}};
+            {"PATH", kGitPath}, {"HOME", repo.string()}, {"GIT_CONFIG_NOSYSTEM", "1"}};
         auto g = [&](std::vector<std::string> args) {
             std::vector<std::string> argv{"git", "-c", "core.hooksPath=/dev/null"};
             argv.insert(argv.end(), args.begin(), args.end());

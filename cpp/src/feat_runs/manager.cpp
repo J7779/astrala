@@ -1034,7 +1034,9 @@ Json RunManager::purge(double days, double t, std::int64_t keep_per_user) {
         (void)svc_.db().execute("DELETE FROM runs_events WHERE run_id IN (" + marks + ")", params);
         (void)svc_.db().execute("DELETE FROM runs_runs WHERE id IN (" + marks + ")", params);
     }
-    (void)svc_.db().execute("DELETE FROM runs_batches WHERE id NOT IN (SELECT DISTINCT batch_id FROM runs_runs WHERE batch_id IS NOT NULL)");
+    // Batches whose runs are gone. Not one from the last hour: its runs may be about to be added.
+    (void)svc_.db().execute("DELETE FROM runs_batches WHERE created < ? AND id NOT IN (SELECT DISTINCT batch_id FROM runs_runs WHERE batch_id IS NOT NULL)",
+                            {db::Value(t - 3600)});
     return Json::object({{"runs", static_cast<std::int64_t>(old.size())}});
 }
 

@@ -90,7 +90,7 @@ TEST(ui_flows_test_build_save_reload_and_run_a_flow) {
     (void)b.eval(std::format("{}?.blur()", control_js(".fl-side", "Message")));
     b.wait_ms(600);   // debounced validation
     CHECK(trim(b.inner_text(".fl-bar .chip")).ends_with("Valid"));
-    CHECK_EQ(b.count(".fl-edges path"), 2);
+    CHECK(uikit::count_is([&] { return b.count(".fl-edges path"); }, 2));
 
     // drag a node, undo it; move with the keyboard
     if (b.visible("[aria-label=\"Close the test panel\"]")) CHECK(b.click("[aria-label=\"Close the test panel\"]"));   // the docked panel narrows the canvas

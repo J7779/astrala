@@ -15,8 +15,13 @@
 set(ASTRALA_ENGINE_GPU "cpu" CACHE STRING "GPU backend of astrala-engine on Linux: cpu, vulkan or cuda")
 set_property(CACHE ASTRALA_ENGINE_GPU PROPERTY STRINGS cpu vulkan cuda)
 
+set(_eng_bash /bin/bash)
+if(CMAKE_HOST_WIN32)   # MSYS2's bash, whose folder is on the PATH there; Windows starts programs by their Windows path
+  find_program(ASTRALA_BASH bash REQUIRED)
+  set(_eng_bash "${ASTRALA_BASH}")
+endif()
 add_custom_target(engine_sources_verified
-  COMMAND /bin/bash "${_eng_repo}/engines/build.sh" verify
+  COMMAND "${_eng_bash}" "${_eng_repo}/engines/build.sh" verify
   COMMENT "engine: verifying engines/src against the pinned commits"
   VERBATIM)
 

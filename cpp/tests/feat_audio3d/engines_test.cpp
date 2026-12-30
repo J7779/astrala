@@ -12,6 +12,7 @@
 #include <random>
 
 #include "a3support.hpp"
+#include "programs.hpp"
 #include "astrala/feat_audio3d/engines.hpp"
 
 namespace {
@@ -33,15 +34,8 @@ stdfs::path fake_dir() {
         const stdfs::path d = stdfs::weakly_canonical(ASTRALA_APP_SCRATCH) / "fake-engines";
         std::error_code ec;
         stdfs::create_directories(d, ec);
-        for (const char* n : {"ace-lm", "ace-synth", "whisper-cli"}) {
-            // A fresh file, not an overwrite in place: macOS kills (SIGKILL) a program whose signed file was rewritten
-            // under the kernel's cached signature (a rebuilt fake copied over the copy of an earlier run).
-            stdfs::remove(d / exe(n), ec);
-            stdfs::copy_file(ASTRALA_A3_FAKE_ENGINE, d / exe(n), stdfs::copy_options::overwrite_existing, ec);
-#if !ASTRALA_WINDOWS
-            ::chmod((d / n).c_str(), 0700);
-#endif
-        }
+        for (const char* n : {"ace-lm", "ace-synth", "whisper-cli"})
+            (void)astrala::testing::copy_program(ASTRALA_A3_FAKE_ENGINE, d / n);
         return d;
     }();
     return dir;

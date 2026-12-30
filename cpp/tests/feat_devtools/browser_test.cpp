@@ -188,7 +188,7 @@ TEST(browser_broker_fetches_public_pages_into_the_helper_folder_only) {
     REQUIRE(r.has_value());
     CHECK_EQ((*r)["status"].int_or(0), 200);
     const std::string body_path = (*r)["body_path"].str();
-    CHECK(body_path.starts_with(temp.string() + "/"));
+    CHECK(body_path.starts_with((temp / "").string()));
     CHECK_EQ(slurp(body_path), "hello");
     // Guarded: only harmless response headers go back.
     CHECK_EQ((*r)["headers"]["content-type"].str(), "text/html");

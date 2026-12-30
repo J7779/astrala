@@ -42,7 +42,7 @@ TEST(exec4_driver_name_with_equals_sign) {
     const auto mark = repo.parent_path() / std::format("MARK_eq_{}", repo.filename().string());
     write(repo / ".gitattributes", "*.txt filter=a=b diff=c=d merge=e=f\n");
     std::string cfg = slurp(repo / ".git/config");
-    const std::string m = mark.string();
+    const std::string m = mark.generic_string();
     cfg += std::format("[filter \"a=b\"]\n\tclean = \"touch {0}; cat\"\n\tsmudge = \"touch {0}; cat\"\n\tprocess = \"touch {0}; cat\"\n"
                        "[diff \"c=d\"]\n\ttextconv = \"touch {0}; cat\"\n\tcommand = \"touch {0}; true\"\n"
                        "[merge \"e=f\"]\n\tdriver = \"touch {0}; true\"\n[filter \"with space.and.dots\"]\n\tclean = \"touch {0}; cat\"\n",
@@ -83,7 +83,7 @@ TEST(exec4_nested_repository_config_never_runs) {
     plain_git(inner, {"add", "x.txt"});
     plain_git(inner, {"commit", "-qm", "c"});
     write(inner / ".gitattributes", "*.txt filter=inner\n");
-    plain_git(inner, {"config", "filter.inner.clean", std::format("touch {}; cat", mark.string())});
+    plain_git(inner, {"config", "filter.inner.clean", std::format("touch {}; cat", mark.generic_string())});
     plain_git(repo, {"add", "vendor"});
     plain_git(repo, {"commit", "-qm", "gitlink"});
     write(inner / "x.txt", "two\n");

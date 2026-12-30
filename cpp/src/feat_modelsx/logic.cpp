@@ -416,6 +416,9 @@ Result<Json> clean_settings(const Json& patch, const Json& current) {
 
 std::vector<stdfs::path> gguf_parts(std::string_view path) {
     if (path.empty()) return {};
+#if ASTRALA_WINDOWS
+    if (!text::is_valid_utf8(path)) return {};   // file names are UTF-16 there: fs::path throws, no file has the name
+#endif
     const stdfs::path p = expanduser(path);
     const std::string name = p.filename().string();
     const auto m = split_re(name);

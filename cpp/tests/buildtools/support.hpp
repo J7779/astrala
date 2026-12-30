@@ -32,7 +32,13 @@ namespace astrala::buildtools::test_support {
 namespace stdfs = std::filesystem;
 
 inline stdfs::path repo() { return stdfs::weakly_canonical(ASTRALA_REPO_ROOT); }
-inline stdfs::path tool(std::string_view name) { return stdfs::path(ASTRALA_TOOLS_BIN) / name; }
+inline stdfs::path tool(std::string_view name) {
+#if ASTRALA_WINDOWS
+    return stdfs::path(ASTRALA_TOOLS_BIN) / (std::string(name) + ".exe");
+#else
+    return stdfs::path(ASTRALA_TOOLS_BIN) / name;
+#endif
+}
 
 // A fresh folder two levels deep under .test-data/np07/<build>/ (inside the repository).
 inline stdfs::path scratch(std::string_view name) {
@@ -47,8 +53,13 @@ inline stdfs::path scratch(std::string_view name) {
 class OutsideDir {
 public:
     explicit OutsideDir(std::string_view name) {
+#if ASTRALA_WINDOWS
+        const stdfs::path base = stdfs::temp_directory_path();
+#else
         const char* t = std::getenv("TMPDIR");
-        path_ = stdfs::path(t != nullptr && t[0] == '/' ? t : "/tmp") / std::format("astrala-np07-{}-{}", name, ::getpid());
+        const stdfs::path base = t != nullptr && t[0] == '/' ? t : "/tmp";
+#endif
+        path_ = base / std::format("astrala-np07-{}-{}", name, ::getpid());
         std::error_code ec;
         stdfs::remove_all(path_, ec);
         stdfs::create_directories(path_, ec);

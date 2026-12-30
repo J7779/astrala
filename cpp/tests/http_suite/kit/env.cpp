@@ -257,7 +257,7 @@ CommandResult run_command(const std::vector<std::string>& argv, const std::vecto
     require_scratch_data(argv, env);
     proc::SpawnOptions o;
     o.argv = argv;
-    o.lookup = argv[0].find('/') == std::string::npos ? proc::Lookup::path_lookup : proc::Lookup::absolute_only;
+    o.lookup = stdfs::path(argv[0]).has_parent_path() ? proc::Lookup::absolute_only : proc::Lookup::path_lookup;
     for (const auto& [k, v] : env) o.env.set(k, v);
     o.cwd = cwd;
     proc::CaptureLimits lim;
@@ -383,15 +383,44 @@ namespace astrala::kit {
 SplitResult run_command_split(const std::vector<std::string>& argv, const std::vector<std::pair<std::string, std::string>>& env,
                               const stdfs::path& cwd, std::string_view input, std::chrono::milliseconds timeout) {
     if (argv.empty()) throw std::runtime_error("run_command_split: empty argv");
+    const auto err_file = tmp_path() / std::format("stderr-{}.txt", random_hex(6));
+#if ASTRALA_WINDOWS
+    // Each stream has a scratch file of its own; no shell is involved.
+    require_scratch_data(argv, env);
+    const auto in_file = tmp_path() / std::format("stdin-{}.txt", random_hex(6));
+    const auto out_file = tmp_path() / std::format("stdout-{}.txt", random_hex(6));
+    std::ofstream(in_file, std::ios::binary) << input;
+    proc::SpawnOptions o;
+    o.argv = argv;
+    o.lookup = stdfs::path(argv[0]).is_absolute() ? proc::Lookup::absolute_only : proc::Lookup::path_lookup;
+    for (const auto& [k, v] : env) o.env.set(k, v);
+    o.cwd = cwd;
+    o.in = proc::Stdio::file(in_file);
+    o.out = proc::Stdio::file(out_file);
+    o.err = proc::Stdio::file(err_file);
+    SplitResult out;
+    {
+        auto p = proc::Process::spawn(o);
+        if (!p) throw std::runtime_error(std::format("run_command_split {}: {}", argv[0], p.error().message));
+        auto st = p->wait_for(timeout);
+        out.timed_out = !st.has_value();
+        out.returncode = (st ? *st : p->stop()).returncode();
+    }
+    out.out = path_exists(out_file) ? read_file(out_file) : std::string();
+    out.err = path_exists(err_file) ? read_file(err_file) : std::string();
+    std::error_code rm;
+    stdfs::remove(in_file, rm);
+    stdfs::remove(out_file, rm);
+#else
     // run_capture merges the two streams, so stderr goes to a scratch file: /bin/sh only redirects and execs the
     // program; every argument stays a separate argv entry ("$0" "$@"), nothing is parsed by the shell.
-    const auto err_file = tmp_path() / std::format("stderr-{}.txt", random_hex(6));
     std::vector<std::string> sh{"/bin/sh", "-c", "f=\"$ASTRALA_KIT_STDERR\"; unset ASTRALA_KIT_STDERR; exec \"$0\" \"$@\" 2>\"$f\""};
     sh.insert(sh.end(), argv.begin(), argv.end());
     auto e = env;
     env_set(e, "ASTRALA_KIT_STDERR", err_file.string());
     auto r = run_command(sh, e, cwd, input, timeout);
     SplitResult out{r.returncode, std::move(r.output), path_exists(err_file) ? read_file(err_file) : std::string(), r.timed_out};
+#endif
     std::error_code ec;
     stdfs::remove(err_file, ec);
     return out;
@@ -403,7 +432,7 @@ namespace astrala::kit {
 void require_scratch_data(const std::vector<std::string>& argv, const std::vector<std::pair<std::string, std::string>>& env) {
     if (argv.empty()) return;
     const std::string bin = server_bin();
-    const bool is_server = stdfs::path(argv[0]).filename() == "astrala-server" || (!bin.empty() && argv[0] == bin);
+    const bool is_server = stdfs::path(argv[0]).stem() == "astrala-server" || (!bin.empty() && argv[0] == bin);
     if (!is_server) return;
     for (const auto& [k, v] : env) {
         if (k != "ASTRALA_DATA") continue;

@@ -15,6 +15,7 @@
 #include "astrala/app/services.hpp"
 #include "astrala/feat_devtools/gitops.hpp"
 #include "astrala/proc/process.hpp"
+#include "first_cleanup.hpp"
 #include "test.hpp"
 
 const astrala::app::Feature& astrala_feature_devtools();
@@ -40,7 +41,7 @@ stdfs::path base() {
 bool inside_scratch(const stdfs::path& p) {
     std::error_code ec;
     const auto c = stdfs::weakly_canonical(p, ec);
-    const std::string s = c.string(), b = base().string();
+    const std::string s = c.generic_string(), b = base().generic_string();
     return !ec && (s == b || s.starts_with(b + "/"));
 }
 
@@ -215,6 +216,7 @@ DevApp::DevApp(Options options) {
     }
     if (app_) {
         app_->startup();
+        astrala::testing::wait_first_cleanup(*app_);
         error_.clear();
         for (const auto& [n, e] : app_->feature_report().errors) std::fprintf(stderr, "feature %s failed: %s\n", n.c_str(), e.c_str());
     }

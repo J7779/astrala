@@ -1,5 +1,6 @@
 // Heavy-job gate and file locks. Ported: tests/unit/test_gpu_jobs.py (one at a time in arrival order; released
 // when a job fails), tools/gpu_lock.py behaviour (cross-process flock, owner text).
+#include <atomic>
 #include <fstream>
 #include <mutex>
 #include <sstream>
@@ -14,7 +15,8 @@ TEST(heavy_jobs_run_one_at_a_time_in_arrival_order) {
     HeavyGate gate;
     std::mutex mu;
     std::vector<std::string> order;
-    const auto job = [&](std::string name, std::chrono::milliseconds hold) {
+    std::atomic<bool> release{false};   // a holds the gate until both others wait
+    const auto job = [&](std::string name) {
         auto lease = gate.acquire("image", name);
         if (!lease) return;
         {
@@ -26,18 +28,22 @@ TEST(heavy_jobs_run_one_at_a_time_in_arrival_order) {
             std::lock_guard l(mu);
             order.push_back("bad status");
         }
-        std::this_thread::sleep_for(hold);
+        while (name == "a" && !release) std::this_thread::sleep_for(1ms);
         std::lock_guard l(mu);
         order.push_back("end " + name);
     };
     {
-        std::jthread a(job, "a", 150ms);
-        std::this_thread::sleep_for(30ms);
-        std::jthread b(job, "b", 10ms);
-        std::this_thread::sleep_for(30ms);
-        std::jthread c(job, "c", 10ms);
-        std::this_thread::sleep_for(30ms);
+        const auto until = [&](auto ready) {
+            for (int i = 0; i < 10000 && !ready(gate.status()); ++i) std::this_thread::sleep_for(1ms);
+        };
+        std::jthread a(job, "a");
+        until([](const auto& st) { return st.busy; });
+        std::jthread b(job, "b");
+        until([](const auto& st) { return st.waiting == 1; });
+        std::jthread c(job, "c");
+        until([](const auto& st) { return st.waiting == 2; });
         CHECK_EQ(gate.status().waiting, std::size_t{2});
+        release = true;
     }
     const std::vector<std::string> want = {"start a", "end a", "start b", "end b", "start c", "end c"};
     CHECK(order == want);

@@ -315,11 +315,11 @@ TEST(key_file_rules) {
     write_file(keyf, std::string(kKey) + "\n");
     set_test_mode(keyf, fs::perms::owner_read | fs::perms::owner_write | fs::perms::group_read | fs::perms::others_read);
     clitools::Env e;
-    e.set("HOME", home.string());
+    e.set("HOME", home.string()).set("USERPROFILE", home.string());   // "~" on Windows
     e.set("ASTRALA_URL", std::format("http://127.0.0.1:{}", kDeadPort));
     Ran r = run_cli_inprocess({"status"}, e);
     CHECK_EQ(r.code, 2);
-    CHECK(r.err.find("can be read by other users. Run: chmod 600 " + keyf.string()) != std::string::npos);
+    CHECK(r.err.find("can be read by other users. Run: chmod 600 " + home.string() + "/.config/astrala/api_key") != std::string::npos);
     no_key_leak(r);
     set_test_mode(keyf, fs::perms::owner_read | fs::perms::owner_write);
     r = run_cli_inprocess({"status"}, e);   // the key is read; nothing listens
@@ -366,6 +366,10 @@ TEST(key_file_rules) {
 }
 
 TEST(sigint_cancels_the_run_on_the_server) {
+#if ASTRALA_WINDOWS
+    std::fputs("  SKIPPED: Windows has no SIGINT to send to another program (Ctrl-C comes from its console)\n", stderr);
+    return;
+#endif
     std::atomic<bool> streaming{false};
     RunFake fake;
     fake.events = [&](const RawRequest&, RawConn& c) {

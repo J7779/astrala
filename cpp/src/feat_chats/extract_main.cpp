@@ -121,9 +121,7 @@ std::optional<std::string> read_input(const char* path) {
 }
 #endif
 
-}   // namespace
-
-int main(int argc, char** argv) {
+int run(int argc, char** argv) {
 #if ASTRALA_WINDOWS
     (void)argc;
     (void)argv;
@@ -175,4 +173,17 @@ int main(int argc, char** argv) {
         }
     }
     return write_all(1, out.dump()) ? 0 : 74;
+}
+
+}   // namespace
+
+int main(int argc, char** argv) {
+    const int code = run(argc, argv);
+#if ASTRALA_WINDOWS
+    // The answer is written and nothing else is kept: end here. An ordinary exit runs the shutdown code of every
+    // library loaded for PDFs and pictures while their threads are ended wherever they are, and now and then one of
+    // them waits for good; the server would then call a document it has already been given unreadable.
+    (void)::TerminateProcess(::GetCurrentProcess(), static_cast<UINT>(code));
+#endif
+    return code;
 }

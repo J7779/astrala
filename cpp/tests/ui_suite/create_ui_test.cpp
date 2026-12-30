@@ -90,6 +90,8 @@ std::string option_value(Browser& b, std::string_view css) {
 }
 
 void confirm_delete(Browser& b) {
+    // the question opens over the picture's own dialog, whose Delete button must not be pressed a second time
+    CHECK(b.wait_js("(() => { const d = [...document.querySelectorAll('.dialog')].pop(); return d && !d.classList.contains('create-dialog'); })()", 10s));
     CHECK(b.click_js("(() => { const d = [...document.querySelectorAll('.dialog')].pop(); return d && [...d.querySelectorAll('button')].find((x) => x.innerText.includes('Delete')); })()"));
 }
 
@@ -106,7 +108,7 @@ void generate_view_reuse_delete(int width, std::string_view scheme) {
     CHECK(b.wait_visible("#page-create .create-job", 8s));
     (void)b.screenshot(shot(std::format("create-progress-{}-{}.png", width, scheme)));
     CHECK(b.wait_js("document.querySelectorAll('#page-create .create-tile').length >= 2", 30s));
-    CHECK_EQ(b.count("#page-create .create-tile"), 2);
+    CHECK(uikit::count_is([&] { return b.count("#page-create .create-tile"); }, 2));
     CHECK(trim(b.inner_text("#page-create .create-gal-head")).ends_with("2"));
     (void)b.screenshot(shot(std::format("create-gallery-{}-{}.png", width, scheme)));
     CHECK(b.click("#page-create .create-thumb"));
@@ -120,7 +122,7 @@ void generate_view_reuse_delete(int width, std::string_view scheme) {
     CHECK(b.click_role("button", "Delete", false, ".dialog.create-dialog"));
     b.wait_ms(300);
     confirm_delete(b);
-    CHECK(b.wait_js("document.querySelectorAll('#page-create .create-tile').length === 1", 5s));
+    CHECK(b.wait_js("document.querySelectorAll('#page-create .create-tile').length === 1", 20s));
     CHECK(report(b.errors()));
 }
 
@@ -149,7 +151,7 @@ TEST(ui_create_test_setup_card_when_nothing_is_ready) {
     }
     const std::string z = "#page-create .create-family[data-family=\"z-image\"]";
     CHECK(b.inner_text(z).contains("Qwen3-4B-Q4_K_M.gguf"));
-    CHECK_EQ(b.count_role("button", "Download", false, z), 1);
+    CHECK(uikit::count_is([&] { return b.count_role("button", "Download", false, z); }, 1));
     (void)b.screenshot(shot("create-setup.png"));
     CHECK(report(b.errors()));
 }
@@ -203,7 +205,7 @@ TEST(ui_create_test_model_picker_groups_families) {
     // admin: the per-family download list
     CHECK(b.click_role("button", "More models", false, "#page-create"));
     REQUIRE(b.wait_visible(".dialog.create-setup-dialog", 5s));
-    CHECK_EQ(b.count_text(".dialog.create-setup-dialog .create-family[data-family=\"sdxl\"]", "Downloaded"), 1);
+    CHECK(uikit::count_is([&] { return b.count_text(".dialog.create-setup-dialog .create-family[data-family=\"sdxl\"]", "Downloaded"); }, 1));
     CHECK_EQ(b.eval("document.querySelectorAll('.dialog.create-setup-dialog .create-family[data-family=\"flux1-schnell\"] button').length").int_or(-1), 1);
     (void)b.screenshot(shot("create-families-390-dark.png"));
     CHECK(report(b.errors()));
@@ -261,7 +263,7 @@ void generate_play_first_frame_delete(int width, std::string_view scheme) {
     CHECK(b.click_role("button", "Delete", false, ".dialog.create-dialog"));
     b.wait_ms(300);
     confirm_delete(b);
-    CHECK(b.wait_js("document.querySelectorAll('#page-create .vid-tile').length === 1", 5s));
+    CHECK(b.wait_js("document.querySelectorAll('#page-create .vid-tile').length === 1", 20s));
     if (width < 600) CHECK(no_horizontal_overflow(b));
     CHECK(report(b.errors()));
 }

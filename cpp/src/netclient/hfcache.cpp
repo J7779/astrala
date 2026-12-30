@@ -168,10 +168,21 @@ Status link_pointer(const std::filesystem::path& root, const std::filesystem::pa
     const auto pointer = root / pointer_rel;
     if (const auto st = fsops::stat_path(pointer, false)) {
         if (!st->link) return {};   // a real file is there (symlink-less cache): keep it
+        std::error_code ec;
+        if (std::filesystem::read_symlink(pointer, ec).generic_string() == target && !ec) return {};   // already right
         fsops::remove_file(pointer);
     }
+#if ASTRALA_WINDOWS
+    // A name whose file is being removed refuses a new file until its last handle closes.
+    for (int i = 0; i < 25; ++i) {
+        if (fsops::make_link(target, pointer) || errno == EEXIST) return {};
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
+    return fail("io", "The snapshot link could not be created.");
+#else
     if (!fsops::make_link(target, pointer) && errno != EEXIST) return fail("io", "The snapshot link could not be created.");
     return {};
+#endif
 }
 
 }   // namespace

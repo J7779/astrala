@@ -184,6 +184,8 @@ Out<std::optional<Secret>> read_key(const std::optional<std::string>& key_file, 
         if (key_file) return std::unexpected(Failure{std::format("Key file not found: {}", shown), kExitUsage});
         return std::optional<Secret>();
     }
+    if (std::filesystem::is_directory(wpath, exists_ec))   // cannot even be opened as a file
+        return std::unexpected(Failure{std::format("{} is not a regular file.", shown), kExitUsage});
     const int fd = fileio::open_read(wpath, false);
     if (fd < 0) return std::unexpected(Failure{std::format("Cannot read the key file {}.", shown), kExitUsage});
     struct Closer {

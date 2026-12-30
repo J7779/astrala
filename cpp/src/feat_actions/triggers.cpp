@@ -324,7 +324,11 @@ Result<std::string> clean_folder(const Json& path) {
     if (!path.is_string() || py_strip(path.str()).empty() || cp_len(path.str()) > 1000 || path.str().find('\0') != std::string::npos)
         return std::unexpected(trig_error("A folder path is required."));
     std::string p(py_strip(path.str()));
+#if ASTRALA_WINDOWS
+    const char* home_env = std::getenv("USERPROFILE");
+#else
     const char* home_env = std::getenv("HOME");
+#endif
     const std::string home = home_env != nullptr ? std::string(home_env) : std::string();
     if (p == "~" || p.starts_with("~/")) p = home + p.substr(1);
     std::error_code ec;
@@ -334,7 +338,14 @@ Result<std::string> clean_folder(const Json& path) {
     const auto home_real = std::filesystem::weakly_canonical(home, ec).string();
     for (auto pre : {"/System", "/private/etc", "/etc", "/dev", "/proc"})
         if (r.starts_with(pre)) return std::unexpected(trig_error("Pick a specific folder, not a system folder or your whole home folder."));
-    if (r == "/" || r == home_real) return std::unexpected(trig_error("Pick a specific folder, not a system folder or your whole home folder."));
+#if ASTRALA_WINDOWS
+    for (const char* var : {"SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData"}) {
+        const char* dir = std::getenv(var);
+        if (dir != nullptr && *dir != '\0' && text::to_lower_ascii(r + "\\").starts_with(text::to_lower_ascii(std::string(dir) + "\\")))
+            return std::unexpected(trig_error("Pick a specific folder, not a system folder or your whole home folder."));
+    }
+#endif
+    if (real == real.root_path() || r == home_real) return std::unexpected(trig_error("Pick a specific folder, not a system folder or your whole home folder."));
     return r;
 }
 

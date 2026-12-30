@@ -357,7 +357,12 @@ TEST(test_create_admin_command) {
     } cleanup{data};
     auto first = run("first@example.com");
     ASSERT_MSG(first.returncode == 0 && !has(first.output, "a perfectly fine passphrase"), first.output);
+#if ASTRALA_WINDOWS   // private; the owner's own bits are those of full access
+    CHECK_EQ(mode_of(data) & 077, 0U);
+    CHECK_EQ(mode_of(data / "astrala.db") & 077, 0U);
+#else
     CHECK(mode_of(data) == 0700 && mode_of(data / "astrala.db") == 0600);
+#endif
     CHECK_EQ(run("second@example.com").returncode, 0);
     auto found = rows("SELECT * FROM users WHERE email=?", {Json("second@example.com")});
     REQUIRE(!found.empty());

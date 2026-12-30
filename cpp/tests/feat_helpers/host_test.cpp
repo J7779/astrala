@@ -12,12 +12,27 @@
 using namespace astrala;
 using feat_helpers::ProcessHelperHost;
 
+namespace {
+#if ASTRALA_WINDOWS
+constexpr const char* kExe = ".exe";
+constexpr const char* kOptHelpers = "C:\\opt\\astrala-helpers";
+std::string real_program() {
+    const char* c = std::getenv("ComSpec");
+    return c != nullptr ? c : "C:\\Windows\\System32\\cmd.exe";
+}
+#else
+constexpr const char* kExe = "";
+constexpr const char* kOptHelpers = "/opt/astrala-helpers";
+std::string real_program() { return "/bin/sh"; }
+#endif
+}   // namespace
+
 TEST(host_program_lookup_and_refusals) {
     auto o = wp25::host_options("choice", false);
     o.helpers_dir = wp25::scratch("choice") / "helpers";
     ProcessHelperHost host(o);
     CHECK_EQ(host.helpers_dir(), o.helpers_dir);
-    CHECK_EQ(host.program("browser"), (o.helpers_dir / "browser").string());   // a program, no interpreter, no .py
+    CHECK_EQ(host.program("browser"), (o.helpers_dir / (std::string("browser") + kExe)).string());   // a program, no interpreter, no .py
     auto s = wp25::fake_spec();
     s.program = "/nonexistent/helper";
     CHECK_EQ(std::string(host.shared(s).error().code), std::string("unavailable"));
@@ -28,10 +43,10 @@ TEST(host_program_lookup_and_refusals) {
     s.program = "relative/helper";
     CHECK_EQ(std::string(host.shared(s).error().code), std::string("unavailable"));
     auto s2 = wp25::fake_spec("../evil");
-    s2.program = "/bin/sh";
+    s2.program = real_program();
     CHECK_EQ(std::string(host.shared(s2).error().code), std::string("invalid"));
     auto s3 = wp25::fake_spec();
-    s3.program = "/bin/sh";
+    s3.program = real_program();
     s3.env = {{"OPENAI_API_KEY", "sk-x"}};
     CHECK_EQ(std::string(host.shared(s3).error().code), std::string("invalid"));
     s3.env = {{"ASTRALA_HELPER_TMP", "/tmp"}};
@@ -39,8 +54,8 @@ TEST(host_program_lookup_and_refusals) {
     // ASTRALA_HELPERS_DIR is read only when the host reads the environment, and only as an absolute path.
     auto o2 = wp25::host_options("choice2", false);
     o2.read_environment = true;
-    ::setenv("ASTRALA_HELPERS_DIR", "/opt/astrala-helpers", 1);
-    CHECK_EQ(ProcessHelperHost(o2).helpers_dir(), std::filesystem::path("/opt/astrala-helpers"));
+    ::setenv("ASTRALA_HELPERS_DIR", kOptHelpers, 1);
+    CHECK_EQ(ProcessHelperHost(o2).helpers_dir(), std::filesystem::path(kOptHelpers));
     ::setenv("ASTRALA_HELPERS_DIR", "relative", 1);
     CHECK(ProcessHelperHost(o2).helpers_dir() != std::filesystem::path("relative"));
     ::unsetenv("ASTRALA_HELPERS_DIR");

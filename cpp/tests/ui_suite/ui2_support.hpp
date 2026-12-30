@@ -180,7 +180,7 @@ inline Json eval_in_frame(Browser& b, std::string_view part, std::string_view ex
 }
 
 inline bool wait_in_frame(Browser& b, std::string_view part, std::string_view expression, std::chrono::milliseconds timeout = 15s) {
-    const auto until = std::chrono::steady_clock::now() + timeout;
+    const auto until = std::chrono::steady_clock::now() + uikit::patient(timeout);
     while (std::chrono::steady_clock::now() < until) {
         if (eval_in_frame(b, part, expression).truthy()) return true;
         std::this_thread::sleep_for(150ms);

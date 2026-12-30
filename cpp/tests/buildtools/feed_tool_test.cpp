@@ -26,7 +26,7 @@ constexpr std::int64_t kNow = 1'800'000'000;
 std::string bin() { return tool("astrala-sign-update-feed").string(); }
 
 std::string trim(std::string s) {
-    while (!s.empty() && (s.back() == '\n' || s.back() == ' ')) s.pop_back();
+    while (!s.empty() && (s.back() == '\n' || s.back() == '\r' || s.back() == ' ')) s.pop_back();
     return s;
 }
 

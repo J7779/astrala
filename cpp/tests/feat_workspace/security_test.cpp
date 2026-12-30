@@ -18,7 +18,7 @@ namespace fs = std::filesystem;
 namespace {
 int git(const fs::path& repo, std::vector<std::string> args) {
     proc::SpawnOptions o;
-    o.argv = {"/usr/bin/git", "-C", repo.string()};
+    o.argv = {astrala::testing::git_program(), "-C", repo.string()};
     for (auto& a : args) o.argv.push_back(std::move(a));
     o.env = proc::Environment::from_parent({"PATH", "HOME", "TMPDIR"});
     o.env.set("GIT_CONFIG_NOSYSTEM", "1");
@@ -49,8 +49,8 @@ TEST(ws_ag1_folder_info_runs_no_repository_filter) {
     std::ofstream(repo / "a.txt") << "one\n";
     REQUIRE(git(repo, {"add", "a.txt"}) == 0);
     REQUIRE(git(repo, {"-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "x"}) == 0);
-    std::ofstream(repo / ".git" / "config", std::ios::app) << "[filter \"x\"]\n\tclean = \"touch " << marker.string() << "; cat\"\n"
-                                                           << "[core]\n\tfsmonitor = \"touch " << marker.string() << "\"\n";
+    std::ofstream(repo / ".git" / "config", std::ios::app) << "[filter \"x\"]\n\tclean = \"touch " << marker.generic_string() << "; cat\"\n"
+                                                           << "[core]\n\tfsmonitor = \"touch " << marker.generic_string() << "\"\n";
     std::ofstream(repo / ".gitattributes") << "* filter=x\n";
     std::this_thread::sleep_for(std::chrono::milliseconds(1100));
     std::ofstream(repo / "a.txt") << "two\n";   // same size, new mtime: status would run the clean filter

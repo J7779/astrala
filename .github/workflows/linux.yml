@@ -1,6 +1,7 @@
 # Linux: builds and tests the C++ tree in the build image (deploy/linux/Dockerfile.build: Ubuntu 26.04, Clang 22 and
 # libc++), then builds the package Astrala-<version>-linux-<arch>.tar.gz with astrala-engine (CPU backend), on x86-64
-# and arm64. No secrets are used.
+# and arm64. No secrets are used. A push to main whose tests pass replaces the downloads on the releases page
+# (publish.yml).
 name: Linux
 
 on:
@@ -17,8 +18,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    strategy:
+  test:
+    strategy: &arches
       fail-fast: false
       matrix:
         include:
@@ -39,19 +40,32 @@ jobs:
       # AppArmor). Only the test step runs privileged; the runner is disposable and the tests use no secrets.
       - name: Allow user namespaces
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      # --init: something has to collect the processes that outlive their parent, as init does on a real system. The
+      # tests check that stopped programs are gone, and an uncollected one still counts as running.
       - name: Configure, build and test (Debug)
         run: >
-          docker run --rm --privileged --tmpfs /src/.test-data:exec
+          docker run --rm --init --privileged --tmpfs /src/.test-data:exec
           -v "$PWD":/src -w /src -e ASTRALA_DATA=/tmp/astrala-data astrala-linux-build bash -c '
           git config --global --add safe.directory "*" &&
           rm -f /.dockerenv &&
           { [ -s /etc/machine-id ] || echo 0123456789abcdef0123456789abcdef > /etc/machine-id; } &&
-          cmake -S cpp -B cpp/build-ci -G Ninja -DCMAKE_BUILD_TYPE=Debug &&
-          cmake --build cpp/build-ci -j 4 &&
+          cmake -S cpp -B cpp/build-ci -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS_DEBUG=-O1 &&
+          cmake --build cpp/build-ci -j 4 -- -k 0 &&
           ctest --test-dir cpp/build-ci --output-on-failure -j 3 --timeout 900'
+
+  package:
+    strategy: *arches
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build -t astrala-linux-build -f deploy/linux/Dockerfile.build deploy/linux
       - name: Package (Release, with astrala-engine)
         run: >
-          docker run --rm -v "$PWD":/src -w /src -e ASTRALA_BUILD_JOBS=4 astrala-linux-build bash -c '
+          docker run --rm --init -v "$PWD":/src -w /src -e ASTRALA_BUILD_JOBS=4 astrala-linux-build bash -c '
           git config --global --add safe.directory "*" &&
           deploy/linux/package.sh /src/dist'
       - uses: actions/upload-artifact@v5
@@ -61,3 +75,12 @@ jobs:
             dist/*.tar.gz
             dist/*.sha256
           if-no-files-found: error
+
+  publish:
+    needs: [test, package]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish.yml
+    with:
+      artifacts: Astrala-linux-*

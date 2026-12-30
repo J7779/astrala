@@ -351,7 +351,7 @@ TEST(test_weak_local_token_is_fatal) {
 // ---- EXEC-7 (phase 4): the file tools and @mentions do not read Astrala's data folder
 TEST(test_read_tools_and_mentions_leave_the_data_folder_alone) {
     const auto data = run_dir("exec7") / "data";   // the scratch data folder (paths.DATA)
-    ASSERT_MSG(data.string().find("/.test-data/") != std::string::npos, "tests must run on a scratch data folder");
+    ASSERT_MSG(data.generic_string().find("/.test-data/") != std::string::npos, "tests must run on a scratch data folder");
     stdfs::create_directories(data);
     const auto secret = data / "config.json.exec7";
     write_file(secret, R"({"api_key": "EXEC7-MARKER"})");

@@ -40,7 +40,7 @@ inline std::vector<std::string> engines_env(const fs::path& data) {
 }
 
 inline bool wait_for(const std::function<bool()>& f, std::chrono::milliseconds timeout = 10s) {   // harness eventually()
-    const auto until = std::chrono::steady_clock::now() + timeout;
+    const auto until = std::chrono::steady_clock::now() + uikit::patient(timeout);
     do {
         if (f()) return true;
         std::this_thread::sleep_for(100ms);

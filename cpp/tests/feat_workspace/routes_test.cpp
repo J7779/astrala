@@ -105,7 +105,7 @@ TEST(ws_routes_two_accounts_every_route) {
 
 TEST(ws_routes_hooks_and_cwd_are_admin_only) {
     World w;
-    const std::string hook = R"({"hooks":[{"event":"pre_tool","command":["/usr/bin/true"]}]})";
+    const std::string hook = astrala::testing::hook_json(R"({"hooks":[{"event":"pre_tool","command":["/usr/bin/true"]}]})");
     for (const char* who : {A, "alice,user,api_key"}) {
         CHECK_EQ(w.req("GET", who, "/api/workspace/hooks").status, 403);
         CHECK_EQ(w.req("PUT", who, "/api/workspace/hooks", hook).status, 403);
@@ -129,13 +129,13 @@ TEST(ws_routes_hooks_and_cwd_are_admin_only) {
     // A working directory: users cannot set one; an administrator can, within the rules.
     fs::create_directories(w.scratch() / "code");
     const std::string dir = fs::canonical(w.scratch() / "code").string();
-    auto u = w.req("POST", A, "/api/workspace/projects", std::format(R"({{"name":"p","cwd":"{}"}})", dir));
+    auto u = w.req("POST", A, "/api/workspace/projects", std::format(R"({{"name":"p","cwd":{}}})", Json(dir).dump()));
     CHECK_EQ(u.status, 403);
     CHECK_EQ(body_of(u)["detail"].str(), std::string("Only an administrator can set a project's working directory."));
-    auto a = body_of(w.req("POST", ADMIN, "/api/workspace/projects", std::format(R"({{"name":"p","cwd":"{}"}})", dir)));
+    auto a = body_of(w.req("POST", ADMIN, "/api/workspace/projects", std::format(R"({{"name":"p","cwd":{}}})", Json(dir).dump())));
     CHECK_EQ(a["cwd"].str(), dir);
-    for (const std::string& bad_dir : {std::string("/"), w.data().string(), std::string("/etc"), std::string("rel")}) {
-        auto r = w.req("POST", ADMIN, "/api/workspace/projects", std::format(R"({{"name":"p","cwd":"{}"}})", bad_dir));
+    for (const std::string& bad_dir : {std::string(astrala::testing::kRootFolder), w.data().string(), std::string(astrala::testing::kSystemFolder), std::string("rel")}) {
+        auto r = w.req("POST", ADMIN, "/api/workspace/projects", std::format(R"({{"name":"p","cwd":{}}})", Json(bad_dir).dump()));
         CHECK_EQ(r.status, 400);
     }
     // A user's project shows no server path; unchanged cwd in an update is not an admin action.
@@ -177,7 +177,7 @@ TEST(ws_codeenv_routes) {
     fs::create_directories(root / "proj");
     {   // a repository of its own inside the scratch folder (never the enclosing checkout)
         proc::SpawnOptions o;
-        o.argv = {"/usr/bin/git", "init", "-q", (root / "proj").string()};
+        o.argv = {astrala::testing::git_program(), "init", "-q", (root / "proj").string()};
         o.env = proc::Environment::scrubbed_parent();
         auto g = proc::Process::spawn(o);
         REQUIRE(g.has_value());
@@ -185,15 +185,15 @@ TEST(ws_codeenv_routes) {
     }
     std::ofstream(root / "proj" / "package.json") << R"({"scripts":{"test":"jest","build":"tsc"}})";
     std::ofstream(root / "proj" / "Makefile") << "test:\n\techo hi\nlint: x\n";
-    const std::string proj = fs::canonical(root / "proj").string();
-    auto b = w.req("GET", ADMIN, "/api/codeenv/browse?path=" + fs::canonical(root).string());
+    const std::string proj = fs::canonical(root / "proj").generic_string();
+    auto b = w.req("GET", ADMIN, "/api/codeenv/browse?path=" + fs::canonical(root).generic_string());
     CHECK_EQ(b.status, 200);
     CHECK(b.body.find("\"proj\"") != std::string::npos);
-    CHECK_EQ(w.req("GET", ADMIN, "/api/codeenv/browse?path=" + w.data().string()).status, 403);
+    CHECK_EQ(w.req("GET", ADMIN, "/api/codeenv/browse?path=" + w.data().generic_string()).status, 403);
     auto i = body_of(w.req("GET", ADMIN, "/api/codeenv/info?path=" + proj));
     CHECK_EQ(i["commands"][0]["command"].str(), std::string("npm run test"));
     CHECK_EQ(i["commands"].size(), 3u);   // one per kind: make test is not added after npm's
-    CHECK_EQ(i["git"]["root"].str(), proj);
+    CHECK(fs::path(i["git"]["root"].str()) == fs::path(proj));
     CHECK(i["project"].dump() == R"(["Node.js","Make"])");
     auto mk = w.req("POST", ADMIN, "/api/codeenv/mkdir", std::format(R"({{"parent":"{}","name":"new one"}})", proj));
     CHECK_EQ(mk.status, 200);
@@ -201,9 +201,10 @@ TEST(ws_codeenv_routes) {
     CHECK_EQ(w.req("POST", ADMIN, "/api/codeenv/mkdir", std::format(R"({{"parent":"{}","name":"../x"}})", proj)).status, 400);
     CHECK_EQ(w.req("POST", ADMIN, "/api/codeenv/recent", std::format(R"({{"path":"{}","action":"favourite"}})", proj)).status, 200);
     auto rec = body_of(w.req("GET", ADMIN, "/api/codeenv/recent"));
-    CHECK(rec.dump().find(proj) != std::string::npos);
-    CHECK(body_of(w.req("GET", "other,admin", "/api/codeenv/recent")).dump().find(proj) == std::string::npos);
-    CHECK_EQ(w.req("POST", ADMIN, "/api/codeenv/recent", R"({"path":"/etc","action":"use"})").status, 403);
+    const std::string stored = Json(fs::path(proj).make_preferred().string()).dump();   // as JSON text
+    CHECK(rec.dump().find(stored) != std::string::npos);
+    CHECK(body_of(w.req("GET", "other,admin", "/api/codeenv/recent")).dump().find(stored) == std::string::npos);
+    CHECK_EQ(w.req("POST", ADMIN, "/api/codeenv/recent", std::format(R"({{"path":"{}","action":"use"}})", astrala::testing::kSystemFolder)).status, 403);
     CHECK_EQ(w.req("POST", ADMIN, "/api/codeenv/recent", "[1]").status, 422);   // FastAPI `body: dict`
     // /tasks needs the conversations feature, which this world does not load.
     CHECK_EQ(w.req("GET", ADMIN, "/api/codeenv/tasks").status, 503);

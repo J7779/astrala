@@ -105,8 +105,8 @@ void settings_section(int width, std::string_view scheme) {
     open_page(b, width, scheme, "#/code");
     (void)b.eval("import('/static/js/app.js').then((m) => m.openSettings('selftools'))");
     REQUIRE(b.wait_visible(".selftools-sec .selftools-levels"));
-    CHECK_EQ(b.count_text(".selftools-sec", "Code page agent"), 1);
-    CHECK_EQ(b.count_text(".selftools-sec", "Allow destructive tools over MCP"), 1);
+    CHECK(uikit::count_is([&] { return b.count_text(".selftools-sec", "Code page agent"); }, 1));
+    CHECK(uikit::count_is([&] { return b.count_text(".selftools-sec", "Allow destructive tools over MCP"); }, 1));
     const std::string sel = ".selftools-sec select[aria-label='Models for the Code page agent']";
     CHECK(b.select_option(sel, "read"));
     b.wait_ms(500);

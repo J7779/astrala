@@ -7,6 +7,7 @@
 #include <csignal>
 
 #include "rm_util.hpp"
+#include "ps.hpp"
 #if ASTRALA_WINDOWS
 #include "astrala/proc/process.hpp"   // SIGKILL
 #include "astrala/proc/sandbox.hpp"   // signal_sandboxed (no kill() on Windows)
@@ -19,8 +20,7 @@ namespace {
 const std::string M = "llamacpp::qwen4-35b";
 
 std::string ps_command(int pid) {
-    auto r = run_command({"/bin/ps", "-ww", "-o", "command=", "-p", std::to_string(pid)}, environ_pairs());
-    return trim(r.output);
+    return trim(astrala::testing::ps_command(pid));
 }
 std::string arg_after(const std::string& cmd, std::string_view flag) {
     const std::string f = " " + std::string(flag) + " ";

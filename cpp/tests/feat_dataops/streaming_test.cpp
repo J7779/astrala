@@ -21,6 +21,7 @@
 #include "support.hpp"
 #include "base/mode_check.hpp"
 #include "feat_knowledge/sock.hpp"
+#include "refusal.hpp"
 #include "test.hpp"
 
 const astrala::app::Feature& astrala_feature_dataops();
@@ -165,7 +166,8 @@ TEST(upload_streams_to_a_private_temp_file_and_cleans_up) {
         for (const auto& e : stdfs::directory_iterator(tmp)) {
 #if ASTRALA_WINDOWS
             CHECK(stdfs::is_regular_file(stdfs::symlink_status(e.path())));
-            CHECK_MODE(e.path(), 0600u);
+            // no access for anybody but the owner (the folder's private list, which also has "execute")
+            CHECK_EQ(astrala::fs::get_mode(e.path()).value_or(0777) & 0077u, 0u);
 #else
             struct stat ts{};
             REQUIRE(::lstat(e.path().c_str(), &ts) == 0);
@@ -235,7 +237,7 @@ TEST(hostile_archives_through_the_streaming_route) {
         } else if (want["stage"].contains("error")) {
             CHECK_EQ(pv.status, 400);
             if (name == "badjson.zip") CHECK(pv.jstr("detail").starts_with("The manifest is not valid JSON ("));
-            else CHECK_EQ(pv.jstr("detail"), want["stage"]["error"].str());
+            else CHECK_EQ(pv.jstr("detail"), expected_refusal(want["stage"]["error"].str()));
         } else {
             CHECK(pv.status == 400 || pv.status == 500);   // Python raised a non-backup exception (enc_flip_n)
             CHECK(pv.status == 400);                        // C++ refuses it as damaged
@@ -264,6 +266,7 @@ TEST(restore_of_an_older_database_is_usable_at_once) {
     CHECK_EQ(t.put("/api/settings", R"({"theme": "light"})").status, 200);
     CHECK_EQ(t.get("/api/settings").json()["theme"].str(), std::string("light"));
     std::error_code ec;
+    stdfs::create_directories(stdfs::path(t.services().paths().data) / "backups", ec);   // a fresh app may not have it yet
     stdfs::copy_file(archive, stdfs::path(t.services().paths().data) / "backups" / archive.filename(), ec);
     REQUIRE(!ec);
     auto pv = t.post("/api/dataops/restore/inspect", Json::object({{"name", archive.filename().string()}}).dump());
@@ -302,6 +305,7 @@ TEST(restore_refuses_a_database_that_cannot_be_upgraded) {
     REQUIRE(d.execute("INSERT INTO kv (k, v) VALUES ('marker', '\"before\"')").has_value());
     CHECK_EQ(t.put("/api/settings", R"({"theme": "light"})").status, 200);
     std::error_code ec;
+    stdfs::create_directories(stdfs::path(t.services().paths().data) / "backups", ec);   // a fresh app may not have it yet
     stdfs::copy_file(archive, stdfs::path(t.services().paths().data) / "backups" / archive.filename(), ec);
     REQUIRE(!ec);
     auto pv = t.post("/api/dataops/restore/inspect", Json::object({{"name", archive.filename().string()}}).dump());

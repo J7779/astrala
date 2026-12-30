@@ -74,12 +74,12 @@ void section_check_and_offer(int width, std::string_view scheme) {
     std::string sha;
     for (int i = 0; i < 32; ++i) sha += "ab";
     CHECK_EQ(b.inner_text(".au-offer .au-sha"), sha);
-    CHECK_EQ(b.count_role("button", "Copy the SHA-256", false, ".au-offer"), 1);
-    CHECK_EQ(b.count_role("button", "Skip this version", false, ".au-offer"), 1);
-    CHECK_EQ(b.count_role("button", "Remind me later", false, ".au-offer"), 1);
+    CHECK(uikit::count_is([&] { return b.count_role("button", "Copy the SHA-256", false, ".au-offer"); }, 1));
+    CHECK(uikit::count_is([&] { return b.count_role("button", "Skip this version", false, ".au-offer"); }, 1));
+    CHECK(uikit::count_is([&] { return b.count_role("button", "Remind me later", false, ".au-offer"); }, 1));
     const std::string sec = b.inner_text(".au-sec");
     CHECK(sec.contains("Last checked"));
-    CHECK_EQ(b.count_text(".au-sec", "Check for updates automatically"), 1);
+    CHECK(uikit::count_is([&] { return b.count_text(".au-sec", "Check for updates automatically"); }, 1));
     CHECK(sec.contains("127.0.0.1"));
     CHECK(sec.contains("no identifier"));
     if (width < 500)
@@ -107,9 +107,9 @@ TEST(ui_appupdate__feed_html_is_inert) {
     const std::string notes = b.inner_text(".au-notes");
     CHECK(notes.contains("<img src=x onerror="));
     CHECK(notes.contains("<script>"));
-    CHECK_EQ(b.count(".au-notes img, .au-notes script"), 0);
+    CHECK(uikit::count_is([&] { return b.count(".au-notes img, .au-notes script"); }, 0));
     CHECK(b.eval("window.__pwned === undefined").bool_or(false));
-    CHECK_EQ(b.count(".au-sec img"), 0);
+    CHECK(uikit::count_is([&] { return b.count(".au-sec img"); }, 0));
     const auto errors = b.errors();
     report(errors);
     CHECK(errors.empty());
@@ -133,7 +133,7 @@ TEST(ui_appupdate__dot_skip_and_critical) {
     CHECK(b.tag(".au-offer", "99.5.0", "offer"));
     // get_by_text(.., exact=True): an own text node equal to the text
     CHECK_EQ(b.eval("[...document.querySelectorAll('[data-uitest=offer] *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() === 'Important update')).length").int_or(-1), 1);
-    CHECK_EQ(b.count_role("button", "Skip this version", false, "[data-uitest=offer]"), 0);
+    CHECK(uikit::count_is([&] { return b.count_role("button", "Skip this version", false, "[data-uitest=offer]"); }, 0));
     CHECK(b.wait_visible("#rail-settings .au-dot"));
     (void)b.screenshot(srv.data() / "appupdate-critical.png");
     CHECK(b.click_role("button", "Remind me later", false, "[data-uitest=offer]"));
@@ -151,8 +151,8 @@ TEST(ui_appupdate__not_set_up) {
     Browser b;
     REQUIRE(open_updates(b, srv, 1280, "dark", true));
     CHECK(sec_has(b, ".au-sec", "Update checks are not set up for this build."));
-    CHECK_EQ(b.count_role("button", "Check for updates", false, ".au-sec"), 0);
-    CHECK_EQ(b.count("#rail-settings .au-dot"), 0);
+    CHECK(uikit::count_is([&] { return b.count_role("button", "Check for updates", false, ".au-sec"); }, 0));
+    CHECK(uikit::count_is([&] { return b.count("#rail-settings .au-dot"); }, 0));
     (void)b.screenshot(data / "appupdate-not-set-up.png");
     const auto errors = b.errors();
     report(errors);

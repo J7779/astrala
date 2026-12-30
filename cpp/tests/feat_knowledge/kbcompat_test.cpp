@@ -154,9 +154,17 @@ TEST(cpp_built_kb_for_python) {
     const Json py = load(kFix / "kb_py_results.json");
     REQUIRE(py.is_object());
     // the same texts as the Python base (read back from its files)
-    // Directory order (APFS: fixed by the names), as when the golden was made: the chunk ids are compared with it.
+    // In the order the golden was made with (fixtures/kb_cpp_file_order.txt): the chunk ids are compared with it, and
+    // the order a folder is listed in differs between file systems.
     std::vector<stdfs::path> files;
-    for (const auto& e : stdfs::directory_iterator(kFix / "kb-py" / "kb" / "kbpy00000001")) files.push_back(e.path());
+    {
+        const stdfs::path folder = kFix / "kb-py" / "kb" / "kbpy00000001";
+        std::ifstream order(kFix / "kb_cpp_file_order.txt");
+        for (std::string line; std::getline(order, line);)
+            if (!line.empty()) files.push_back(folder / line);
+        const auto on_disk = std::distance(stdfs::directory_iterator(folder), stdfs::directory_iterator());
+        REQUIRE(static_cast<std::size_t>(on_disk) == files.size());
+    }
     for (const auto& path : files) {
         auto t = fs::read_file(path, 1u << 20);
         REQUIRE(t.has_value());

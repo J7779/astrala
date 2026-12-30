@@ -855,6 +855,14 @@ Result<Json> review_action(db::Database& db, std::string_view user, std::string_
         std::error_code ec;
         fs::create_directories(p.parent_path(), ec);
         std::ofstream f(p, std::ios::binary | std::ios::trunc);
+#if ASTRALA_WINDOWS
+        // A virus scanner or an editor may hold a file that has just changed for a moment.
+        for (int attempt = 0; !f && attempt < 50 && ::GetLastError() == ERROR_SHARING_VIOLATION; ++attempt) {
+            ::Sleep(20);
+            f.clear();
+            f.open(p, std::ios::binary | std::ios::trunc);
+        }
+#endif
         if (!f) return std::unexpected(Error{"io", "That file cannot be written.", 400});
         f.write(content->data(), static_cast<std::streamsize>(content->size()));
         if (!f) return std::unexpected(Error{"io", "That file cannot be written.", 400});

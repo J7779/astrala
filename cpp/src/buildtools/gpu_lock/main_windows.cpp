@@ -148,7 +148,10 @@ int main() {
     const auto t0 = std::chrono::steady_clock::now();
     for (;;) {
         OVERLAPPED ov{};
-        if (::LockFileEx(h, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, MAXDWORD, MAXDWORD, &ov)) break;
+        // The byte proc::FileLock locks too (src/proc/locks.cpp), far behind the text: a locked range cannot be read, and
+        // the text names the holder.
+        ov.OffsetHigh = 0x40000000u;
+        if (::LockFileEx(h, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &ov)) break;
         const auto waited = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - t0).count();
         if (waited % kWaitNoticeEvery == 0) {
             std::fputs(std::format("[gpu_lock] waiting for another heavy job ({} s)\n", waited).c_str(), stderr);
@@ -180,8 +183,14 @@ int main() {
     si.cb = sizeof si;
     PROCESS_INFORMATION pi{};
     int code = 0;
-    // The command shares this console and its standard handles (inherit = TRUE only passes the std handles, which are
-    // inheritable; the lock handle is not).
+    // The command shares this console and its standard handles, named explicitly: without that a program started with
+    // redirected output does not pass the redirection on. (The lock handle is not inheritable.)
+    si.dwFlags = STARTF_USESTDHANDLES;
+    si.hStdInput = ::GetStdHandle(STD_INPUT_HANDLE);
+    si.hStdOutput = ::GetStdHandle(STD_OUTPUT_HANDLE);
+    si.hStdError = ::GetStdHandle(STD_ERROR_HANDLE);
+    for (HANDLE s : {si.hStdInput, si.hStdOutput, si.hStdError})
+        if (s != nullptr && s != INVALID_HANDLE_VALUE) (void)::SetHandleInformation(s, HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT);
     if (!::CreateProcessW(program.c_str(), line.data(), nullptr, nullptr, TRUE, CREATE_SUSPENDED, nullptr, nullptr, &si, &pi)) {
         const DWORD e = ::GetLastError();
         // Python: FileNotFoundError escapes subprocess.call -> traceback, exit status 1.

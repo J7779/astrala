@@ -9,6 +9,7 @@
 // --remote-debugging-pipe (no TCP debugging port). The tree has no astrala_cdp library yet, so this file carries a
 // small CDP client of its own (test code only).
 #pragma once
+#include <cstdio>
 
 #include <sys/types.h>
 
@@ -31,6 +32,23 @@
 #include "astrala/base/json.hpp"
 
 namespace uikit {
+
+// Every wait of this suite allows four times what a quick computer needs: a virtual Mac with three cores that draws
+// pages without a graphics card stops for many seconds now and then. A wait ends as soon as what it waits for is there.
+constexpr std::chrono::milliseconds patient(std::chrono::milliseconds t) { return t * 4; }
+
+// A count that is `want` now or soon (Playwright's to_have_count); prints the last one when it never is.
+template <class F>
+bool count_is(F&& count, int want, std::chrono::milliseconds timeout = std::chrono::seconds(5)) {
+    const auto until = std::chrono::steady_clock::now() + patient(timeout);
+    int n = count();
+    while (n != want && std::chrono::steady_clock::now() < until) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        n = count();
+    }
+    if (n != want) std::fputs(("  count: " + std::to_string(n) + ", not " + std::to_string(want) + "\n").c_str(), stderr);
+    return n == want;
+}
 
 using astrala::Json;
 namespace fs = std::filesystem;

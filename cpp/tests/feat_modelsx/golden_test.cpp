@@ -165,7 +165,7 @@ TEST(golden_parsers_and_helpers) {
     for (const auto& c : g["import_section"].items()) CHECK_EQ(import_section_name(c["item"]), c["out"].str());
     for (const auto& c : g["gguf_parts"].items()) {
         Json out = Json::array();
-        for (const auto& p : gguf_parts(c["path"].str())) out.push_back(Json(p.string()));
+        for (const auto& p : gguf_parts(c["path"].str())) out.push_back(Json(p.generic_string()));
         CHECK_SAME(out, c["out"], "gguf_parts");
     }
     for (const auto& c : g["lora_paths"].items()) {

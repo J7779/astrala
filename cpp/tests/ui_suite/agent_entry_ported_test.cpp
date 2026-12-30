@@ -242,17 +242,17 @@ TEST(ui_agent_entry__role_user_sees_talk_only) {
     REQUIRE(b.goto_url(sm.base() + "/#/agents"));
     REQUIRE(b.tag(".agent-card", "Org Helper", "org-card", 20s));
     CHECK(b.eval(std::format("(() => {{ const e = {}; return !!e && !!e.offsetParent; }})()", Browser::role_js("button", "Talk", false, "[data-uitest=org-card]"))).bool_or(false));
-    CHECK_EQ(b.count_role("button", "Edit", false, "[data-uitest=org-card]"), 0);
-    CHECK_EQ(b.count_role("button", "More", false, "[data-uitest=org-card]"), 0);
+    CHECK(uikit::count_is([&] { return b.count_role("button", "Edit", false, "[data-uitest=org-card]"); }, 0));
+    CHECK(uikit::count_is([&] { return b.count_role("button", "More", false, "[data-uitest=org-card]"); }, 0));
     CHECK_EQ(b.eval("[...document.querySelectorAll('.agent-card')].filter((e) => e.innerText.includes('Builder Private')).length").int_or(-1), 0);
-    CHECK_EQ(b.count_role("button", "New agent"), 0);
-    CHECK_EQ(b.count_role("tab", "Subagents"), 0);
+    CHECK(uikit::count_is([&] { return b.count_role("button", "New agent"); }, 0));
+    CHECK(uikit::count_is([&] { return b.count_role("tab", "Subagents"); }, 0));
     (void)b.screenshot(sm.data() / "agententry-user-list.png");
     // the editor is not offered: #/agents/<id> goes to the conversation route, never the panel or a trace
     REQUIRE(b.goto_url(sm.base() + "/#/agents/" + S(shared["id"])));
     b.wait_ms(1500);
-    CHECK_EQ(b.count("#ae-panel"), 0);
-    CHECK_EQ(b.count_role("tab", "Instructions"), 0);
+    CHECK(uikit::count_is([&] { return b.count("#ae-panel"); }, 0));
+    CHECK(uikit::count_is([&] { return b.count_role("tab", "Instructions"); }, 0));
     std::vector<std::string> studio;
     for (auto& e : b.errors()) if (e.contains("studiotest")) studio.push_back(e);
     report(studio);
@@ -288,7 +288,7 @@ TEST(ui_agent_entry__stored_conversation_with_live_activity) {
     (void)b.screenshot(srv.data() / "agententry-conversation.png");
     CHECK(b.click_role("button", "All agents"));
     CHECK(b.tag(".agent-card", "Talk Agent", "talk-card", 10s));
-    CHECK_EQ(b.count("#page-agents #composer-input"), 0);
+    CHECK(uikit::count_is([&] { return b.count("#page-agents #composer-input"); }, 0));
     const auto errors = b.errors();
     report(errors);
     CHECK(errors.empty());

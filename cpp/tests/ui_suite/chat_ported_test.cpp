@@ -159,7 +159,7 @@ TEST(ui_chat__edit_creates_a_branch_that_survives_reload) {
     // the overview lists both branches
     CHECK(b.click(".cx-branch-nav button[title='All branches']"));
     CHECK(b.wait_js("document.querySelectorAll('.cx-branch-row').length > 0", 5s));
-    CHECK_EQ(b.count(".cx-branch-row"), 2);
+    CHECK(uikit::count_is([&] { return b.count(".cx-branch-row"); }, 2));
     const auto errors = b.errors();
     report(errors);
     CHECK(errors.empty());
@@ -310,7 +310,7 @@ TEST(ui_chat__stop_then_continue_appends_to_the_same_reply) {
     CHECK(now.size() > was.size());
     CHECK(!replies[0]["stopped"].truthy());
     CHECK(!ollama_chats(n0).empty());   // continue reached the backend
-    CHECK_EQ(b.count(".msg.assistant"), 1);
+    CHECK(uikit::count_is([&] { return b.count(".msg.assistant"); }, 1));
     const auto errors = b.errors();
     report(errors);
     CHECK(errors.empty());

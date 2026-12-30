@@ -16,6 +16,7 @@
 #include "astrala/proc/sandbox.hpp"
 #include "kit/http.hpp"
 #include "kit/lifecycle.hpp"
+#include "ps.hpp"
 
 namespace astrala::kit {
 
@@ -121,30 +122,11 @@ std::vector<std::string> server_cmd(const std::vector<std::string>& args) {
     return cmd;
 }
 
-namespace {
-struct PsRow {
-    int pid = 0, ppid = 0;
-    std::string command;
-};
-std::vector<PsRow> ps_rows() {
-    auto r = run_command({"/bin/ps", "-axo", "pid=,ppid=,command="}, {}, {}, {}, std::chrono::seconds(20));
-    std::vector<PsRow> rows;
-    std::istringstream in(r.output);
-    std::string line;
-    while (std::getline(in, line)) {
-        std::istringstream ls(line);
-        PsRow row;
-        if (!(ls >> row.pid >> row.ppid)) continue;
-        std::getline(ls, row.command);
-        rows.push_back(std::move(row));
-    }
-    return rows;
-}
-}   // namespace
+using astrala::testing::ps_rows;
 
 std::vector<int> llama_pids(const stdfs::path& data) {
     std::error_code ec;
-    const std::string marker = (stdfs::weakly_canonical(data, ec) / "runtime").string() + "/llama-";
+    const std::string marker = (stdfs::weakly_canonical(data, ec) / "runtime" / "llama-").string();
     std::vector<int> out;
     for (const auto& r : ps_rows())
         if (r.command.find(marker) != std::string::npos && r.command.find("--api-key-file") != std::string::npos &&
@@ -205,6 +187,7 @@ std::vector<std::pair<std::string, std::string>> Server::full_env() const {
             std::error_code ec;
             stdfs::create_directories(data_.parent_path() / "home", ec);
             e.emplace_back("ASTRALA_TEST_OFFLINE", "1");
+            e.emplace_back("ASTRALA_TEST_AVAILABLE_GB", "16");   // only stand-in engines run (proc/memguard.cpp)
             e.emplace_back("HOME", (data_.parent_path() / "home").string());
         }
         e.insert(e.end(), opts_.env.begin(), opts_.env.end());

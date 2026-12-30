@@ -299,7 +299,11 @@ using Pairs = std::vector<std::pair<std::string, std::string>>;
 std::string git_binary() {
     const char* path = std::getenv("PATH");
     if (auto p = proc::resolve_executable("git", proc::Lookup::path_lookup, path != nullptr ? path : ""); p) return p->string();
+#if ASTRALA_WINDOWS
+    return "C:\\Program Files\\Git\\cmd\\git.exe";   // where Git for Windows installs itself
+#else
     return "/usr/bin/git";
+#endif
 }
 
 proc::Environment git_env(bool literal, bool global) {
@@ -457,10 +461,17 @@ std::optional<Pairs> hardening(const fs::path& cwd) {
 }   // namespace
 
 Json git_info(const fs::path& p) {
+    std::error_code ec;
+#if ASTRALA_WINDOWS
+    // The way up from the folder ("" or "../"), not --show-toplevel: the Git of MSYS2 prints its own paths ("/c/...").
+    auto top = exec_git(p, {"rev-parse", "--show-cdup"}, safe_config());
+    if (!top || top->code != 0) return Json();
+    const std::string top_text = (p / std::string(detail::py_strip(detail::decode_replace(top->out)))).string();
+#else
     auto top = exec_git(p, {"rev-parse", "--show-toplevel"}, safe_config());
     if (!top || top->code != 0) return Json();
-    std::error_code ec;
     const std::string top_text(detail::py_strip(detail::decode_replace(top->out)));
+#endif
     const fs::path root = fs::weakly_canonical(fs::path(top_text), ec);
     const std::string root_s = ec ? top_text : root.string();
     auto unknown = Json::object({{"root", root_s}, {"branch", ""}, {"dirty", nullptr}});

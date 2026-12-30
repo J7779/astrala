@@ -26,7 +26,9 @@ namespace {
 
 constexpr std::size_t kReadChunk = 16 * 1024;
 constexpr std::size_t kFileChunk = 64 * 1024;
-constexpr std::size_t kMaxLingerBytes = 256 * 1024;
+// Closing with bytes unread resets the connection, and the client may then lose the answer (413, 401) it has not read
+// yet: more than a refused body of the usual limit (server.max_body_mb) is read and dropped, within the time limit.
+constexpr std::size_t kMaxLingerBytes = 32 * 1024 * 1024;
 constexpr std::chrono::milliseconds kStreamSlice{200};   // stream backend: longest read before checking for a stop
 
 int poll_ms(Clock::time_point deadline) noexcept {
@@ -312,7 +314,7 @@ void Connection::linger(std::chrono::milliseconds d) noexcept {
         netsock::shutdown(socket_.get(), netsock::shut_wr);
     }
     const auto deadline = Clock::now() + d;
-    std::array<char, 4096> sink{};
+    std::array<char, 65536> sink{};
     std::size_t seen = 0;
     while (seen < kMaxLingerBytes) {
         if (wait_for(POLLIN, deadline, true) != Wait::ready) return;

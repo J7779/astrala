@@ -14,6 +14,7 @@
 #include "license_feature.hpp"
 #include "support.hpp"
 #include "test.hpp"
+#include "db/win_acl.hpp"
 
 using namespace appmgmt_test;
 using namespace astrala::license;
@@ -126,7 +127,11 @@ TEST(license_trial_install_gate_http) {
     // stored as Python does: data/astrala.lic, mode 0600
     const auto lic = std::filesystem::path(a.app->services().paths().data) / "astrala.lic";
     CHECK(std::filesystem::exists(lic));
+#if ASTRALA_WINDOWS
+    CHECK(astrala::test::win::owner_only(lic));
+#else
     CHECK((std::filesystem::status(lic).permissions() & std::filesystem::perms::group_read) == std::filesystem::perms::none);
+#endif
     // the clock set back by days: Python keeps the high-water mark, the licence stays valid until it expires
     clock.set_wall(micros(kT0 + 2 * kDaySec));
     auto back = a.app->get("/api/license");

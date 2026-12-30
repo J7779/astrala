@@ -23,6 +23,8 @@
 #include <string>
 
 #include "i4_util.hpp"
+#include "programs.hpp"
+#include "ps.hpp"
 
 using namespace astrala::kit;
 using namespace i4;
@@ -158,10 +160,7 @@ int fake_mcp_stdio() {
 const std::string FAKE_MODEL = "ollama::fake-native";
 
 bool children_alive() {
-    auto r = run_command({"/usr/bin/pgrep", "-f", "fake-mcp-stdio"}, environ_pairs());
-    std::string out = r.output;
-    while (!out.empty() && std::isspace(static_cast<unsigned char>(out.back()))) out.pop_back();
-    return !out.empty();
+    return astrala::testing::ps_any("--fake-mcp-stdio");
 }
 
 Json status_of(Api& api, std::string_view name) {
@@ -339,7 +338,7 @@ struct McpHttp {
 std::string bridge_bin() {
     if (auto e = getenv_str("ASTRALA_MCP_STDIO_BIN"); e && !e->empty()) return *e;
     // the bridge of this build: cpp/src/clitools/CMakeLists.txt builds it into <build>/src/clitools/
-    const stdfs::path own = stdfs::path(ASTRALA_KIT_TOOLS).parent_path() / "clitools" / "astrala-mcp-stdio";
+    const stdfs::path own = stdfs::path(ASTRALA_KIT_TOOLS).parent_path() / "clitools" / (std::string("astrala-mcp-stdio") + astrala::testing::kExe);
     if (path_exists(own)) return own.string();
     return "astrala-mcp-stdio (not built: set ASTRALA_MCP_STDIO_BIN)";
 }

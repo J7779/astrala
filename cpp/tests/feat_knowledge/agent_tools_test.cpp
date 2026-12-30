@@ -104,7 +104,7 @@ TEST(agent_lookups_and_tools_respect_the_calling_account) {
     CHECK(r->text.find("harbour") != std::string::npos);
     CHECK(r->text.find("secret") == std::string::npos);
     // chat files: alice attaches a file to her chat; bob's run in that chat id sees nothing of it
-    REQUIRE(db.execute("INSERT INTO sessions (id, created, updated, user_id) VALUES ('chatA', 1, 1, 'alice')").has_value());
+    REQUIRE(db.execute("INSERT INTO sessions (id, created, updated, user_id) VALUES ('chatA', unixepoch(), unixepoch(), 'alice')").has_value());
     auto store = svc.find<feat_knowledge::KnowledgeStore>();
     const std::string tmp = "kbtmpchatA01";
     REQUIRE(store->add_source(tmp, "text", "the attached contract says ninety days", "contract.md").has_value());

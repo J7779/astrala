@@ -230,8 +230,12 @@ TEST(hub_download_verified_linked_and_listed) {
     CHECK(j["error"].is_null());
     const fs::path repo = env.root / "hub" / "models--org--tiny-GGUF";
     const fs::path ptr = repo / "snapshots" / kSha / "tiny-Q4_K_M.gguf";
+#if ASTRALA_WINDOWS   // a hard link there: a symbolic link needs a privilege
+    CHECK(fs::equivalent(ptr, repo / "blobs" / sha256hex(q4)));
+#else
     CHECK(fs::is_symlink(ptr));
     CHECK_EQ(fs::read_symlink(ptr).string(), "../../blobs/" + sha256hex(q4));
+#endif
     CHECK_EQ(wp05::read(ptr), q4);
     CHECK_EQ(wp05::read(repo / "refs" / "main"), kSha);
     CHECK_EQ(wp05::read(repo / "snapshots" / kSha / "README.md"), std::string("# tiny\n"));

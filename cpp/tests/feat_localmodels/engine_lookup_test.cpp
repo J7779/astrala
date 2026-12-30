@@ -12,6 +12,7 @@
 #include "http/testenv.hpp"
 #include "astrala/feat_localmodels/llamacpp.hpp"
 #include "astrala/platform/paths.hpp"
+#include "programs.hpp"
 #include "test.hpp"
 
 namespace stdfs = std::filesystem;
@@ -48,16 +49,17 @@ TEST(llama_binary_uses_the_audited_lookup_only) {
     program(engines / "llama-server");   // a separate llama-server is not an engine any more
     auto separate = llama_binary(cfg);
     CHECK(!separate.has_value());   // ASTRALA_ENGINES_DIR set: only there, no fallback to a real engine
-    program(engines / "astrala-engine");
+    const std::string engine = std::string("astrala-engine") + astrala::testing::kExe;
+    program(engines / engine);
     auto found = llama_binary(cfg);
     REQUIRE(found.has_value());
     CHECK_EQ(found->prefix.size(), std::size_t{2});
-    CHECK_EQ(found->prefix.front(), (engines / "astrala-engine").string());
+    CHECK_EQ(found->prefix.front(), (engines / engine).make_preferred().string());
     CHECK_EQ(found->prefix.back(), std::string("llama-server"));
     std::error_code ec;
-    stdfs::remove(engines / "astrala-engine", ec);
-    program(onpath / "astrala-engine");
-    stdfs::create_symlink(onpath / "astrala-engine", engines / "astrala-engine", ec);
+    stdfs::remove(engines / engine, ec);
+    program(onpath / engine);
+    stdfs::create_symlink(onpath / engine, engines / engine, ec);
     auto linked = llama_binary(cfg);
     CHECK(!linked.has_value());
     // the test seam still wins
@@ -70,6 +72,6 @@ TEST(llama_binary_uses_the_audited_lookup_only) {
 
 TEST(model_cache_is_in_the_data_folder) {
     const auto hub = astrala::platform::hf_hub_dir();
-    CHECK(hub.string().starts_with(WP05_SCRATCH));
-    CHECK(hub.string().find(".cache/huggingface") == std::string::npos);
+    CHECK(hub.generic_string().starts_with(std::filesystem::path(WP05_SCRATCH).generic_string()));
+    CHECK(hub.generic_string().find(".cache/huggingface") == std::string::npos);
 }

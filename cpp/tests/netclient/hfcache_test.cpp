@@ -141,7 +141,7 @@ TEST(cache_written_here_is_read_by_huggingface_hub) {
         return s;
     }();
     CHECK(is_commit_hash(commit));
-    CHECK_EQ(std::filesystem::read_symlink(repo / "snapshots" / commit / "sub" / "dir" / "weights.gguf").string(),
+    CHECK_EQ(std::filesystem::read_symlink(repo / "snapshots" / commit / "sub" / "dir" / "weights.gguf").generic_string(),
              "../../../../blobs/" + sha256_hex(blob(150'000, 'b')));
     CHECK(std::filesystem::exists(root / ".locks" / "models--org--model"));
     // A second call finds everything in the cache.
@@ -184,7 +184,7 @@ TEST(cache_written_here_is_read_by_huggingface_hub) {
     if (py != scan_text(*mine)) std::fputs(std::format("  python:\n{}  c++:\n{}", py, scan_text(*mine)).c_str(), stderr);
     CHECK_EQ(py, scan_text(*mine));
     CHECK_EQ(golden("load_of_cpp_cache.txt", std::filesystem::weakly_canonical(root)),
-             (std::filesystem::weakly_canonical(root) / "models--org--model" / "snapshots" / commit / "sub/dir/weights.gguf").string() + "\n");
+             std::filesystem::weakly_canonical(root).string() + "/models--org--model/snapshots/" + commit + "/sub/dir/weights.gguf\n");
     CHECK_EQ(cache.try_to_load("org/model", "sub/dir/weights.gguf")->string(), (repo / "snapshots" / commit / "sub/dir/weights.gguf").string());
     CHECK(!cache.try_to_load("org/model", "missing.bin"));
     CHECK(!cache.try_to_load("org/model", "config.json", "other-branch"));
@@ -241,6 +241,8 @@ TEST(concurrent_downloads_of_one_blob) {
         std::jthread t1([&] { a = cache.download(client, req); });
         std::jthread t2([&] { b = cache.download(client, req); });
     }
+    for (const auto* r : {&a, &b})
+        if (!*r) std::fputs(std::format("  {}: {}\n", r->error().code, r->error().message).c_str(), stderr);
     REQUIRE(a.has_value());
     REQUIRE(b.has_value());
     CHECK(a->downloaded != b->downloaded);

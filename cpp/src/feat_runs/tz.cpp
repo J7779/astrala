@@ -11,6 +11,10 @@
 #include <mutex>
 #include <utility>
 
+#if ASTRALA_WINDOWS
+#include "astrala/proc/guardian.hpp"   // current_executable
+#endif
+
 namespace astrala::feat_runs {
 
 namespace {
@@ -486,6 +490,27 @@ Result<std::shared_ptr<const Zone>> load_zone_from(std::string_view name, const 
     return fail("invalid", "No time zone found with key");
 }
 
+#if ASTRALA_WINDOWS
+namespace {
+// Windows keeps no zoneinfo folder: Astrala ships one in resources\\zoneinfo (deploy/windows/package.sh), and a build
+// folder has the same (src/feat_runs/CMakeLists.txt). It is looked for above the program.
+std::vector<std::string> shipped_zone_folders() {
+    std::vector<std::string> out;
+    const auto exe = proc::current_executable();
+    if (!exe) return out;
+    std::filesystem::path dir = exe->parent_path();
+    for (int up = 0; up < 5 && !dir.empty(); ++up) {
+        std::error_code ec;
+        const auto zones = dir / "resources" / "zoneinfo";
+        if (std::filesystem::is_directory(zones, ec)) out.push_back(zones.string());
+        if (dir == dir.parent_path()) break;
+        dir = dir.parent_path();
+    }
+    return out;
+}
+}   // namespace
+#endif
+
 Result<std::shared_ptr<const Zone>> load_zone(std::string_view name) {
     static std::mutex mu;   // guards cache
     static std::map<std::string, std::shared_ptr<const Zone>, std::less<>> cache;
@@ -493,8 +518,12 @@ Result<std::shared_ptr<const Zone>> load_zone(std::string_view name) {
         std::lock_guard lock(mu);
         if (auto it = cache.find(name); it != cache.end()) return it->second;
     }
+#if ASTRALA_WINDOWS
+    static const std::vector<std::string> kTzPath = shipped_zone_folders();
+#else
     static const std::vector<std::string> kTzPath{"/usr/share/zoneinfo", "/usr/lib/zoneinfo", "/usr/share/lib/zoneinfo",
                                                   "/etc/zoneinfo"};
+#endif
     auto z = load_zone_from(name, kTzPath);
     if (!z) return z;
     std::lock_guard lock(mu);

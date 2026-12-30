@@ -12,6 +12,11 @@ workspace/
 tests/artifacts/
 .pytest_cache/
 *.log
+!cpp/tests/**/fixtures/**/*.log
+!cpp/tests/**/fixtures/*.log
+# SQLite writes these next to a database a test opens
+*.db-shm
+*.db-wal
 dist/
 cpp/build*/
 licensing/build*/

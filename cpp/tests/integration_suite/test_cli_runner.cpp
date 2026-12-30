@@ -14,6 +14,7 @@
 #include <unistd.h>
 #endif
 
+#include "astrala/base/fs.hpp"
 #include "i2_common.hpp"
 
 #if !ASTRALA_WINDOWS
@@ -151,6 +152,9 @@ Server& srv() {
                                            .lfm = false});
         auto s = std::make_shared<Server>(data);
         s->start();
+        // the runs start a moment after the server answers (503 until then), later on a busy machine
+        Http c(s->base());
+        (void)wait_for([&] { return c.get("/api/runs").status_code == 200; }, 60);
         return s;
     });
 }
@@ -237,10 +241,10 @@ TEST(test_key_handling) {
     const auto keyf = home / ".config" / "astrala" / "api_key";
     stdfs::create_directories(keyf.parent_path());
     write_file(keyf, "ak_not-a-real-key\n");
-    stdfs::permissions(keyf, static_cast<stdfs::perms>(0644));
+    REQUIRE(astrala::fs::set_mode(keyf, 0644).has_value());   // on Windows too, where std::filesystem changes no access list
     auto r = cli({"--url", s.base(), "status"}, {.home = home});
     REQUIRE(r.returncode == 2 && r.err.find("chmod 600") != std::string::npos);
-    stdfs::permissions(keyf, static_cast<stdfs::perms>(0600));
+    REQUIRE(astrala::fs::set_mode(keyf, 0600).has_value());
     // local mode checks a key that is sent: a bad one is refused
     r = cli({"--url", s.base(), "status"}, {.home = home});
     ASSERT_MSG(r.returncode == 4, std::format("{} {}", r.returncode, r.err));
@@ -254,6 +258,7 @@ TEST(test_server_mode_with_personal_key) {
     if (cli_bin().empty()) skip("the C++ astrala CLI is not built (set ASTRALA_CLI_BIN)");
     ServerMode sm("runs-cli-sm", fakes());
     sm.start();
+    (void)wait_for([&] { return sm.user_a->r("GET", "/api/runs").status_code == 200; }, 60);
     auto plain = sm.user_a->r("POST", "/api/apikeys", J(R"({"name": "all-surfaces"})"));
     ASSERT_MSG(plain.status_code == 200 || plain.status_code == 201, plain.text);
     auto k = sm.user_a->r("POST", "/api/apikeys", J(R"({"name": "cli", "surfaces": ["runs"]})"));

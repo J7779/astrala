@@ -9,6 +9,7 @@
 #include "astrala/proc/process.hpp"
 #include "support.hpp"
 #include "kit/fake_feeds.hpp"
+#include "programs.hpp"
 #include "test.hpp"
 
 const astrala::app::Feature& astrala_feature_helpers_core();
@@ -63,7 +64,7 @@ TEST(routes_unconfigured_and_validation) {
              std::string("That is not the version on offer."));
     CHECK_EQ(app.post("/api/appupdate/remind", "").status, 200);
     // the helpers feature plugged the host
-    CHECK(app.services().helpers().program("browser").ends_with("/browser"));   // a C++ helper program
+    CHECK(app.services().helpers().program("browser").ends_with(std::string("browser") + astrala::testing::kExe));   // a C++ helper program
 }
 
 TEST(routes_check_against_fake_feed_and_roles) {

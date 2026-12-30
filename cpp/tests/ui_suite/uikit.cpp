@@ -301,7 +301,7 @@ bool Child::start(const std::vector<std::string>& argv, const std::vector<std::s
 
 int Child::wait_exit(std::chrono::milliseconds timeout) {
     if (pid_ <= 0) return -1;
-    const auto until = std::chrono::steady_clock::now() + timeout;
+    const auto until = std::chrono::steady_clock::now() + patient(timeout);
     while (std::chrono::steady_clock::now() < until) {
         int status = 0;
         const pid_t r = ::waitpid(pid_, &status, WNOHANG);
@@ -346,6 +346,7 @@ std::vector<std::string> base_env(const fs::path& data) {
     env.push_back("ASTRALA_DATA=" + data.string());
     env.push_back("ASTRALA_MODELS=" + (data / "models").string());
     env.push_back("ASTRALA_TEST_OFFLINE=1");
+    env.push_back("ASTRALA_TEST_AVAILABLE_GB=16");   // only stand-in engines run (proc/memguard.cpp)
     return env;
 }
 
@@ -387,7 +388,7 @@ bool Server::start(std::chrono::seconds wait) {
     std::vector<std::string> env = base_env(data_);
     env.insert(env.end(), env_.begin(), env_.end());
     if (!child_.start(argv, env, data_ / "server.log")) return false;
-    const auto until = std::chrono::steady_clock::now() + wait;
+    const auto until = std::chrono::steady_clock::now() + patient(wait);
     while (std::chrono::steady_clock::now() < until) {
         if (http(port_, "GET", "/healthz", {}, {}, 2s).status == 200)
             return accounts_ == AccountMode::fresh || store_advanced_mode(data_);
@@ -410,6 +411,7 @@ int run_server_once(const std::vector<std::string>& args, const std::vector<std:
     std::stringstream ss;
     ss << f.rdbuf();
     out = ss.str();
+    if (rc != 0) std::fputs(std::format("  the server command ended with {}: {}\n", rc, out.substr(0, 1500)).c_str(), stderr);
     return rc;
 }
 
@@ -771,7 +773,7 @@ Json Browser::command(std::string_view method, Json params, bool browser_level, 
     }
     if (!send_raw(msg.dump())) return Json();
     std::unique_lock lock(mu_);
-    if (!cv_.wait_for(lock, timeout, [&] { return closed_ || replies_.contains(id); })) return Json();
+    if (!cv_.wait_for(lock, patient(timeout), [&] { return closed_ || replies_.contains(id); })) return Json();
     auto it = replies_.find(id);
     if (it == replies_.end()) return Json();
     Json r = std::move(it->second);
@@ -838,7 +840,7 @@ Json Browser::eval(std::string_view expression, std::chrono::milliseconds timeou
 }
 
 bool Browser::wait_js(std::string_view expression, std::chrono::milliseconds timeout) {
-    const auto until = std::chrono::steady_clock::now() + timeout;
+    const auto until = std::chrono::steady_clock::now() + patient(timeout);
     const std::string wrapped = std::format("(async () => {{ try {{ return !!(await ({})); }} catch (e) {{ return false; }} }})()", expression);
     do {
         if (eval(wrapped, 10s).bool_or(false)) return true;
@@ -883,16 +885,23 @@ bool Browser::click(std::string_view css, std::string_view has_text, std::chrono
 
 bool Browser::click_js(std::string_view find, std::chrono::milliseconds timeout) {
     if (!wait_js(std::format("{}(({})) ", kVis, find), timeout)) return false;
-    // Playwright actionability: retry until the element itself receives the pointer at its centre.
-    const auto until = std::chrono::steady_clock::now() + timeout;
-    Json box;
+    // Playwright actionability: retry until the element itself receives the pointer at its centre and has stopped moving
+    // (a style sheet that arrives late moves it away from under the pointer).
+    const auto until = std::chrono::steady_clock::now() + patient(timeout);
+    Json box, before;
     for (;;) {
     box = eval(std::format("(() => {{ const e = {}; e.scrollIntoView({{block: 'center', inline: 'center'}}); "
                                       "const r = e.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2; "
                                       "const h = document.elementFromPoint(cx, cy); return {{x: cx, y: cy, hit: !!h && (h === e || e.contains(h)), "
                                       "what: h ? h.outerHTML.slice(0, 160) : ''}}; }})()", find));
     if (!box.is_object()) return false;
-    if (box["hit"].bool_or(false)) break;
+    if (box["hit"].bool_or(false)) {
+        if (before.is_object() && before["x"] == box["x"] && before["y"] == box["y"]) break;
+        if (std::chrono::steady_clock::now() >= until) break;   // it never rests (an endless animation)
+        before = box;
+        std::this_thread::sleep_for(40ms);
+        continue;
+    }
     if (std::chrono::steady_clock::now() >= until) {
         std::fputs(std::format("  click: element covered by {}\n", box["what"].str()).c_str(), stderr);
         return false;

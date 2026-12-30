@@ -1,6 +1,7 @@
 // Port of astrala/hub.py: gguf_role, gguf_quant, media_task, audio_input, classify, _classify, _classify_media,
 // Library (download_root, roots, scan, _scan_root, _scan_embeddings, _sync_presets, find, embedding_path).
 #include "astrala/feat_localmodels/library.hpp"
+#include "astrala/base/pathsep.hpp"
 
 #include <algorithm>
 #include <format>
@@ -60,7 +61,7 @@ constexpr std::string_view kMlxRe = R"((^|[-_/])mlx([-_/]|$))";
 constexpr unsigned kIgnoreCase = 2;
 
 std::string base_lower(std::string_view f) {
-    const auto s = f.rfind('/');
+    const auto s = astrala::text::last_separator(f);
     return ascii_lower(s == std::string_view::npos ? f : f.substr(s + 1));
 }
 

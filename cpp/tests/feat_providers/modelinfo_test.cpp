@@ -494,7 +494,7 @@ TEST(no_copy_on_write_file_mappings_in_the_server) {
         if (!e.is_regular_file()) continue;
         const auto ext = e.path().extension().string();
         if (ext != ".cpp" && ext != ".hpp" && ext != ".mm" && ext != ".h") continue;
-        const auto rel = stdfs::relative(e.path(), src).string();
+        const auto rel = stdfs::relative(e.path(), src).generic_string();
         if (rel.starts_with("buildtools/")) continue;
         std::ifstream in(e.path());
         std::string line;

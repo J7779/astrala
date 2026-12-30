@@ -20,6 +20,7 @@
 #include <cerrno>
 
 #include "internal.hpp"
+#include "first_cleanup.hpp"
 #include "test.hpp"
 
 namespace astrala::testing {
@@ -248,6 +249,7 @@ TestApp::TestApp(TestAppOptions options) {
         }
     }
     app_->startup();
+    wait_first_cleanup(*app_);
 }
 
 TestApp::~TestApp() {

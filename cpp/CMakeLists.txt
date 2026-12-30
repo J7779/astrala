@@ -17,6 +17,7 @@ endif()
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)   # no C++ modules here: Ninja would scan every source file for them first
 if(APPLE)
   set(CMAKE_OBJCXX_STANDARD 26)
   set(CMAKE_OBJCXX_STANDARD_REQUIRED ON)

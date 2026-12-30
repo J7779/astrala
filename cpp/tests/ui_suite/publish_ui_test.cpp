@@ -100,7 +100,7 @@ TEST(ui_publish_test_publish_tab_key_and_hosted_page) {
         // the conversation survives a reload (same tab session)
         b.reload();
         REQUIRE(b.wait_visible("body[data-ready='1']", 10s));
-        CHECK_EQ(b.count(".pc-assistant"), 2);
+        CHECK(uikit::count_is([&] { return b.count(".pc-assistant"); }, 2));
         CHECK(report(b.errors()));
     }
     const Json ov = http(port, "GET", "/api/publish/" + aid + "/overview").json();

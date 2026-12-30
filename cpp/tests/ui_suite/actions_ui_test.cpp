@@ -75,7 +75,7 @@ void settings_and_studio_tab(int width, std::string_view scheme) {
     REQUIRE(b.wait_visible("#page-chat:not([hidden])"));
     (void)b.eval("import('/static/js/app.js').then((m) => m.openSettings('connectors'))");
     REQUIRE(b.wait_visible(".act-settings .card"));
-    CHECK_EQ(b.count_text(".settings-nav", "Connections & secrets"), 1);
+    CHECK(uikit::count_is([&] { return b.count_text(".settings-nav", "Connections & secrets"); }, 1));
     // secret: write-only
     CHECK(b.click_role("button", "Add secret"));
     REQUIRE(dialog(b, "Add secret", "dlg"));

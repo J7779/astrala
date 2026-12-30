@@ -13,6 +13,7 @@
 #include "astrala/db/database.hpp"
 #include "astrala/feat_actions/vault.hpp"
 #include "test.hpp"
+#include "db/win_acl.hpp"
 
 namespace {
 #include "schema.sql.inc"
@@ -177,7 +178,11 @@ TEST(vault_interop_python_to_cpp_and_back) {
         REQUIRE(b.vault->put("user", "u1", "X", Json("zzzzzzzzzzzz"), "u1").has_value());
         const std::string k2 = read_bytes(fresh / "vault.key");
         CHECK_EQ(k2.size(), std::size_t{32});   // raw 32 bytes, as Python writes and requires
+#if ASTRALA_WINDOWS   // std::filesystem knows no access lists there
+        CHECK(astrala::test::win::owner_only(fresh / "vault.key"));
+#else
         CHECK((fs::status(fresh / "vault.key").permissions() & fs::perms::all) == (fs::perms::owner_read | fs::perms::owner_write));
+#endif
         CHECK_EQ(py_decrypt(k2, blob_of(*b.db, "user", "u1", "X"), "astrala-vault:v1:user:u1:X").value_or("<none>"), std::string("zzzzzzzzzzzz"));
     }
 }

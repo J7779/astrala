@@ -243,6 +243,11 @@ std::unique_ptr<Built> make(std::string name, const std::vector<Doc>& docs, bool
         }
     }
     b->reindex();
+    if (const auto srcs = b->store->sources(b->id())) {   // what was not indexed, and why
+        for (const auto& s : srcs->items())
+            if (s["status"].str() != "indexed" && !s["title"].str().starts_with("bad"))
+                std::fprintf(stderr, "  %s: source %s is %s: %s\n", name.c_str(), s["title"].str().c_str(), s["status"].dump().c_str(), s["error"].dump().c_str());
+    }
     return b;
 }
 std::vector<Doc> base_docs() {
@@ -482,6 +487,7 @@ TEST(knowledgex_ported_edits_and_disabled_chunks_survive_reindex) {
     const Json hit = search(*b, "tomato soup", "bm25", 1)["results"][std::size_t{0}];
     const std::string src = hit["source_id"].str();
     auto row = b->db->one("SELECT doc FROM kbx_chunks WHERE chunk_id=?", {db::Value(hit["chunk_id"].int_or(0))});
+    if (!row || !*row) std::fprintf(stderr, "  hit %s, %s\n", hit.dump().c_str(), row ? "no such row" : row.error().message.c_str());
     REQUIRE(row && *row);
     const std::string doc((*row)->text_or("doc", ""));
     REQUIRE(b->db->execute("INSERT OR REPLACE INTO kbx_edits (source_id,doc,ord,orig,text,disabled) VALUES (?,?,?,?,?,?)",
@@ -558,6 +564,7 @@ TEST(knowledgex_ported_search_uses_ivf_when_forced) {
     bool d517_ivf = false, d517_exact = false;
     for (const auto& h : r["results"].items()) d517_ivf = d517_ivf || (h["title"].str() == "d517" && h["dense"] == best["dense"]);
     for (const auto& h : exact["results"].items()) d517_exact = d517_exact || (h["title"].str() == "d517" && h["dense"] == best["dense"]);
+    if (!d517_ivf || !d517_exact) std::fprintf(stderr, "  ivf %s\n  exact %s\n", r["results"].dump().c_str(), exact["results"].dump().c_str());
     CHECK(d517_ivf && d517_exact);
     b->store->forget_index(b->id());
     const Json f = search(*b, "item517", "dense", 3, J(R"({"source":"d5"})"));

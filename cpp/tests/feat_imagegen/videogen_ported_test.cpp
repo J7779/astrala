@@ -132,7 +132,7 @@ TEST(videogen_ported_ltx25_recipe) {
     std::ofstream(conv / "gemma4-12b-with-proj-ltx-2.5-Q8_0.gguf", std::ios::binary) << "q8";
     const Json withconv = IG::video_local_models(lib, conv.string());   // a locally converted encoder wins over the bf16
     REQUIRE((withconv.size()) == (1U));
-    CHECK_EQ(std::string(withconv[0]["t5"].string_or("")), (conv / "gemma4-12b-with-proj-ltx-2.5-Q8_0.gguf").string());
+    CHECK(stdfs::path(withconv[0]["t5"].string_or("")) == conv / "gemma4-12b-with-proj-ltx-2.5-Q8_0.gguf");
     Json nosnap = lib;
     Json item = nosnap[0];
     item.erase("snapshot");

@@ -68,7 +68,7 @@ void mcpx_section(int width) {
         CHECK(wait_has_text(b, ".mcpx [data-part=serve] summary", "Client configuration"));
         CHECK(b.click(".mcpx [data-part=serve] summary", "Client configuration"));
         CHECK(b.inner_text(".mcpx [data-part=serve] .mcpx-snippet pre").contains("/v1/mcp"));
-        CHECK_EQ(b.count_role("button", "Copy Cursor configuration", false, ".mcpx [data-part=serve]"), 1);
+        CHECK(uikit::count_is([&] { return b.count_role("button", "Copy Cursor configuration", false, ".mcpx [data-part=serve]"); }, 1));
     }
     // the changed definition is listed and can be approved
     if (width == 1280)   // (the 390 px run comes second, after the approval)
@@ -93,7 +93,7 @@ void mcpx_section(int width) {
         CHECK(b.click_role("button", "Log of echoer", false, ".mcpx [data-part=stdio]"));
         CHECK(wait_has_text(b, ".mcpx-log", "fake stdio server starting"));
         b.press("Escape");
-        CHECK_EQ(b.count(".mcpx [data-part=stdio] button[aria-label=\"Use filesystem suggestion\"]"), 1);
+        CHECK(uikit::count_is([&] { return b.count(".mcpx [data-part=stdio] button[aria-label=\"Use filesystem suggestion\"]"); }, 1));
     }
     CHECK(report(b.errors()));
 }

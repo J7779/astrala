@@ -72,9 +72,14 @@ TEST(ws_validate_cwd) {
     for (auto& ch : upper) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
     if (fs::exists(upper)) CHECK(!validate_cwd(Json(upper), data).has_value());
     // The deny list (C++: applied at save too) and the root.
-    CHECK_EQ(validate_cwd(Json("/usr"), data).error().message,
+#if ASTRALA_WINDOWS
+    const std::string system_folder = "C:\\Windows", root_folder = "C:\\";
+#else
+    const std::string system_folder = "/usr", root_folder = "/";
+#endif
+    CHECK_EQ(validate_cwd(Json(system_folder), data).error().message,
              std::string("That folder is protected (keys, system files or Astrala's own data) and cannot be used."));
-    CHECK_EQ(validate_cwd(Json("/"), data).error().message, std::string("The file-system root cannot be a working directory."));
+    CHECK_EQ(validate_cwd(Json(root_folder), data).error().message, std::string("The file-system root cannot be a working directory."));
     CHECK_EQ(validate_cwd(Json("x"), data).error().message, std::string("The working directory must be an absolute path."));
 }
 
@@ -311,11 +316,11 @@ TEST(ws_command_validation_storage_and_folder) {
 
 TEST(ws_hook_validation) {
     World w(false);
-    auto good = clean_hooks(J(R"([{"event":"pre_tool","command":["/usr/bin/true"],"matcher":"run_*","timeout":999}])"));
+    auto good = clean_hooks(J(astrala::testing::hook_json(R"([{"event":"pre_tool","command":["/usr/bin/true"],"matcher":"run_*","timeout":999}])")));
     REQUIRE(good.has_value());
     CHECK(!(*good)[0]["shell"].bool_or(true) && (*good)[0]["timeout"].double_or(0) == kHookTimeoutMax && (*good)[0]["id"].truthy());
     CHECK((*clean_hooks(J(R"([{"event":"session_start","command":"echo hi","shell":true}])")))[0]["shell"].bool_or(false));
-    const std::string dir = w.scratch().string();
+    const std::string dir = w.scratch().generic_string();   // goes into JSON text
     fs::create_directories(dir);
     for (const std::string& bad : {std::string(R"([{"event":"nope","command":["/usr/bin/true"]}])"),
                                   std::string(R"([{"event":"pre_tool","command":"/usr/bin/true"}])"),
@@ -327,9 +332,9 @@ TEST(ws_hook_validation) {
     CHECK_EQ(clean_hooks(J(R"([{"event":"pre_tool","command":["true"]}])")).error().message,
              std::string("Hook 1: the program must be an absolute path to an executable file (true)."));
     Json many = Json::array();
-    for (std::size_t i = 0; i <= kMaxHooks; ++i) many.push_back(J(R"({"event":"pre_tool","command":["/usr/bin/true"]})"));
+    for (std::size_t i = 0; i <= kMaxHooks; ++i) many.push_back(J(astrala::testing::hook_json(R"({"event":"pre_tool","command":["/usr/bin/true"]})")));
     CHECK(!clean_hooks(many).has_value());
-    CHECK((*clean_hooks(J(R"([{"event":"pre_tool","command":["/usr/bin/true"],"timeout":0.01}])")))[0]["timeout"].double_or(0) == kHookTimeoutMin);
+    CHECK((*clean_hooks(J(astrala::testing::hook_json(R"([{"event":"pre_tool","command":["/usr/bin/true"],"timeout":0.01}])"))))[0]["timeout"].double_or(0) == kHookTimeoutMin);
 }
 
 TEST(ws_hooks_block_pass_timeout_and_audit) {

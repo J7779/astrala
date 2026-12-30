@@ -57,6 +57,7 @@ private:
     UniqueFd fd_;
     LineLimits limits_;
     std::string buffer_;
+    std::size_t scanned_ = 0;   // bytes at the start of buffer_ that hold no line end (looked at already)
     std::size_t total_ = 0;
     bool eof_ = false;
     bool discarding_ = false;   // inside the rest of an over-long line

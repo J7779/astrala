@@ -39,7 +39,7 @@ std::string enc(std::string_view s) {
 
 void git(const fs::path& repo, std::vector<std::string> args) {
     proc::SpawnOptions o;
-    o.argv = {"/usr/bin/git", "-c", "core.hooksPath=/dev/null", "-C", repo.string()};
+    o.argv = {astrala::testing::git_program(), "-c", "core.hooksPath=/dev/null", "-C", repo.string()};
     for (auto& a : args) o.argv.push_back(std::move(a));
     o.env = proc::Environment::scrubbed_parent();
     auto g = proc::Process::spawn(o);
@@ -116,16 +116,16 @@ TEST(codeenv_ported_browse_refuses_bad_and_protected_paths) {
     CHECK_EQ(e.get("/api/codeenv/browse", "path=relative/path").status, 400);
     CHECK_EQ(e.get("/api/codeenv/browse", "path=" + enc((e.tmp / "nope").string())).status, 404);
     CHECK_EQ(e.get("/api/codeenv/browse", "path=" + enc((e.tmp / "proj" / "notes.txt").string())).status, 400);
-    CHECK_EQ(e.get("/api/codeenv/browse", "path=/etc").status, 403);
+    CHECK_EQ(e.get("/api/codeenv/browse", std::string("path=") + astrala::testing::kSystemFolder).status, 403);
     const int data = e.get("/api/codeenv/browse", "path=" + enc(e.w.data().string())).status;
     CHECK(data == 403 || data == 404);
     CHECK_EQ(e.get("/api/codeenv/browse", "path=" + enc((e.tmp / "proj" / ".." / ".." / "..").string())).status, 200);
     const char* home = std::getenv("HOME");
     REQUIRE(home != nullptr);
     CHECK(!ce::resolve_dir(Json((fs::weakly_canonical(home) / ".ssh").string()), false, e.w.data()).has_value());
-    CHECK(body_of(e.get("/api/codeenv/browse", "path=/"))["usable"] == Json(false));   // browsable, not choosable
-    CHECK_EQ(e.post("/api/codeenv/recent", Json::object({{"path", "/"}})).status, 400);
-    CHECK_EQ(e.post("/api/codeenv/recent", Json::object({{"path", "/etc"}})).status, 403);
+    CHECK(body_of(e.get("/api/codeenv/browse", std::string("path=") + astrala::testing::kRootFolder))["usable"] == Json(false));   // browsable, not choosable
+    CHECK_EQ(e.post("/api/codeenv/recent", Json::object({{"path", astrala::testing::kRootFolder}})).status, 400);
+    CHECK_EQ(e.post("/api/codeenv/recent", Json::object({{"path", astrala::testing::kSystemFolder}})).status, 403);
 }
 
 TEST(codeenv_ported_browse_caps_entries) {
@@ -173,7 +173,7 @@ TEST(codeenv_ported_mkdir) {
         CHECK_EQ(st, 400);
     }
     CHECK(!fs::exists(e.tmp.parent_path() / "escape"));
-    CHECK_EQ(e.post("/api/codeenv/mkdir", Json::object({{"parent", "/etc"}, {"name", "x"}})).status, 403);
+    CHECK_EQ(e.post("/api/codeenv/mkdir", Json::object({{"parent", astrala::testing::kSystemFolder}, {"name", "x"}})).status, 403);
 }
 
 TEST(codeenv_ported_info_git_and_project) {

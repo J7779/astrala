@@ -256,6 +256,9 @@ TEST(ui_appx__splash_variants_skip_and_reduced_motion) {
     REQUIRE(site().ok);
     Browser b;
     REQUIRE(open_page(b, base() + "/?nosplash"));
+    // Whatever this computer is set to: virtual Macs have "reduce motion" on, and then no splash is shown (rightly).
+    (void)b.command("Emulation.setEmulatedMedia", Json::object({{"features", Json(Json::Array{Json::object(
+        {{"name", "prefers-reduced-motion"}, {"value", "no-preference"}})})}}));
     auto prefs = [&](const Json& p) {
         (void)b.eval(std::format("(p => fetch('/api/appx/prefs', {{method: 'PUT', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify(p)}})"
                                  ".then(() => {{ localStorage.setItem('astrala.appx', JSON.stringify(p)); sessionStorage.removeItem('astrala.splash'); return 1; }}))({})",
@@ -265,7 +268,12 @@ TEST(ui_appx__splash_variants_skip_and_reduced_motion) {
         prefs(Json::object({{"splash", variant}, {"motion", "system"}}));
         REQUIRE(b.goto_url(base() + "/"));
         CHECK_EQ(html_data(b, "splash"), std::string(variant));
-        CHECK_EQ(b.count("#splash"), 1);
+        // It leaves by itself 1.5 s after the page opened, which a slow machine may need for loading alone.
+        if (b.eval("performance.now() > 1200").truthy() && b.count("#splash") == 0) {
+            note("the page took too long to load to see its splash: skipping it is not exercised");
+            continue;
+        }
+        CHECK(uikit::count_is([&] { return b.count("#splash"); }, 1));
         space(b);   // skip
         CHECK(b.wait_js("!document.getElementById('splash')", 1500ms));
     }

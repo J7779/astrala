@@ -186,7 +186,13 @@ bool make_private_dir(const stdfs::path& p) noexcept {
 void set_mode(const stdfs::path& p, unsigned mode) noexcept { (void)fs::set_mode(p, static_cast<mode_t>(mode)); }
 
 bool rename(const stdfs::path& from, const stdfs::path& to) noexcept {
-    return ::MoveFileExW(from.c_str(), to.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != FALSE;
+    // Another program (a virus scanner, a reader) may have either file open for a moment.
+    for (int attempt = 0;; ++attempt) {
+        if (::MoveFileExW(from.c_str(), to.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0) return true;
+        const DWORD e = ::GetLastError();
+        if ((e != ERROR_ACCESS_DENIED && e != ERROR_SHARING_VIOLATION) || attempt == 100) return false;
+        ::Sleep(10);
+    }
 }
 
 }   // namespace astrala::feat_dataops::osf

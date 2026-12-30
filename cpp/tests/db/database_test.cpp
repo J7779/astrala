@@ -67,7 +67,7 @@ TEST(open_applies_python_pragmas_and_private_mode) {
         if (astrala::test::win::under_wine())   // Wine does not apply inherited (OICI) entries to new files
             std::fputs("  SKIPPED (Wine does not apply inherited ACLs): -wal inherits the private folder's DACL\n", stderr);
         else
-            CHECK(astrala::test::win::owner_only(priv / "p.db-wal"));
+            CHECK(astrala::test::win::owner_only(priv / "p.db-wal", true));
     }
 #else
     struct stat st{};

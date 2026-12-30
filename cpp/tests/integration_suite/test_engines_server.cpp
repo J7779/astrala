@@ -205,6 +205,13 @@ TEST(test_audit_rows) {
 }
 
 TEST(test_restart) {   // last: the server re-executes itself
+#if ASTRALA_WINDOWS
+    {
+        const auto r = S().c->http().post("/api/engines/restart", {});
+        ASSERT_MSG(r.status_code == 409 && r.text.find("not available on Windows") != std::string::npos, r.text);
+        return;
+    }
+#endif
     auto& s = S();
     auto& c = *s.c;
     const Json before = c.get("/api/engines/boot");

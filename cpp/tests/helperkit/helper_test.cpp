@@ -297,7 +297,11 @@ TEST(child_temp_paths_and_resolve) {
     }
     // a symlink inside the folder that points outside is outside
     const auto link = helper.temp_dir() / "out-link";
+#if ASTRALA_WINDOWS
+    std::filesystem::create_directory_symlink("C:/Windows/System32/drivers/etc", link);
+#else
     std::filesystem::create_directory_symlink("/etc", link);
+#endif
     auto o = helper.call("resolve", Json::object({{"path", (link / "hosts").string()}}), quick());
     CHECK(!o.has_value() && o.error().code == "bad_request");
     auto o2 = helper.call("resolve", Json::object({{"path", 5}}), quick());

@@ -33,6 +33,7 @@
 #include "astrala/crypto/bytes.hpp"
 #include "astrala/crypto/codec.hpp"
 #include "astrala/crypto/signature.hpp"
+#include "binary_stdio.hpp"
 #include "kit/env.hpp"
 #include "kit/fake_http.hpp"
 #include "kit/http.hpp"
@@ -441,6 +442,7 @@ private:
 }   // namespace
 
 int main(int argc, char** argv) {
+    astrala::testing::binary_stdio();   // "ready\n" as it is
     if (argc != 2) {
         std::fputs("usage: astrala-test-authx-fake-idp <port>\n", stderr);
         return 2;

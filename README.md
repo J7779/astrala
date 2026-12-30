@@ -4,6 +4,11 @@
 
 # Astrala
 
+[![macOS](https://github.com/J7779/astrala/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/J7779/astrala/actions/workflows/macos.yml?query=branch%3Amain)
+[![Linux](https://github.com/J7779/astrala/actions/workflows/linux.yml/badge.svg?branch=main)](https://github.com/J7779/astrala/actions/workflows/linux.yml?query=branch%3Amain)
+[![Windows](https://github.com/J7779/astrala/actions/workflows/windows.yml/badge.svg?branch=main)](https://github.com/J7779/astrala/actions/workflows/windows.yml?query=branch%3Amain)
+[![Download](https://img.shields.io/badge/download-latest%20build-2f6feb)](#download)
+
 > **A note from the author**
 >
 > I care a lot about the open-source community, and I built Astrala because I believe locally hosted AI should be
@@ -29,6 +34,28 @@ menu bar app (`macapp/`, Swift) starts and stops the server in the packaged `Ast
 What is finished, what is not, and known issues: [docs/STATUS.md](docs/STATUS.md). Server mode, accounts and
 sign-in providers: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Publishing agents: [docs/PUBLISHING.md](docs/PUBLISHING.md).
 Licences: [docs/LICENSING.md](docs/LICENSING.md). Security: [docs/SECURITY.md](docs/SECURITY.md).
+
+## Download
+
+Every change on `main` is built and tested on GitHub for macOS, Linux and Windows. When a system's tests pass, its
+download here is replaced by the new build:
+
+| System | Download | Checksum |
+| --- | --- | --- |
+| macOS 27, Apple Silicon | [Astrala-macos-arm64.dmg](https://github.com/J7779/astrala/releases/latest/download/Astrala-macos-arm64.dmg) | [sha256](https://github.com/J7779/astrala/releases/latest/download/Astrala-macos-arm64.dmg.sha256) |
+| Windows 10 / 11, x86-64 | [Astrala-windows-x86_64.zip](https://github.com/J7779/astrala/releases/latest/download/Astrala-windows-x86_64.zip) | [sha256](https://github.com/J7779/astrala/releases/latest/download/Astrala-windows-x86_64.zip.sha256) |
+| Linux, x86-64 | [Astrala-linux-x86_64.tar.gz](https://github.com/J7779/astrala/releases/latest/download/Astrala-linux-x86_64.tar.gz) | [sha256](https://github.com/J7779/astrala/releases/latest/download/Astrala-linux-x86_64.tar.gz.sha256) |
+| Linux, ARM64 | [Astrala-linux-aarch64.tar.gz](https://github.com/J7779/astrala/releases/latest/download/Astrala-linux-aarch64.tar.gz) | [sha256](https://github.com/J7779/astrala/releases/latest/download/Astrala-linux-aarch64.tar.gz.sha256) |
+
+The builds are not signed by a registered developer, so the system asks once before the first start:
+
+- **macOS**: open the disk image, drag Astrala to Applications and open it. When macOS refuses, go to System Settings >
+  Privacy & Security and choose **Open Anyway**.
+- **Windows**: unpack the zip and run `Astrala.cmd`. When SmartScreen appears, choose **More info**, then **Run anyway**.
+- **Linux**: unpack the archive and run `./astrala`. It needs `bubblewrap` and the shared libraries of Ubuntu 26.04 or
+  newer; the list is at the top of [deploy/linux/package.sh](deploy/linux/package.sh).
+
+Then open <http://127.0.0.1:8080>. The models themselves are not included; you choose and download them in the app.
 
 ## Build
 
@@ -67,8 +94,8 @@ deploy/windows/package.sh            # dist/Astrala-<ver>-windows-x86_64.zip
 
 Not available on Linux and Windows yet: the JavaScript code interpreter and custom tools, screen capture and clipboard
 tools, and launch at login; on Windows also the headless browser tool and restarting the server in place. On Windows the
-engines' sandbox does not block outgoing network connections (that needs administrator rights). Ready-made builds for
-all three systems come from the GitHub workflows in `.github/workflows/` (unsigned; no developer account is involved).
+engines' sandbox does not block outgoing network connections (that needs administrator rights), and an engine can read
+files that every account on the computer may read (not your own folders). Ready-made builds: [Download](#download).
 
 `deploy/macos/build_app.sh` takes `ASTRALA_SIGN_IDENTITY` (Developer ID) and `ASTRALA_PACK_ARGS` (licence keys, update
 feed); see its header. Inside the app the server is `Contents/MacOS/astrala-server`, the engine

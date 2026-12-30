@@ -14,6 +14,8 @@
 #include "astrala/feat_localmodels/llamacpp.hpp"
 #include "astrala/feat_localmodels/localmodels.hpp"
 #include "fakes.hpp"
+#include "programs.hpp"
+#include "ps.hpp"
 #include "support.hpp"
 #include "test.hpp"
 
@@ -44,7 +46,8 @@ struct Rig {
         if (provider) provider->shutdown();
     }
     void add(const std::string& name, const std::string& mode = "", bool mmproj = false) {
-        const auto file = root / "models" / (text::replace_all(name, "/", "_") + ".gguf");
+        // neither "/" nor ":" (a Windows path takes no colon) in the file name
+        const auto file = root / "models" / (text::replace_all(text::replace_all(name, "/", "_"), ":", "_") + ".gguf");
         wp05::write(file, "GGUF");
         if (!mode.empty()) wp05::write(fs::path(file.string() + ".mode"), mode);
         KeyValues kv{{"model", file.string()}, {"ctx-size", "8192"}, {"parallel", "2"}};
@@ -116,8 +119,10 @@ TEST(llama_command_line_and_checks) {
     CHECK(has_pair("--ctx-size", "8192"));
     CHECK(has_pair("--parallel", "2"));
     // The option table was read from --help and cached.
-    CHECK(fs::exists(rig.config.runtime / "llama-options.json"));
+    // (Asked of a copy: the answer of the stand-in itself may be known already from an earlier test.)
+    rig.config.command_override = LlamaCommand{{astrala::testing::copy_program(wp05::fake_llama(), rig.root / "fake-llama-options").string()}, "fake"};
     CHECK(llama_options(rig.config).size() >= 6u);
+    CHECK(fs::exists(rig.config.runtime / "llama-options.json"));
 
     // Only GGUF files are passed to llama.cpp.
     wp05::write(rig.root / "models" / "w.bin", "x");
@@ -126,13 +131,13 @@ TEST(llama_command_line_and_checks) {
     REQUIRE(!bad.has_value());
     CHECK(bad.error().message.find("is not a GGUF file") != std::string::npos);
     wp05::write(rig.root / "models" / "lora.safetensors", "x");
-    (void)rig.presets->ensure("org/lora", {{"model", (rig.root / "models" / "org_m:Q4_K_M.gguf").string()},
+    (void)rig.presets->ensure("org/lora", {{"model", (rig.root / "models" / "org_m_Q4_K_M.gguf").string()},
                                      {"lora", (rig.root / "models" / "lora.safetensors").string()}}, "");
     auto lora = rig.provider->command_for("org/lora", std::nullopt, 18760, key);
     REQUIRE(!lora.has_value());
     CHECK(lora.error().message.starts_with("lora:"));
     // lora-scaled holds "path:scale" entries: the scale is not part of the file name, and every entry is checked.
-    const std::string good_model = (rig.root / "models" / "org_m:Q4_K_M.gguf").string();
+    const std::string good_model = (rig.root / "models" / "org_m_Q4_K_M.gguf").string();
     wp05::write(rig.root / "models" / "Qwen4-35B-A3B-Heretic-V2-DenseOnly.gguf", "GGUF");
     const std::string adapter = (rig.root / "models" / "Qwen4-35B-A3B-Heretic-V2-DenseOnly.gguf").string();
     int case_no = 0;
@@ -165,7 +170,7 @@ TEST(llama_command_line_and_checks) {
     auto hf = rig.provider->command_for("org/hf", std::nullopt, 18760, key);
     REQUIRE(!hf.has_value());
     CHECK(hf.error().message.find("download") != std::string::npos);
-    (void)rig.presets->ensure("org/url", {{"model", (rig.root / "models" / "org_m:Q4_K_M.gguf").string()}, {"model-url", "https://x/y.gguf"}}, "");
+    (void)rig.presets->ensure("org/url", {{"model", (rig.root / "models" / "org_m_Q4_K_M.gguf").string()}, {"model-url", "https://x/y.gguf"}}, "");
     CHECK(!rig.provider->command_for("org/url", std::nullopt, 18760, key).has_value());
     for (const auto& a : argv) CHECK(a != "-hf" && a != "-mu" && a != "--model-url" && !a.starts_with("--hf-"));
     // The sandbox profile denies outbound network beyond loopback and writes outside logs/runtime.
@@ -227,8 +232,7 @@ TEST(llama_never_touches_the_users_config) {
     const Var home("HOME", (rig.root / "home").string());
     const Var xdg("XDG_CONFIG_HOME", (rig.root / "home" / ".config").string());
     // A copy of the fake: the option table of the original may already be cached in this process.
-    const fs::path exe = rig.root / "fake-llama-copy";
-    fs::copy_file(wp05::fake_llama(), exe);
+    const fs::path exe = astrala::testing::copy_program(wp05::fake_llama(), rig.root / "fake-llama-copy");
     rig.config.command_override = LlamaCommand{{exe.string()}, "fake"};
     rig.provider = std::make_unique<LlamaCppProvider>(rig.presets, rig.config);
     CHECK(llama_options(rig.config).size() >= 6u);
@@ -238,9 +242,11 @@ TEST(llama_never_touches_the_users_config) {
     CHECK_EQ(rig.wait_state("org/x"), std::string("ready"));
     CHECK(fs::exists(mine));
     CHECK(!fs::exists(rig.root / "home" / ".config" / "llama"));
+#if !ASTRALA_WINDOWS   // there the folder inherits the private access list of the data folder
     struct stat st {};
     REQUIRE(::stat((rig.config.runtime / "engine-config").c_str(), &st) == 0);
     CHECK_EQ(static_cast<int>(st.st_mode & 0777), 0700);
+#endif
     CHECK(fs::is_empty(rig.config.runtime / "engine-config"));
 }
 
@@ -277,26 +283,15 @@ TEST(llama_load_stream_unload) {
     CHECK(seen);
     // A guardian watches this process and the server.
     {
-        proc::SpawnOptions o;
-        o.argv = {"/bin/ps", "-axo", "command="};
-        o.env = proc::Environment::engine();
-        proc::CaptureLimits lim;
-        lim.head_bytes = 16u << 20;
-        auto ps = proc::run_capture(o, lim);
-        REQUIRE(ps.has_value());
-        CHECK(ps->head.find(std::format("--astrala-guardian {} {}", ::getpid(), pid)) != std::string::npos);
+        CHECK(astrala::testing::ps_any(std::format("--astrala-guardian {} {}", ::getpid(), pid)));
     }
     {
         // The server process itself: sandbox-exec exec'd into the server (still confined). Only this pid is looked at:
         // other programs on the machine may run sandbox-exec too.
-        proc::SpawnOptions o;
-        o.argv = {"/bin/ps", "-o", "command=", "-p", std::to_string(pid)};
-        o.env = proc::Environment::engine();
-        auto ps = proc::run_capture(o, {});
-        REQUIRE(ps.has_value());
-        CHECK(!ps->head.empty());
+        const std::string command = astrala::testing::ps_command(pid);
+        CHECK(!command.empty());
 #if ASTRALA_MACOS
-        CHECK(ps->head.find("sandbox-exec") == std::string::npos);
+        CHECK(command.find("sandbox-exec") == std::string::npos);
 #endif
     }
     // Stream: reasoning, text, tool call, done with stats.
@@ -373,7 +368,11 @@ TEST(llama_misbehaving_servers) {
     const auto t0 = std::chrono::steady_clock::now();
     REQUIRE(rig.provider->unload("d:hang").has_value());
     const auto took = std::chrono::steady_clock::now() - t0;
+#if ASTRALA_WINDOWS   // a program cannot ignore being ended there
+    CHECK(took < std::chrono::milliseconds(5500));
+#else
     CHECK(took >= std::chrono::milliseconds(5500));   // SIGTERM ignored: 6 s grace, then SIGKILL
+#endif
     CHECK(test_kill0(hang) != 0);
     rig.provider->shutdown();
     CHECK(find_servers(rig.config.runtime).empty());

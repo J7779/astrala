@@ -3,6 +3,17 @@
 file(GLOB _runs_sources CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp)
 astrala_library(feat_runs SOURCES ${_runs_sources} DEPS app textlib)
 target_include_directories(astrala_feat_runs PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+if(ASTRALA_WINDOWS)
+  # Windows has no time zone files: they come from the CLANG64 tzdata package (tz.cpp looks above the program), and
+  # ICU names the computer's own zone.
+  target_link_libraries(astrala_feat_runs PRIVATE astrala_proc astrala::icu)
+  find_path(ASTRALA_ZONEINFO_PARENT zoneinfo/Europe/Berlin PATH_SUFFIXES share)
+  if(ASTRALA_ZONEINFO_PARENT)
+    file(COPY ${ASTRALA_ZONEINFO_PARENT}/zoneinfo DESTINATION ${CMAKE_BINARY_DIR}/resources)
+  else()
+    message(WARNING "No time zone files (package tzdata): schedules will refuse every time zone.")
+  endif()
+endif()
 set_target_properties(astrala_feat_runs PROPERTIES ASTRALA_FEATURE_SET ON)
 # Runs execute through the core AgentLoop contract (svc.agent()); the conversation store (WP-07) is used when it is in
 # the build (history of a run that continues a chat).
@@ -24,6 +35,7 @@ target_include_directories(test_feat_runs PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${
                                                   ${CMAKE_SOURCE_DIR}/tests/app ${CMAKE_SOURCE_DIR}/src/app)
 get_filename_component(_runs_build_name ${CMAKE_BINARY_DIR} NAME)
 target_compile_definitions(test_feat_runs PRIVATE
+  ASTRALA_BUILD_DIR="${CMAKE_BINARY_DIR}"
   ASTRALA_APP_ROOT="${CMAKE_SOURCE_DIR}/.."
   ASTRALA_APP_FIXTURES="${CMAKE_SOURCE_DIR}/tests/app/fixtures"
   ASTRALA_APP_SCRATCH="${CMAKE_SOURCE_DIR}/../.test-data/cpp-wp17/${_runs_build_name}"

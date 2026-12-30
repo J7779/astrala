@@ -234,7 +234,7 @@ Keep-alive and pipelining are handled sequentially: the read-ahead buffer is reu
   3. Active requests and streams continue; `stop_requested()` is true and no keep-alive follows.
   4. At the deadline, `shutdown(SHUT_RDWR)` on whatever remains, then every thread is joined.
   - Tested: a stream that honours stop finished cleanly with the final chunk in under 1.5 s; a stubborn stream was cut at a 300 ms deadline.
-- **Lingering close**: FIN, then the server reads for up to 500 ms or 256 KiB before `close()`, so an error response is not lost to an RST.
+- **Lingering close**: FIN, then the server reads for up to 500 ms or 32 MiB before `close()`, so an error response is not lost to an RST.
 - **Static files**:
   - Fixed type map: js, mjs, css, html, svg, woff2, woff, json, png, webp, wasm, map, txt, ico, webmanifest.
   - `nosniff`; `Cache-Control: no-cache` by default (the app sets `immutable` for `/static/vendor/`).

@@ -48,6 +48,8 @@ std::string sddl_of(const std::filesystem::path& p) {
         ::LocalFree(text);
     }
     ::LocalFree(sd);
+    // A label that was set and taken back leaves an empty list behind: the same as none.
+    if (constexpr std::string_view kEmpty = "S:AINO_ACCESS_CONTROL"; out.ends_with(kEmpty)) out.resize(out.size() - kEmpty.size());
     return out;
 }
 
@@ -76,7 +78,8 @@ TEST(win_exit_codes_and_ended_processes) {
 TEST(win_arguments_round_trip_exactly) {
     const std::vector<std::string> args = {"plain", "with space", "", "quote\"inside", "trail\\", "trail space\\",
                                            "\\\\server\\share", "a\\\\\"b", "tab\there", "Grüße 日本語", "& | > < ^ %PATH%",
-                                           "\"\"", "\\\"", "-dash"};
+                                           "\"\"", "\\\"", "-dash",
+                                           "stash@{0}", "*.txt", "[a]?", "~", "@file", "it's"};
     SpawnOptions o = child({"argv"});
     for (const auto& a : args) o.argv.push_back(a);
     std::string expect;

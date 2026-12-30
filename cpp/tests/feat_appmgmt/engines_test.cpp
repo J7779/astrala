@@ -14,6 +14,7 @@
 #include "engines.hpp"
 #include "features.hpp"
 #include "helpers.hpp"
+#include "programs.hpp"
 #include "support.hpp"
 #include "test.hpp"
 
@@ -192,18 +193,23 @@ TEST(engines_setup_llama_ships_with_the_app) {
         CHECK_EQ(r.jstr("detail"), std::string(astrala::appmgmt::kEngineShipsWithApp));
     }
     // a stand-in astrala-engine: `astrala-engine llama-server --version` answers like llama.cpp
+#if ASTRALA_WINDOWS   // no shell script can stand in for a program there
+    (void)astrala::testing::copy_program(ASTRALA_AM_FAKE_LLAMA, envdir / "astrala-engine");
+#else
     {
         std::ofstream f(envdir / "astrala-engine");
         f << "#!/bin/sh\n[ \"$1\" = llama-server ] && [ \"$2\" = --version ] && echo \"version: 1.1.1 (fake)\"\nexit 0\n";
     }
     test_chmod((envdir / "astrala-engine"), 0755);
     test_chmod(envdir, 0755);
+#endif
     auto after = a.app->get("/api/engines/setup-llama").json();
     CHECK_EQ(after["available"].bool_or(false), true);
     auto again = a.app->post("/api/engines/setup-llama", "{}");
     CHECK_EQ(again.status, 200);
     CHECK_EQ(again.json()["already"].bool_or(false), true);
-    const Json comps = a.app->get("/api/engines").json()["components"];
+    const auto listed = a.app->get("/api/engines");
+    const Json comps = listed.json()["components"];
     bool llama = false, acestep = false;
     for (std::size_t i = 0; i < comps.size(); ++i) {
         if (comps[i]["id"].str() == "llama-cpp") {
@@ -216,13 +222,14 @@ TEST(engines_setup_llama_ships_with_the_app) {
             CHECK_EQ(comps[i]["installed"].str(), std::string("installed"));
         }
     }
+    if (!llama || !acestep) std::fprintf(stderr, "  /api/engines answered %d: %s\n", listed.status, listed.body.substr(0, 2000).c_str());
     CHECK(llama && acestep);
     auto eng = a.app->services().find<Engines>();
     REQUIRE(eng != nullptr);
     const auto cmd = eng->llama_binary();
     REQUIRE(cmd.has_value());
     CHECK_EQ(cmd->first.size(), std::size_t{2});
-    CHECK_EQ(cmd->first[0], (envdir / "astrala-engine").string());
+    CHECK_EQ(cmd->first[0], (envdir / (std::string("astrala-engine") + astrala::testing::kExe)).make_preferred().string());
     CHECK_EQ(cmd->first[1], std::string("llama-server"));
     std::error_code ec;
     CHECK(!stdfs::exists(a.engines, ec) || stdfs::is_empty(a.engines, ec));   // nothing written under <data>/engines

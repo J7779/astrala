@@ -29,6 +29,7 @@
 #include <thread>
 
 #include "astrala/base/encoding.hpp"
+#include "astrala/base/pathsep.hpp"
 #include "astrala/base/ids.hpp"
 #include "astrala/crypto/hash.hpp"
 #include "astrala/db/database.hpp"
@@ -246,7 +247,7 @@ std::int64_t random_seed() {
 }
 
 std::string path_name(std::string_view p) {
-    const auto i = p.rfind('/');
+    const auto i = astrala::text::last_separator(p);
     return std::string(i == std::string_view::npos ? p : p.substr(i + 1));
 }
 
@@ -258,7 +259,7 @@ std::string path_stem(std::string_view p) {
 }
 
 std::string path_parent(std::string_view p) {
-    const auto i = p.rfind('/');
+    const auto i = astrala::text::last_separator(p);
     if (i == std::string_view::npos) return ".";
     if (i == 0) return "/";
     return std::string(p.substr(0, i));

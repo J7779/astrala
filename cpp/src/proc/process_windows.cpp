@@ -179,9 +179,10 @@ struct Process::State {
     bool reap_locked() {
         if (reaped) return true;
         if (::WaitForSingleObject(process.get(), 0) != WAIT_OBJECT_0) return false;
-        if (kill_group_on_exit) (void)::TerminateJobObject(job.get(), detail::ended_exit_code(SIGKILL));
+        // The program's own exit code first: ending what it left in the job could replace it.
         DWORD code = 0;
         (void)::GetExitCodeProcess(process.get(), &code);
+        if (kill_group_on_exit) (void)::TerminateJobObject(job.get(), detail::ended_exit_code(SIGKILL));
         status = detail::decode_exit_code(code);
         PROCESS_MEMORY_COUNTERS pmc{};
         pmc.cb = sizeof pmc;
@@ -403,8 +404,10 @@ Result<Prepared> prepare(const Stdio& s, int target) {
 
 // One argument as CommandLineToArgvW / the C runtime read it back (2n backslashes + quote -> n backslashes and a
 // quote toggle; 2n+1 backslashes + quote -> n backslashes and a literal quote; other backslashes are literal).
+// Programs of Cygwin and MSYS2 (their Git too) also expand {}, *, ?, [], ~, ' and a leading @ outside quotes
+// ("stash@{0}" would arrive as "stash@0"): arguments with those are quoted, which changes nothing for other programs.
 void append_quoted(std::wstring& out, const std::wstring& a) {
-    if (!a.empty() && a.find_first_of(L" \t\n\v\"") == std::wstring::npos) {
+    if (!a.empty() && a.find_first_of(L" \t\n\v\"'{}[]*?~@") == std::wstring::npos) {
         out += a;
         return;
     }

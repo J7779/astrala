@@ -196,7 +196,9 @@ TEST(gitops_ported_commit_branch_log_show_stash) {
     auto list = git::stash_list(repo);
     REQUIRE(list.has_value() && list->size() == 1u);
     CHECK((*list)[0]["message"].str().ends_with("wip"));
-    REQUIRE(git::stash(repo, Json("pop"), Json(0), Json(""), false).has_value());
+    auto popped = git::stash(repo, Json("pop"), Json(0), Json(""), false);
+    if (!popped) std::fprintf(stderr, "  stash pop: %s\n", popped.error().message.c_str());
+    REQUIRE(popped.has_value());
     CHECK(slurp(repo / "b.txt") == "two\n");
     CHECK_EQ(git::stash_list(repo)->size(), 0u);
     CHECK(!git::stash(repo, Json("drop"), Json(5), Json(""), false).has_value());
@@ -235,6 +237,10 @@ TEST(gitops_ported_hostile_paths) {
     CHECK(!git::rel_path(repo, Json("sub/../../x"), data).has_value());
     write(repo / "a.txt", "b\n");
     auto d = git::diff(repo, false, std::string(":(glob)*"), data);   // pathspec magic is literal: no file has that name
+#if ASTRALA_WINDOWS   // ':' and '*' cannot be in a file name there: refused before Git sees it
+    CHECK(!d.has_value() || d->empty());
+#else
     REQUIRE(d.has_value());
     CHECK(d->empty());
+#endif
 }

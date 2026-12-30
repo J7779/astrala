@@ -7,6 +7,7 @@
 #include <thread>
 
 #include "astrala/clitools/mcp_stdio.hpp"
+#include "astrala/proc/line_reader.hpp"
 #include "support.hpp"
 #include "test.hpp"
 
@@ -197,7 +198,7 @@ TEST(bridge_binary_exits_when_stdin_closes) {
     {
         auto in = p->take_stdin();
         const std::string msg = "{\"jsonrpc\":\"2.0\",\"id\":11,\"method\":\"tools/list\"}\n";
-        REQUIRE(clitools::write_fd(in.get(), msg));
+        REQUIRE(astrala::proc::write_all(in.get(), msg, std::chrono::seconds(10)).has_value());
         std::this_thread::sleep_for(300ms);
         CHECK(p->running());   // waits for more input
     }   // stdin closed

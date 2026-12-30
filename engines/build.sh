@@ -6,6 +6,7 @@
 #   engines/build.sh fetch      only fetch/verify the sources into engines/src/
 #   engines/build.sh verify     only check that engines/src/ holds exactly the pinned commits (no network; the
 #                               CMake build runs this before every engine build)
+#   engines/build.sh licenses   only copy the licence texts of the fetched sources to engines/build/licenses/
 #   engines/build.sh check      only re-run the checks on engines/build/bin/astrala-engine
 #   engines/build.sh clean      remove engines/src/ and engines/build/
 #   ENGINES_JOBS=N              parallel jobs of each engine sub-build (default 6)
@@ -45,7 +46,7 @@ OS="$(uname -s)"
 case "$OS/$(uname -m)" in
   Darwin/arm64) export CC=/usr/bin/clang CXX=/usr/bin/clang++ ;;
   Linux/*)      export CC="${CC:-clang}" CXX="${CXX:-clang++}" ;;   # deploy/linux/Dockerfile.build: clang-22 + libc++
-  *) case "${1:-all}" in verify|fetch|clean) ;; *) echo "build.sh: builds on macOS arm64 and Linux" >&2; exit 1 ;; esac ;;
+  *) case "${1:-all}" in verify|fetch|licenses|clean) ;; *) echo "build.sh: builds on macOS arm64 and Linux" >&2; exit 1 ;; esac ;;
 esac
 export SOURCE_DATE_EPOCH=1764806400   # 2025-12-04T00:00:00Z: fixed timestamp for anything that embeds one
 export ZERO_AR_DATE=1                 # deterministic static archives
@@ -216,8 +217,11 @@ case "$cmd" in
       verify_tree "$name" "$commit"
     done
     exit 0 ;;
+  licenses)
+    collect_licenses
+    exit 0 ;;
   fetch|all|check) ;;
-  *) die "usage: $0 [all|fetch|verify|check|clean]" ;;
+  *) die "usage: $0 [all|fetch|verify|licenses|check|clean]" ;;
 esac
 
 if [[ "$cmd" != "check" ]]; then

@@ -8,6 +8,7 @@
 #include <atomic>
 
 #include "rm_util.hpp"
+#include "ps.hpp"
 
 using namespace rm;
 
@@ -119,8 +120,8 @@ Json wait_job(Http& h, const std::string& kind, const std::string& jid, double t
 // No engine program of this server's data folder is running (sd-cli children are descendants of the server).
 bool engine_children(Server& srv) {
     for (int pid : descendants(srv.pid())) {
-        auto r = run_command({"/bin/ps", "-o", "command=", "-p", std::to_string(pid)}, environ_pairs());
-        if (has(r.output, "astrala-engine") && (has(r.output, "sd-cli") || has(r.output, "sd-server"))) return true;
+        const std::string command = astrala::testing::ps_command(pid);
+        if (has(command, "astrala-engine") && (has(command, "sd-cli") || has(command, "sd-server"))) return true;
     }
     return false;
 }

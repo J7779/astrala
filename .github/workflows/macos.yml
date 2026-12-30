@@ -1,6 +1,7 @@
 # macOS: builds and tests the C++ tree, then builds Astrala.app and the .dmg with an ad-hoc signature (no Apple
 # developer account, no certificates, no secrets). The result is unsigned for distribution: macOS Gatekeeper asks
-# users to confirm the first launch (right-click > Open, or System Settings > Privacy & Security > Open Anyway).
+# users to confirm the first launch (System Settings > Privacy & Security > Open Anyway).
+# A push to main whose tests pass replaces the download on the releases page (publish.yml).
 name: macOS
 
 on:
@@ -16,20 +17,34 @@ concurrency:
   group: macos-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Homebrew's CMake on this image needs a newer macOS than the image runs, so both tools come from their projects.
+  CMAKE_URL: https://github.com/Kitware/CMake/releases/download/v4.4.0/cmake-4.4.0-macos-universal.tar.gz
+  CMAKE_SHA256: 09d6382059aa1b986b25fd1809459f5eb3da6a1ab342d44d6084265f38541397
+  NINJA_URL: https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-mac.zip
+  NINJA_SHA256: c99048673aa765960a99cf10c6ddb9f1fad506099ff0a0e137ad8960a88f321b
+
 jobs:
   test:
-    runs-on: macos-26
-    timeout-minutes: 120
+    # macOS 27 with Xcode 27: the app needs macOS 27, and programs built for it do not work on the macos-26 image.
+    runs-on: xcode-27
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Build tools
-        run: brew install ninja
+        run: &tools |
+          mkdir -p "$RUNNER_TEMP/tools" && cd "$RUNNER_TEMP/tools"
+          curl -fsSL --retry 3 -o cmake.tar.gz "$CMAKE_URL" && echo "$CMAKE_SHA256  cmake.tar.gz" | shasum -a 256 -c
+          curl -fsSL --retry 3 -o ninja.zip "$NINJA_URL" && echo "$NINJA_SHA256  ninja.zip" | shasum -a 256 -c
+          tar xzf cmake.tar.gz --strip-components 1 && unzip -q ninja.zip
+          echo "$PWD/CMake.app/Contents/bin" >> "$GITHUB_PATH"
+          echo "$PWD" >> "$GITHUB_PATH"
       - name: Configure (Debug)
-        run: cmake -S cpp -B cpp/build-ci -G Ninja -DCMAKE_BUILD_TYPE=Debug
+        run: cmake -S cpp -B cpp/build-ci -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS_DEBUG=-O1
       - name: Build
-        run: cmake --build cpp/build-ci -j 4
+        run: cmake --build cpp/build-ci -j 4 -- -k 0   # report every compile error, not only the first
       - name: Test
         env:
           ASTRALA_DATA: ${{ runner.temp }}/astrala-data
@@ -43,14 +58,16 @@ jobs:
           ctest --test-dir licensing/build-ci --output-on-failure
 
   app:
-    runs-on: macos-26
+    # After the tests: GitHub has few machines with macOS 27, and a run that asks for two at once may get only one.
+    needs: test
+    runs-on: xcode-27
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Build tools
-        run: brew install ninja
+        run: *tools
       - name: Build Astrala.app and the disk image (ad-hoc signature)
         env:
           ASTRALA_BUILD_JOBS: "4"
@@ -62,3 +79,12 @@ jobs:
           name: Astrala-macos-arm64
           path: ${{ runner.temp }}/dist/*.dmg
           if-no-files-found: error
+
+  publish:
+    needs: [test, app]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish.yml
+    with:
+      artifacts: Astrala-macos-*

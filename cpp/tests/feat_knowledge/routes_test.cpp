@@ -84,7 +84,8 @@ void seed(app::Services& svc) {
     };
     agent("agentA", "alice", "org", "kbAAAAAAAAAA");   // shared with the organisation: others may use it, not edit it
     agent("agentB", "bob", "private", "kbBBBBBBBBBB");
-    REQUIRE(db.execute("INSERT INTO sessions (id, created, updated, user_id) VALUES ('chatA', 1, 1, 'alice')").has_value());
+    // dated now: the retention sweep at the app's start removes chats older than 28 days
+    REQUIRE(db.execute("INSERT INTO sessions (id, created, updated, user_id) VALUES ('chatA', unixepoch(), unixepoch(), 'alice')").has_value());
 }
 
 void wait_idle(TestApp& app, std::string_view kb) {

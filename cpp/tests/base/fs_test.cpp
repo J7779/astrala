@@ -108,7 +108,8 @@ TEST(fs_safe_join_symlinks) {
     CHECK(!fs::safe_join(root, "loop"));
     CHECK(fs::safe_join(root, "sub/rel_in").has_value());
     CHECK(fs::safe_join(root, "sub/q/sub/in.txt").has_value());   // q -> .. resolves to root itself: inside
-    CHECK(!fs::safe_join(root, "sub/a/secret"));                   // a -> q/.. -> root/.. : outside
+    if (kWindows) CHECK(fs::safe_join(root, "sub/a/secret").has_value());   // Windows drops "q/.." by name: a -> sub
+    else CHECK(!fs::safe_join(root, "sub/a/secret"));              // a -> q/.. -> root/.. : outside
     CHECK(fs::is_within(root, root / "sub" / "in.txt"));
     CHECK(fs::is_within(root, root));
     CHECK(!fs::is_within(root, root / "out" / "secret.txt"));
@@ -245,7 +246,7 @@ bool make_junction(const stdfs::path& link, const stdfs::path& target) {
     HANDLE h = ::CreateFileW(link.c_str(), GENERIC_WRITE, 0, nullptr, OPEN_EXISTING,
                              FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
     if (h == INVALID_HANDLE_VALUE) return false;
-    const std::wstring print = stdfs::absolute(target).native();
+    const std::wstring print = stdfs::weakly_canonical(target).make_preferred().native();   // a reparse target knows no "/" and ".."
     const std::wstring subst = L"\\??\\" + print;
     // REPARSE_DATA_BUFFER, MountPointReparseBuffer form: tag, data length, reserved, then four USHORTs (substitute
     // offset/length, print offset/length) and the two NUL-terminated names.

@@ -1,6 +1,7 @@
 // Port of astrala/modelsafety.py (kind_of, downloadable, scan_names, content_is_pickle, scan_dir, explain,
 // require_safe_dir, require_safe_file) as it stands after security review round 6 (S5: fail closed).
 #include "astrala/feat_localmodels/modelsafety.hpp"
+#include "astrala/base/pathsep.hpp"
 
 #include <algorithm>
 #include <array>
@@ -74,7 +75,7 @@ bool inside(const fs::path& target, const fs::path& root) {
 }   // namespace
 
 FileKind kind_of(std::string_view name) noexcept {
-    const auto slash = name.rfind('/');
+    const auto slash = astrala::text::last_separator(name);
     const std::string low = ascii_lower(slash == std::string_view::npos ? name : name.substr(slash + 1));
     if (ends_with_any(low, kSafeWeights)) return FileKind::weights;
     if (whisper_ggml_name(low)) return FileKind::weights;   // checked by content (GGML magic) wherever it is loaded
@@ -282,7 +283,7 @@ Status require_safe_file(const fs::path& path, std::string_view what) {
 namespace astrala::feat_localmodels {
 
 bool whisper_ggml_name(std::string_view name) noexcept {
-    const auto slash = name.rfind('/');
+    const auto slash = astrala::text::last_separator(name);
     const std::string low = ascii_lower(slash == std::string_view::npos ? name : name.substr(slash + 1));
     return low.size() > kWhisperGgmlPrefix.size() + 4 && low.starts_with(kWhisperGgmlPrefix) && low.ends_with(".bin") &&
            low.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-_.") == std::string::npos;

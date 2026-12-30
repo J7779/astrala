@@ -104,6 +104,10 @@ TEST(ws_agent_memory_tools) {
 }
 
 TEST(ws_agent_hook_adapters) {
+#if ASTRALA_WINDOWS
+    std::fputs("  SKIPPED ws_agent_hook_adapters: hooks run /bin/sh scripts (not on Windows)\n", stderr);
+    return;
+#endif
     World w(false, true);
     const fs::path dir = w.scratch() / "agent-hooks";
     const std::string rec = wstest::write_script(dir, "rec.sh", std::format("cat >> \"{}\"\necho >> \"{}\"\n", (dir / "log").string(), (dir / "log").string()));

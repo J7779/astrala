@@ -7,7 +7,9 @@
 // Run one test: ./test_<lib> <substring of its name>.  Exit code 0 only if every check passed.
 #pragma once
 
+#include <csignal>
 #include <cstdio>
+#include <cstdlib>
 #include <exception>
 #include <format>
 #include <functional>
@@ -37,6 +39,18 @@ inline int& failures() {
     return n;
 }
 
+inline std::string& running() {   // the test now running, for the message when the program aborts
+    static std::string name;
+    return name;
+}
+extern "C" inline void astrala_test_aborted(int) {   // e.g. a libc++ hardening check
+    std::fputs("ABORTED in ", stderr);
+    std::fputs(running().c_str(), stderr);
+    std::fputs("\n", stderr);
+    std::signal(SIGABRT, SIG_DFL);   // and end as without this handler
+    std::raise(SIGABRT);
+}
+
 struct Abort {};   // thrown by REQUIRE to leave the current test
 
 struct Registrar {
@@ -60,10 +74,12 @@ std::string show(const T& v) {
 inline int run_all(int argc, char** argv) {
     const std::string_view filter = argc > 1 ? std::string_view(argv[1]) : std::string_view();
     int ran = 0;
+    std::signal(SIGABRT, astrala_test_aborted);
     for (const auto& c : cases()) {
         if (!filter.empty() && c.name.find(filter) == std::string_view::npos) continue;
         const int before = failures();
         ++ran;
+        running() = c.name;
         try {
             c.run();
         } catch (const Abort&) {

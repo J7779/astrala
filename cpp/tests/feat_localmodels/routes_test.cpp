@@ -155,7 +155,7 @@ TEST(routes_presets_and_hub_errors) {
     CHECK_EQ(r.status, 200);
     CHECK(r.json()["models"].is_array());
     CHECK(r.json()["roots"].size() >= 1u);
-    CHECK(std::string(r.json()["embeddings_dir"].str()).ends_with("/models/embeddings"));
+    CHECK(std::filesystem::path(r.json()["embeddings_dir"].str()).generic_string().ends_with("/models/embeddings"));
 }
 
 namespace {

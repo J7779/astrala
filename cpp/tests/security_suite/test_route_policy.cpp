@@ -44,10 +44,17 @@ const Json& rows() {
            }).rows;
 }
 
+#if ASTRALA_WINDOWS
+constexpr bool kWindows = true;
+#else
+constexpr bool kWindows = false;
+#endif
+
 std::string route_table_bin() {
     if (auto e = getenv_str("ASTRALA_ROUTE_TABLE_BIN"); e && !e->empty()) return *e;
     // <build>/src/server/astrala-server -> <build>/src/buildtools/astrala-route-table
-    const stdfs::path p = stdfs::path(server_bin()).parent_path().parent_path() / "buildtools" / "astrala-route-table";
+    const stdfs::path p = stdfs::path(server_bin()).parent_path().parent_path() / "buildtools" /
+                           (kWindows ? "astrala-route-table.exe" : "astrala-route-table");
     return p.string();
 }
 

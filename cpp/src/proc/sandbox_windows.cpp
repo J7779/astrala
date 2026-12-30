@@ -13,7 +13,7 @@
 //    other folders, other processes or the core. For the run the AppContainer SID gets an access entry (ACE) on
 //    exactly: each `read` path (read + execute), each `write` path (read, write, delete; the path is also labelled
 //    Low integrity for the run, since a Low process cannot write to the Medium objects files default to), each `hide`
-//    path (deny everything), the program file, the `<program>.d` folder beside it and the DLLs directly beside it
+//    path (deny everything, and see HideUse: no inherited entries for the run), the program file, the `<program>.d` folder beside it and the DLLs directly beside it
 //    (read + execute; programs inside the Windows folder are readable already). Folder entries are inheritable, so
 //    "more specific wins" (an explicit entry on a nested path comes before the inherited one in the access check).
 //    Network: none = no capabilities (no network at all, loopback included); full = internetClient,
@@ -28,10 +28,13 @@
 //    llama-server, sd-server and whisper-server listen on 127.0.0.1 for the core, and the core cannot connect to an
 //    AppContainer over loopback without an administrator's exemption. So these run under a restricted token made from
 //    the core's own token (CreateRestrictedToken, no administrator rights needed): all privileges removed but "bypass
-//    traverse checking", integrity Low, and the restricting SIDs {run SID, ALL APPLICATION PACKAGES, the logon SID}.
-//    Every access must then pass a second check against the restricting SIDs: the program reaches what an
-//    AppContainer would (Windows' folders) plus exactly what the run SID is given (the same entries as in 1), and the
-//    window station / desktop (logon SID; the job's UI limits still apply). Low integrity stops writes to anything
+//    traverse checking", integrity Low, and the restricting SIDs {run SID, Everyone, Users, RESTRICTED, the logon SID}.
+//    Every access must then pass a second check against the restricting SIDs: the program reads what every account on
+//    this computer may read (Windows' and the installed programs' folders, and folders outside the profiles that are
+//    open to all users) plus exactly what the run SID is given (the same entries as in 1), and the window station /
+//    desktop (logon SID; the job's UI limits still apply). The user's own folders name only the user, SYSTEM and
+//    Administrators, so they stay closed. (ALL APPLICATION PACKAGES would be narrower, but Windows refuses package
+//    SIDs in a restricted token: CreateRestrictedToken fails with error 87.) Low integrity stops writes to anything
 //    not labelled Low and opening the core's process; the token's default DACL names the run SID so the program can
 //    open its own objects.
 //    What this case does NOT protect: the network. Without an administrator-installed filter (WFP) Windows cannot
@@ -47,8 +50,8 @@
 //    integrity (writes everywhere the user may). Network as the host's (loopback is not enforced, as in 2).
 //
 // Access entries and labels are added just before the program starts and removed (labels restored) when it has ended
-// (detail::SandboxRun's deleter, run by Process). Changes made by several runs at once are serialised in this
-// process and counted per path for labels. If the core dies before cleaning up, the entries stay behind but name a
+// (detail::SandboxRun's deleter, run by Process). Changes made by several runs at once are serialised (AclLock:
+// also between programs of the same session) and counted per path for labels. If the core dies before cleaning up, the entries stay behind but name a
 // SID that no process can ever have again (random per run): they grant nothing. Fails closed: when any step cannot be
 // done (no AppContainer support, an access entry that cannot be written, ...), the program is not started
 // ("unavailable"); never unconfined.
@@ -103,13 +106,6 @@ Result<Sid> well_known(WELL_KNOWN_SID_TYPE type) {
     return out;
 }
 
-Result<Sid> sid_from_string(const wchar_t* text) {
-    PSID raw = nullptr;
-    if (::ConvertStringSidToSidW(text, &raw) == 0) return fail("io", "ConvertStringSidToSid failed: " + win::last_error_text());
-    win::LocalPtr<void> owned(raw);
-    return copy_sid(raw);
-}
-
 // S-1-9-<four random sub-authorities>: a resource-manager SID no account or process has; one per run.
 Result<Sid> random_sid() {
     SID_IDENTIFIER_AUTHORITY rm = SECURITY_RESOURCE_MANAGER_AUTHORITY;
@@ -130,6 +126,28 @@ std::mutex& acl_mutex() {
     static std::mutex mu;
     return mu;
 }
+
+// Held while an access list or a label is read, changed and written back. Two programs of Astrala (a second server, the
+// command line, the tests) do this on the same files, such as the document extractor: without a lock they share, one
+// writes back the list it read before the other's entry was added, and the other's program cannot start.
+class AclLock {
+public:
+    AclLock() : here_(acl_mutex()) {
+        static const HANDLE shared = ::CreateMutexW(nullptr, FALSE, L"Local\\Astrala.Sandbox.AccessLists");
+        if (shared == nullptr) return;   // the lock within this process remains
+        const DWORD rc = ::WaitForSingleObject(shared, 10'000);   // bounded: nobody can hold up every sandbox for good
+        if (rc == WAIT_OBJECT_0 || rc == WAIT_ABANDONED) held_ = shared;
+    }
+    ~AclLock() {
+        if (held_ != nullptr) (void)::ReleaseMutex(held_);
+    }
+    AclLock(const AclLock&) = delete;
+    AclLock& operator=(const AclLock&) = delete;
+
+private:
+    std::lock_guard<std::mutex> here_;
+    HANDLE held_ = nullptr;
+};
 
 // Reads the DACL and its protection; the caller frees `sd`.
 Status read_dacl(const stdfs::path& p, PACL& dacl, win::LocalPtr<void>& sd, bool& is_protected) {
@@ -155,7 +173,7 @@ Status write_dacl(const stdfs::path& p, PACL dacl, bool is_protected) {
 }
 
 Status add_ace(const stdfs::path& p, const Sid& sid, Grant g, bool folder) {
-    std::lock_guard lock(acl_mutex());
+    AclLock lock;
     PACL old = nullptr;
     win::LocalPtr<void> sd;
     bool prot = false;
@@ -182,7 +200,7 @@ Status add_ace(const stdfs::path& p, const Sid& sid, Grant g, bool folder) {
 // Removes every entry naming `sid` (best effort: errors are ignored, the entries then name a SID nobody has).
 void remove_aces(const stdfs::path& p, const Sid& sid) noexcept {
     try {
-        std::lock_guard lock(acl_mutex());
+        AclLock lock;
         PACL old = nullptr;
         win::LocalPtr<void> sd;
         bool prot = false;
@@ -210,6 +228,139 @@ void remove_aces(const stdfs::path& p, const Sid& sid) noexcept {
     }
 }
 
+// ------------------------------------------------------------------------------------- hidden paths (AppContainer)
+
+// The access check of an AppContainer looks only for entries that ALLOW its SID: a deny entry naming that SID does not
+// count, so a hidden path inside a readable folder would stay readable through the entry it inherits. For the run such
+// a path therefore inherits nothing: its inherited entries are copied into its own (protected) access list, without
+// those for the run and for all app packages. Counted per path; undone when the last run that hides the path ends.
+using Bytes = std::vector<std::byte>;
+struct HideUse {
+    int users = 0;
+    bool changed = false;          // the path had inherited entries (or entries for all app packages) to take care of
+    bool was_protected = false;
+    std::vector<Bytes> copied;     // inherited entries written as the path's own
+    std::vector<Bytes> dropped;    // own entries for all app packages, left out
+};
+std::map<std::wstring, HideUse>& hide_uses() {
+    static std::map<std::wstring, HideUse> uses;   // guarded by acl_mutex()
+    return uses;
+}
+
+// The SID of a plain allow or deny entry; nullptr for the other kinds.
+PSID ace_sid(void* ace) {
+    const auto type = static_cast<ACE_HEADER*>(ace)->AceType;
+    if (type != ACCESS_ALLOWED_ACE_TYPE && type != ACCESS_DENIED_ACE_TYPE) return nullptr;
+    return reinterpret_cast<PSID>(&static_cast<ACCESS_ALLOWED_ACE*>(ace)->SidStart);   // both are {header, mask, SID}
+}
+
+// Allows every app package (or every restricted one), this run included.
+bool allows_app_packages(void* ace) {
+    static const std::array<Result<Sid>, 2> all = {well_known(WinBuiltinAnyPackageSid), [] {
+        PSID raw = nullptr;
+        if (::ConvertStringSidToSidW(L"S-1-15-2-2", &raw) == 0) return Result<Sid>(fail("io", "invalid SID"));
+        win::LocalPtr<void> owned(raw);
+        return copy_sid(raw);
+    }()};
+    if (static_cast<ACE_HEADER*>(ace)->AceType != ACCESS_ALLOWED_ACE_TYPE) return false;
+    return std::ranges::any_of(all, [&](const auto& s) { return s && ::EqualSid(ace_sid(ace), psid(*s)) != 0; });
+}
+
+Status write_entries(const stdfs::path& p, const std::vector<Bytes>& entries, DWORD revision, bool is_protected) {
+    std::size_t size = sizeof(ACL);
+    for (const auto& e : entries) size += e.size();
+    if (size > 0xFFF8) return fail("unavailable", std::format("the access list of {} is too long", p.string()));
+    size = (size + 3) & ~std::size_t{3};
+    Bytes buf(size);
+    auto* acl = reinterpret_cast<ACL*>(buf.data());   // ACL storage
+    if (::InitializeAcl(acl, static_cast<DWORD>(size), revision) == 0) return fail("unavailable", "InitializeAcl failed");
+    for (const auto& e : entries) {
+        Bytes copy = e;
+        if (::AddAce(acl, revision, MAXDWORD, copy.data(), static_cast<DWORD>(copy.size())) == 0)
+            return fail("unavailable", "AddAce failed: " + win::last_error_text());
+    }
+    return write_dacl(p, acl, is_protected);
+}
+
+// After the run's entries were added: takes away what `p` inherits for `sid` and for all app packages.
+Status stop_inheriting(const stdfs::path& p, const Sid& sid) {
+    AclLock lock;
+    PACL old = nullptr;
+    win::LocalPtr<void> sd;
+    bool prot = false;
+    if (auto st = read_dacl(p, old, sd, prot); !st) return st;
+    if (old == nullptr) return fail("unavailable", std::format("{} has no access list: it cannot be hidden from the sandbox", p.string()));
+    auto& uses = hide_uses();
+    auto it = uses.find(p.native());
+    if (it != uses.end()) {   // hidden already by another run: nothing is inherited (this run's entry included)
+        ++it->second.users;
+        return {};
+    }
+    HideUse use;
+    use.users = 1;
+    use.was_protected = prot;
+    std::vector<Bytes> entries;
+    for (DWORD i = 0; i < old->AceCount; ++i) {
+        void* ace = nullptr;
+        if (::GetAce(old, i, &ace) == 0) return fail("unavailable", "GetAce failed: " + win::last_error_text());
+        auto* header = static_cast<ACE_HEADER*>(ace);
+        const bool inherited = (header->AceFlags & INHERITED_ACE) != 0;
+        const bool packages = allows_app_packages(ace);
+        const PSID who = ace_sid(ace);
+        const bool this_run = who != nullptr && ::EqualSid(who, psid(sid)) != 0;
+        const auto* bytes = static_cast<const std::byte*>(ace);
+        Bytes copy(bytes, bytes + header->AceSize);
+        if (inherited) {
+            use.changed = true;
+            if (packages || this_run) continue;   // inherited again when the path inherits again
+            reinterpret_cast<ACE_HEADER*>(copy.data())->AceFlags &= static_cast<BYTE>(~INHERITED_ACE);
+            use.copied.push_back(copy);
+        } else if (packages) {
+            use.changed = true;
+            use.dropped.push_back(std::move(copy));
+            continue;
+        }
+        entries.push_back(std::move(copy));
+    }
+    if (use.changed) {
+        if (auto st = write_entries(p, entries, old->AclRevision, true); !st) return st;
+    }
+    uses.emplace(p.native(), std::move(use));
+    return {};
+}
+
+// Undoes stop_inheriting: the copies go, the entries left out come back, and the path inherits again.
+void inherit_again(const stdfs::path& p) noexcept {
+    try {
+        AclLock lock;
+        auto& uses = hide_uses();
+        auto it = uses.find(p.native());
+        if (it == uses.end() || --it->second.users > 0) return;
+        const HideUse use = std::move(it->second);
+        uses.erase(it);
+        if (!use.changed) return;
+        PACL old = nullptr;
+        win::LocalPtr<void> sd;
+        bool prot = false;
+        if (!read_dacl(p, old, sd, prot) || old == nullptr) return;
+        std::vector<Bytes> entries;
+        for (DWORD i = 0; i < old->AceCount; ++i) {
+            void* ace = nullptr;
+            if (::GetAce(old, i, &ace) == 0) return;
+            if ((static_cast<ACE_HEADER*>(ace)->AceFlags & INHERITED_ACE) != 0) continue;
+            const auto* bytes = static_cast<const std::byte*>(ace);
+            entries.emplace_back(bytes, bytes + static_cast<ACE_HEADER*>(ace)->AceSize);
+        }
+        for (const auto& c : use.copied) {   // the last equal one: the path's own entries come first
+            const auto at = std::ranges::find(entries.rbegin(), entries.rend(), c);
+            if (at != entries.rend()) entries.erase(std::next(at).base());
+        }
+        entries.insert(entries.end(), use.dropped.begin(), use.dropped.end());
+        (void)write_entries(p, entries, old->AclRevision, use.was_protected);
+    } catch (...) {
+    }
+}
+
 // ---------------------------------------------------------------------------------------------- integrity labels
 
 struct LabelUse {
@@ -230,7 +381,7 @@ Status write_label(const stdfs::path& p, PACL sacl) {
 
 // Labels `p` Low (no write up stays): a Low process may then write there. Counted per path.
 Status label_low(const stdfs::path& p, bool folder) {
-    std::lock_guard lock(acl_mutex());
+    AclLock lock;
     auto& use = label_uses()[p.native()];
     if (use.users > 0) {
         ++use.users;
@@ -281,7 +432,7 @@ Status label_low(const stdfs::path& p, bool folder) {
 
 void restore_label(const stdfs::path& p) noexcept {
     try {
-        std::lock_guard lock(acl_mutex());
+        AclLock lock;
         auto it = label_uses().find(p.native());
         if (it == label_uses().end()) return;
         if (--it->second.users > 0) return;
@@ -339,6 +490,7 @@ struct SandboxRun {
     Sid sid;                                             // the run's SID
     std::vector<stdfs::path> aces;                       // paths with an entry for `sid`, in the order added
     std::vector<stdfs::path> labels;                     // paths labelled Low by this run
+    std::vector<stdfs::path> hidden;                     // paths that inherit nothing during this run (AppContainer)
     win::Handle token;                                   // restricted token
     std::vector<Sid> capability_sids;
     std::vector<SID_AND_ATTRIBUTES> capabilities;
@@ -349,6 +501,7 @@ struct SandboxRun {
     SandboxRun& operator=(const SandboxRun&) = delete;
     ~SandboxRun() {
         for (auto it = labels.rbegin(); it != labels.rend(); ++it) restore_label(*it);
+        for (auto it = hidden.rbegin(); it != hidden.rend(); ++it) inherit_again(*it);
         for (auto it = aces.rbegin(); it != aces.rend(); ++it) remove_aces(*it, sid);
         token.reset();
         if (!profile.empty()) (void)::DeleteAppContainerProfile(profile.c_str());
@@ -370,6 +523,15 @@ struct SandboxRun {
         if (ec || !stdfs::exists(st)) return {};
         if (auto r = label_low(p, stdfs::is_directory(st)); !r) return r;
         labels.push_back(p);
+        return {};
+    }
+
+    Status hide(const stdfs::path& p) {
+        std::error_code ec;
+        const auto st = stdfs::status(p, ec);
+        if (ec || !stdfs::exists(st)) return {};
+        if (auto r = stop_inheriting(p, sid); !r) return r;
+        hidden.push_back(p);
         return {};
     }
 };
@@ -408,6 +570,9 @@ Status grant_listed(SandboxRun& run, const SandboxPolicy& policy, bool low_write
     }
     for (const auto& p : policy.hide) {
         if (auto st = run.grant(real(p), Grant::deny); !st) return st;
+        if (!run.profile.empty()) {   // an AppContainer passes over the deny entry
+            if (auto st = run.hide(real(p)); !st) return st;
+        }
     }
     return {};
 }
@@ -455,9 +620,13 @@ Result<win::Handle> restricted_token(const SandboxRun& run, Mode mode, bool low)
     if (!info) return std::unexpected(info.error());
     std::vector<Sid> restricting = {run.sid};
     if (mode == Mode::restricted_listed) {
-        auto all_packages = sid_from_string(L"S-1-15-2-1");   // ALL APPLICATION PACKAGES
-        if (!all_packages) return std::unexpected(all_packages.error());
-        restricting.push_back(std::move(*all_packages));
+        // What a program needs to start at all: Windows' folders (Users), its loader's shared objects (Everyone, and
+        // RESTRICTED, the entry Windows keeps for such tokens).
+        for (const auto type : {WinWorldSid, WinBuiltinUsersSid, WinRestrictedCodeSid}) {
+            auto s = well_known(type);
+            if (!s) return std::unexpected(s.error());
+            restricting.push_back(std::move(*s));
+        }
         if (!info->logon.empty()) restricting.push_back(info->logon);
     } else {
         restricting.push_back(info->user);
@@ -594,12 +763,16 @@ Result<SandboxLaunch> prepare_sandbox(const SandboxPolicy& policy, const stdfs::
             win::LocalPtr<wchar_t> owned_text(sid_text);
             PWSTR folder = nullptr;
             if (SUCCEEDED(::GetAppContainerFolderPath(sid_text, &folder)) && folder != nullptr) {
-                const stdfs::path temp = stdfs::path(folder) / L"Temp";
+                const stdfs::path own(folder);   // %LOCALAPPDATA%\Packages\<profile>\AC
+                const stdfs::path temp = own / L"Temp";
                 ::CoTaskMemFree(folder);
+                // CreateProcess points LOCALAPPDATA at the container's folder and fails (error 203) without one to change.
+                launch.env.emplace_back("LOCALAPPDATA", win::narrow(own.parent_path().parent_path().parent_path().native()));
                 std::error_code ec;
                 if (stdfs::is_directory(temp, ec)) {
                     const std::string t = win::narrow(temp.native());
-                    launch.env = {{"TEMP", t}, {"TMP", t}};
+                    launch.env.emplace_back("TEMP", t);
+                    launch.env.emplace_back("TMP", t);
                 }
             }
         }

@@ -34,7 +34,7 @@ std::string py_root() {
                 for (std::size_t p = dir.find('/'); p != std::string::npos; p = dir.find('/')) dir.replace(p, 1, "--");
                 for (const Json& f : files.items()) write_file(r / kind / dir / "snapshots" / "abc" / f.str(), "w");
             }
-        return r.string();
+        return r.generic_string();   // it goes into JSON text, where a backslash is an escape
     }();
     return root;
 }

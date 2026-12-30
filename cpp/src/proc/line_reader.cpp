@@ -5,6 +5,7 @@
 #include <cerrno>
 #include <cstring>
 #include <thread>
+#include <utility>
 #include <vector>
 
 #include "astrala/proc/line_reader.hpp"
@@ -137,7 +138,8 @@ LineReader::LineReader(UniqueFd fd, LineLimits limits) noexcept : fd_(std::move(
 std::optional<Line> LineReader::take_line() {
     while (true) {
         std::size_t end = std::string::npos;
-        for (std::size_t i = 0; i < buffer_.size(); ++i) {
+        const std::size_t from = std::exchange(scanned_, 0);   // 0 again: every way out but the last takes bytes away
+        for (std::size_t i = from; i < buffer_.size(); ++i) {
             const char c = buffer_[i];
             if (c == '\n' || (limits_.split_on_cr && c == '\r')) {
                 end = i;
@@ -173,6 +175,7 @@ std::optional<Line> LineReader::take_line() {
             buffer_.clear();
             return line;
         }
+        scanned_ = buffer_.size();
         return std::nullopt;
     }
 }

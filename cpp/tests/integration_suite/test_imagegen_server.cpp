@@ -12,6 +12,7 @@
 #include <cstdlib>
 
 #include "i2_common.hpp"
+#include "programs.hpp"
 
 using namespace i2;
 
@@ -166,8 +167,7 @@ ServerMode& sm() {
         // a regular, non-symlink executable named astrala-engine in $ASTRALA_ENGINES_DIR, the first place searched.
         const auto engines = tmp / "engines";
         stdfs::create_directories(engines);
-        const auto cli = engines / "astrala-engine";
-        stdfs::copy_file(self_exe(), cli);
+        (void)astrala::testing::copy_program(self_exe(), engines / "astrala-engine");
         auto s = std::make_shared<ServerMode>("imagegen-iso");
         s->server.env().emplace_back("ASTRALA_ENGINES_DIR", engines.string());
         // The Hugging Face cache is now the app's own <data>/models/hub (platform::hf_hub_dir(), NOPY.md); the Python
@@ -382,7 +382,7 @@ TEST(test_each_family_runs_with_its_recipe) {
     REQUIRE(after(a, "--scheduler") == "discrete" && j["steps"] == Json(8));
     a = run(obj({{"prompt", "a cat"}, {"model", mid["sd_xl_base_1.0.safetensors#lightning-4step"]}, {"size", "512x512"}, {"steps", 30}})).second;
     REQUIRE(a[0] == "-m" && after(a, "--steps") == "4" && after(a, "-p") == "a cat <lora:sdxl_lightning_4step_lora:1>");
-    REQUIRE(ends_with(after(a, "--lora-model-dir"), "snapshots/" + std::string(40, 'a')));
+    REQUIRE(ends_with(std::filesystem::path(after(a, "--lora-model-dir")).generic_string(), "snapshots/" + std::string(40, 'a')));
     auto [img, a3] = run(obj({{"prompt", "a dog"}, {"model", mid["v1-5-pruned-emaonly.safetensors"]}, {"size", "512x512"}}));
     REQUIRE(a3[0] == "-m" && after(a3, "--sampling-method") == "euler_a" && after(a3, "--cfg-scale") == "7");
     // image to image (SD 1.5: -i with --strength) and reference editing (FLUX.2 klein: -r)
@@ -439,7 +439,7 @@ ServerMode& rerank_server() {
         const auto tmp = run_dir("rerank-tmp");
         const auto engines = tmp / "engines";
         stdfs::create_directories(engines);
-        stdfs::copy_file(I2_FAKE_LLAMA, engines / "astrala-engine");
+        (void)astrala::testing::copy_program(I2_FAKE_LLAMA, engines / "astrala-engine");
         auto s = std::make_shared<ServerMode>("imagegen-rerank");
         s->server.env().emplace_back("ASTRALA_ENGINES_DIR", engines.string());
         const auto snap = s->data / "models" / "hub" / "models--ggml-org--Qwen3-Reranker-0.6B-Q8_0-GGUF";

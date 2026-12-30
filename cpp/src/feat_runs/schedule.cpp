@@ -6,6 +6,7 @@
 #include "schedule.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
@@ -17,6 +18,10 @@
 
 #include "astrala/base/text.hpp"
 #include "tz.hpp"
+
+#if ASTRALA_WINDOWS
+#include <unicode/ucal.h>
+#endif
 
 namespace astrala::feat_runs {
 
@@ -409,6 +414,16 @@ std::string local_tz_name() {
         std::string name(tz, ::strnlen(tz, kMaxTzNameBytes + 1));
         if (load_zone(name)) return name;
     }
+#if ASTRALA_WINDOWS
+    UErrorCode status = U_ZERO_ERROR;
+    std::array<UChar, 128> host{};
+    const auto len = ucal_getHostTimeZone(host.data(), static_cast<std::int32_t>(host.size()), &status);
+    if (U_SUCCESS(status) && len > 0 && len < static_cast<std::int32_t>(host.size())) {
+        std::string name;
+        for (std::int32_t i = 0; i < len; ++i) name.push_back(static_cast<char>(host[static_cast<std::size_t>(i)]));   // ASCII names
+        if (load_zone(name)) return name;
+    }
+#endif
     std::error_code ec;
     const auto link = std::filesystem::canonical("/etc/localtime", ec);
     if (!ec) {

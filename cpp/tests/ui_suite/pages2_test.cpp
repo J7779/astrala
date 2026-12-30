@@ -22,7 +22,7 @@ void report(const std::vector<std::string>& errors) {
 }
 
 bool wait_for(const std::function<bool()>& f, std::chrono::seconds timeout) {   // harness.wait_for
-    const auto until = std::chrono::steady_clock::now() + timeout;
+    const auto until = std::chrono::steady_clock::now() + uikit::patient(timeout);
     do {
         if (f()) return true;
         std::this_thread::sleep_for(200ms);
@@ -117,7 +117,7 @@ void memory_settings(int width) {
     REQUIRE(b.wait_visible("#page-chat:not([hidden])"));
     (void)b.eval("import('/static/js/app.js').then((m) => m.openSettings('memory'))");
     REQUIRE(b.wait_visible(".ws-sec #ws-mem-new"));
-    CHECK_EQ(b.count_text(".ws-sec", "not removed by the 28-day retention"), 1);
+    CHECK(uikit::count_is([&] { return b.count_text(".ws-sec", "not removed by the 28-day retention"); }, 1));
     const std::string fact = std::format("Prefers tea over coffee w{}", width);
     CHECK(b.fill("#ws-mem-new", fact));
     CHECK(b.click_role("button", "Add", false, ".ws-add"));
@@ -207,7 +207,7 @@ void runs_page_flow(int width, std::string_view scheme) {
     REQUIRE(b.goto_url(s.base() + "/?nosplash#/runs/" + rid));
     CHECK(b.wait_visible(".run-head .run-st[data-st='done']", 10s));
     CHECK(b.wait_visible(".run-log details.tool"));
-    CHECK_EQ(b.count_role("button", "Continue in chat", false, ".run-head"), 1);
+    CHECK(uikit::count_is([&] { return b.count_role("button", "Continue in chat", false, ".run-head"); }, 1));
     // new run from the dialog (tools off)
     REQUIRE(b.goto_url(s.base() + "/?nosplash#/runs"));
     const std::string title = std::format("Hello from the dialog {}", width);
@@ -228,7 +228,10 @@ void runs_page_flow(int width, std::string_view scheme) {
     CHECK(b.fill(".dialog input[aria-label=Schedule]", "weekdays 07:45"));
     CHECK(b.tag(".sched-preview", "Weekdays at 07:45", "preview"));
     CHECK(b.click_role("button", "Save", false, ".dialog"));
-    CHECK(b.tag(".sched-row", std::format("Digest {}", width), "sched-row"));
+    if (!b.tag(".sched-row", std::format("Digest {}", width), "sched-row")) {
+        std::fputs(std::format("  dialog: {}\n  toasts: {}\n", b.inner_text(".dialog"), b.inner_text(".snackbar")).c_str(), stderr);
+        CHECK(false);
+    }
     bool listed = false;
     for (const auto& x : get(s, "/api/runs/schedules")["schedules"].items()) listed = listed || x["name"].str() == std::format("Digest {}", width);
     CHECK(listed);
@@ -290,8 +293,8 @@ void lanserve_section(int width) {
     const std::string url = std::format("http://127.0.0.1:{}", lport);
     CHECK(b.tag(".lan-settings .lan-urls code", url, "lan-url"));
     CHECK(b.tag(".lan-settings .lan-link code", url + "/a/desk-helper", "lan-link"));
-    CHECK_EQ(b.count_role("button", "Copy hosted page link", false, ".lan-settings"), 1);
-    CHECK_EQ(b.count_role("button", "Copy OpenAI base URL", false, ".lan-settings"), 1);
+    CHECK(uikit::count_is([&] { return b.count_role("button", "Copy hosted page link", false, ".lan-settings"); }, 1));
+    CHECK(uikit::count_is([&] { return b.count_role("button", "Copy OpenAI base URL", false, ".lan-settings"); }, 1));
     {   // the hosted page opens through the LAN listener (another browser, as a device on the network would)
         Browser other;
         REQUIRE(other.ok());

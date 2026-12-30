@@ -61,10 +61,10 @@ void open_tabs(const Server& srv, int width, std::string_view scheme, bool with_
             b.wait_ms(300);
             CHECK(b.count(".ins-table tbody tr") >= 1);
         }
-        if (name == "cost") CHECK_EQ(b.count_text("body", "Estimates, not measurements."), 1);
+        if (name == "cost") CHECK(uikit::count_is([&] { return b.count_text("body", "Estimates, not measurements."); }, 1));
         if (name == "system") {
             CHECK(b.wait_visible(".live-grid .kpi", 6s));
-            CHECK_EQ(b.count(".live-grid .kpi"), 5);
+            CHECK(uikit::count_is([&] { return b.count(".live-grid .kpi"); }, 5));
         }
     }
     // live polling stops once the System tab is left

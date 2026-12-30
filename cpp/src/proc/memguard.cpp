@@ -5,6 +5,7 @@
 #include <sys/stat.h>
 
 #include <algorithm>
+#include <cstdlib>
 #include <format>
 #include <mutex>
 #include <utility>
@@ -42,7 +43,21 @@ Result<SystemMemory> read_memory() {
         std::lock_guard lock(g_source_mu);
         src = g_source;
     }
-    return src ? src() : system_memory();
+    if (src) return src();
+    auto m = system_memory();
+#ifndef NDEBUG
+    // Debug builds only (a release build does not contain this): the tests' stand-in engines need almost no memory, but
+    // the checks count what the real engine would take, more than a small build machine has free.
+    static const std::uint64_t test_available = [] {
+        const char* v = std::getenv("ASTRALA_TEST_AVAILABLE_GB");
+        return v != nullptr ? static_cast<std::uint64_t>(std::strtoul(v, nullptr, 10)) << 30 : std::uint64_t{0};
+    }();
+    if (m && m->available < test_available) {
+        m->available = test_available;
+        m->total = std::max(m->total, m->used + test_available);
+    }
+#endif
+    return m;
 }
 
 Result<std::uint64_t> spare_memory() {

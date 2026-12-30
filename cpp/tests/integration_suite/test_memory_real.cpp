@@ -22,7 +22,7 @@ void needs_lfm() {
 }
 
 bool alive(int pid) {
-    return run_command({"/bin/ps", "-p", std::to_string(pid)}, environ_pairs()).returncode == 0;
+    return pid_alive(pid);
 }
 
 struct FakeSet {

@@ -34,7 +34,9 @@ add_executable(auth_crosscheck ${CMAKE_SOURCE_DIR}/tests/feat_auth/crosscheck_to
 target_link_libraries(auth_crosscheck PRIVATE astrala_feat_auth)
 target_include_directories(auth_crosscheck PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/tests)
 get_filename_component(_auth_build_name ${CMAKE_BINARY_DIR} NAME)
-add_test(NAME feat_auth_python_crosscheck
-  COMMAND /bin/zsh ${CMAKE_SOURCE_DIR}/tests/feat_auth/crosscheck.zsh $<TARGET_FILE:auth_crosscheck>
-          ${CMAKE_SOURCE_DIR}/../.test-data/cpp-auth/${_auth_build_name})
-set_tests_properties(feat_auth_python_crosscheck PROPERTIES DEPENDS feat_auth)
+if(NOT ASTRALA_WINDOWS)   # a zsh script over /usr/bin/sqlite3 and gunzip; the data format it checks is the same on every system
+  add_test(NAME feat_auth_python_crosscheck
+    COMMAND /bin/zsh ${CMAKE_SOURCE_DIR}/tests/feat_auth/crosscheck.zsh $<TARGET_FILE:auth_crosscheck>
+            ${CMAKE_SOURCE_DIR}/../.test-data/cpp-auth/${_auth_build_name})
+  set_tests_properties(feat_auth_python_crosscheck PROPERTIES DEPENDS feat_auth)
+endif()

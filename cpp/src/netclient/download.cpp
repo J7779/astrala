@@ -317,7 +317,7 @@ Result<DownloadResult> download_file(const Client& client, const DownloadOptions
     File pf(fsops::open_rw_nofollow(*partial));
     if (!pf.ok()) return fail(errno == ELOOP ? "blocked" : "io", "The partial file could not be opened.");
     const auto lock_deadline = opt.lock_timeout.count() > 0 ? Clock::now() + opt.lock_timeout : Clock::time_point::max();
-    for (int lock_err = fsops::try_lock(pf.get()); lock_err != 0; lock_err = fsops::try_lock(pf.get())) {
+    for (int lock_err = fsops::try_lock_beside_data(pf.get()); lock_err != 0; lock_err = fsops::try_lock_beside_data(pf.get())) {
         if (lock_err != EWOULDBLOCK) return fail("io", "The partial file could not be locked.");
         if (stop.stop_requested()) return fail("cancelled", "The download was cancelled.", 499);
         if (Clock::now() > lock_deadline) return fail("busy", "Another download of this file is running.", 409);

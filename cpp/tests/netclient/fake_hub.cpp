@@ -148,7 +148,7 @@ void handle(const mini_http::Request& q, mini_http::Conn& c) {
     const bool head_only = q.method == "HEAD";
     {
         std::lock_guard lock(g_log);
-        std::ofstream(stdfs::path(g_data) / "requests.log", std::ios::app)
+        std::ofstream(stdfs::path(g_data) / "requests.log", std::ios::app | std::ios::binary)
             << std::format("{} {} range={} ifrange={} auth={}\n", q.method, q.target, header_or_none(q, "range"), header_or_none(q, "if-range"),
                            q.header("authorization").empty() ? "no" : "yes");
     }

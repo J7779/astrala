@@ -172,7 +172,7 @@ Json list_files(const fs::path& base, std::string_view q, const fs::path& data_d
         for (const auto& n : names) {
             if (n.starts_with(".")) continue;
             ++seen;
-            const std::string rel = (root / n).lexically_relative(base).string();
+            const std::string rel = (root / n).lexically_relative(base).generic_string();
             const std::string low = text::to_lower_ascii(rel);
             const std::string nl = text::to_lower_ascii(n);
             if (needle.empty()) hits.emplace_back(static_cast<int>(std::ranges::count(rel, '/')), rel);

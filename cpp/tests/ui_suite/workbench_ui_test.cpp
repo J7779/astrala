@@ -105,7 +105,7 @@ TEST(ui_workbench_test_workbench_tree_diff_review_terminal) {
     CHECK(b.click(".tabs .tab", "Git"));
     CHECK(b.click(".wb-file-open", "main.py"));
     REQUIRE(b.wait_visible(".wb-stage-hunk"));
-    CHECK_EQ(b.count(".wb-hunk"), 2);
+    CHECK(uikit::count_is([&] { return b.count(".wb-hunk"); }, 2));
     CHECK(b.click_js("document.querySelectorAll('.wb-stage-hunk')[1]"));
     CHECK(b.wait_js("[...(document.querySelector('.wb-group')?.querySelectorAll('.wb-file') || [])].some((e) => e.innerText.includes('main.py'))"));
     b.wait_ms(300);
@@ -132,7 +132,7 @@ TEST(ui_workbench_test_workbench_tree_diff_review_terminal) {
     }
     CHECK(b.click(".tabs .tab", "Review"));
     REQUIRE(b.wait_visible(".wb-reject-hunk"));
-    CHECK_EQ(b.count(".wb-rfile .wb-hunk"), 2);
+    CHECK(uikit::count_is([&] { return b.count(".wb-rfile .wb-hunk"); }, 2));
     CHECK(b.click(".wb-reject-hunk"));
     CHECK(b.wait_js("document.querySelectorAll('.wb-rfile .wb-hunk').length === 1", 10s));
     std::string want = before;

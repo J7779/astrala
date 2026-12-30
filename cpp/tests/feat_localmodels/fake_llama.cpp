@@ -7,7 +7,7 @@
 //   crash_start     exits with code 3 after writing an error line
 //   crash_stream    dies after the first streamed chunk
 //   hang_shutdown   ignores SIGTERM
-//   wrong_port      listens on port+1 (never becomes healthy)
+//   wrong_port      listens on another port (never becomes healthy)
 //   help            (argv has --help) prints an option table
 //   grandchild      starts a `sleep` grandchild (pid printed as "grandchild <pid>") and ignores SIGTERM
 //   probe           tries to write next to the runtime folder (the data folder) and to connect to 192.0.2.1:80,
@@ -45,6 +45,7 @@
 #define SO_NOSIGPIPE (-1)
 #endif
 #endif
+#include "binary_stdio.hpp"
 #include "mini_http.hpp"   // cpp/tests/mini_http.hpp (Windows: Winsock through tests/http/tsock.hpp)
 
 #if !ASTRALA_WINDOWS
@@ -155,6 +156,11 @@ void reply(mini_http::Conn& c, int code, const Json& obj) {
 
 int main(int argc, char** argv) {
     g_argv.assign(argv, argv + argc);
+    astrala::testing::binary_stdio();
+    if (argc > 1 && std::string_view(argv[argc - 1]) == "--version") {   // as the llama-server of astrala-engine answers
+        say("version: 1.1.1 (fake)");
+        return 0;
+    }
 #if ASTRALA_WINDOWS   // no SIGPIPE; the "grandchild" mode's child (below) only waits to be killed
     if (argc == 2 && std::string_view(argv[1]) == "--sleep-forever")
         for (;;) std::this_thread::sleep_for(std::chrono::hours(1));
@@ -252,7 +258,7 @@ int main(int argc, char** argv) {
     }
     if (mode == "hang_shutdown") ::signal(SIGTERM, ignoring_sigterm);
 #endif
-    if (mode == "wrong_port") port += 1;
+    if (mode == "wrong_port") port = 0;   // any free one: the next port up may belong to another program
     const auto started = std::chrono::steady_clock::now();
     const bool rerank = has("--rerank");
     const bool vision = has("--mmproj");

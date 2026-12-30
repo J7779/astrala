@@ -579,12 +579,12 @@ TEST(refused_flood_never_stalls_on_the_log) {
 
 #include <csignal>
 #include <cstdlib>
-// spawn_self() returns the exit code; a crash (an NTSTATUS exception code) or abort() (exit code 3 on Windows) reads
+// spawn_self() returns the exit code; a crash (an NTSTATUS exception code) or abort() (0xC0000409 or exit code 3) reads
 // as "killed by a signal" for the checks below, which are written with the POSIX wait macros.
 #define WIFSIGNALED(s) (static_cast<unsigned>(s) >= 0xC0000000u || (s) == 3)
 #define WIFEXITED(s) (!WIFSIGNALED(s))
 #define WEXITSTATUS(s) (s)
-#define WTERMSIG(s) ((s) == 3 ? SIGABRT : SIGSEGV)
+#define WTERMSIG(s) ((s) == 3 || static_cast<unsigned>(s) == 0xC0000409u ? SIGABRT : SIGSEGV)
 #else
 #include <spawn.h>
 #include <sys/wait.h>

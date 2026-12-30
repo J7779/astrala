@@ -93,7 +93,14 @@ TEST(ui_chat_audio_test_recorder_with_fake_stream_attach_cancel_and_cap) {
     REQUIRE(b.ok());
     open_chat(b);
     CHECK(b.click(".ai-rec-btn"));
-    REQUIRE(b.wait_visible(".ai-recording", 5s));
+    if (!b.wait_visible(".ai-recording", 30s)) {
+        std::fputs(std::format("  recorder: {}\n", b.eval("({mic: window.__micCalls, focus: document.activeElement?.className, hash: location.hash, "
+                                                          "buttons: document.querySelectorAll('.ai-rec-btn').length, "
+                                                          "pressed: document.querySelector('.ai-rec-btn')?.getAttribute('aria-pressed'), "
+                                                          "box: document.querySelector('.ai-chips')?.outerHTML.slice(0, 300), "
+                                                          "toasts: [...document.querySelectorAll('.toast')].map((e) => e.innerText)})").dump()).c_str(), stderr);
+        REQUIRE(b.visible(".ai-recording"));
+    }
     CHECK_EQ(jstr(b.eval("document.querySelector('.ai-rec-btn').getAttribute('aria-pressed')")), std::string("true"));
     b.wait_ms(1600);
     const std::string t = b.inner_text(".ai-time");
@@ -102,16 +109,16 @@ TEST(ui_chat_audio_test_recorder_with_fake_stream_attach_cancel_and_cap) {
     (void)b.screenshot(shot("chat-audio-recording.png"));
     CHECK(b.click_role("button", "Stop and attach the recording"));
     CHECK(chip_named(b, "voice-message-\\d{4}\\.wav"));
-    CHECK_EQ(b.count(".ai-recording"), 0);
+    CHECK(uikit::count_is([&] { return b.count(".ai-recording"); }, 0));
     CHECK_EQ(jstr(b.eval("document.querySelector('.ai-rec-btn').getAttribute('aria-pressed')")), std::string("false"));
     // cancel: nothing is attached
     CHECK(b.click(".ai-rec-btn"));
-    REQUIRE(b.wait_visible(".ai-recording", 5s));
+    REQUIRE(b.wait_visible(".ai-recording", 30s));
     b.wait_ms(600);
     CHECK(b.click_role("button", "Cancel the recording"));
     b.wait_ms(800);
-    CHECK_EQ(b.count(".ai-chip"), 1);
-    CHECK_EQ(b.count(".ai-recording"), 0);
+    CHECK(uikit::count_is([&] { return b.count(".ai-chip"); }, 1));
+    CHECK(uikit::count_is([&] { return b.count(".ai-recording"); }, 0));
     // the cap stops the recorder by itself
     const Json got = b.eval(R"((async () => {
       const m = await import('/static/js/audio-input.js');

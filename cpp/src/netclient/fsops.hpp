@@ -9,6 +9,8 @@
 //                          the finished file can be renamed while open
 //   try_lock()             flock(LOCK_EX | LOCK_NB): 0, EWOULDBLOCK when another holder has it, or an errno.
 //                          Windows: LockFileEx on the whole file (exclusive, fail immediately)
+//   try_lock_beside_data() the same, for a file whose contents others read meanwhile. Windows locks keep every other
+//                          handle from reading, so there it locks one byte far beyond any content; closing unlocks
 //   unlock()               flock(LOCK_UN) / UnlockFileEx
 //   truncate_zero(), seek_to(), full_sync(), sync_dir(), same_file()
 //   make_dir()             mkdir(0755); Windows: CreateDirectoryW (the folder's inherited ACL)
@@ -114,6 +116,15 @@ inline int try_lock(int fd) noexcept {
     return e == ERROR_LOCK_VIOLATION || e == ERROR_IO_PENDING ? EWOULDBLOCK : EIO;
 }
 
+inline int try_lock_beside_data(int fd) noexcept {
+    OVERLAPPED ov{};
+    ov.Offset = 0xFFFFFFFEu;
+    ov.OffsetHigh = 0x7FFFFFFFu;
+    if (::LockFileEx(fileio::os_handle(fd), LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &ov) != 0) return 0;
+    const DWORD e = ::GetLastError();
+    return e == ERROR_LOCK_VIOLATION || e == ERROR_IO_PENDING ? EWOULDBLOCK : EIO;
+}
+
 inline void unlock(int fd) noexcept {
     OVERLAPPED ov{};
     (void)::UnlockFileEx(fileio::os_handle(fd), 0, MAXDWORD, MAXDWORD, &ov);
@@ -150,7 +161,13 @@ inline bool make_dir(const std::filesystem::path& p) noexcept {
 }
 
 inline bool rename_replace(const std::filesystem::path& from, const std::filesystem::path& to) noexcept {
-    return ::MoveFileExW(from.c_str(), to.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+    // Another program (a virus scanner, a second download of the same file) may have either file open for a moment.
+    for (int attempt = 0;; ++attempt) {
+        if (::MoveFileExW(from.c_str(), to.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0) return true;
+        const DWORD e = ::GetLastError();
+        if ((e != ERROR_ACCESS_DENIED && e != ERROR_SHARING_VIOLATION) || attempt == 100) return false;
+        ::Sleep(10);
+    }
 }
 
 inline void remove_file(const std::filesystem::path& p) noexcept { (void)::DeleteFileW(p.c_str()); }
@@ -206,6 +223,7 @@ inline int open_rw_nofollow(const std::filesystem::path& p) noexcept {
 }
 inline int close_fd(int fd) noexcept { return ::close(fd); }
 inline int try_lock(int fd) noexcept { return ::flock(fd, LOCK_EX | LOCK_NB) == 0 ? 0 : errno; }
+inline int try_lock_beside_data(int fd) noexcept { return try_lock(fd); }
 inline void unlock(int fd) noexcept { (void)::flock(fd, LOCK_UN); }
 inline bool truncate_zero(int fd) noexcept { return ::ftruncate(fd, 0) == 0; }
 inline bool seek_to(int fd, std::uint64_t off) noexcept { return ::lseek(fd, static_cast<off_t>(off), SEEK_SET) >= 0; }

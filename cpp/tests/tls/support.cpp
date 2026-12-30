@@ -160,19 +160,19 @@ void ensure_certs() {
         // intermediate CA
         ossl({"ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", p("inter_sec1.key")});
         ossl({"req", "-new", "-key", p("inter_sec1.key"), "-out", p("inter.csr"), "-subj", "/CN=Astrala Test Intermediate"});
-        ossl({"x509", "-req", "-sha256", "-in", p("inter.csr"), "-CA", p("ca.crt"), "-CAkey", p("ca_sec1.key"), "-CAcreateserial",
+        ossl({"x509", "-req", "-sha256", "-in", p("inter.csr"), "-CA", p("ca.crt"), "-CAkey", p("ca_sec1.key"), "-CAserial", p("ca.srl"), "-CAcreateserial",
               "-out", p("inter.crt"), "-days", "3", "-extfile", p("ca.ext")});
         // RSA leaf issued by the root
         ossl({"genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048", "-out", p("rsa.key")});
         ossl({"rsa", "-in", p("rsa.key"), "-out", p("rsa_trad.key")});
         ossl({"req", "-new", "-key", p("rsa.key"), "-out", p("rsa.csr"), "-subj", "/CN=localhost"});
-        ossl({"x509", "-req", "-sha256", "-in", p("rsa.csr"), "-CA", p("ca.crt"), "-CAkey", p("ca_sec1.key"), "-CAcreateserial",
+        ossl({"x509", "-req", "-sha256", "-in", p("rsa.csr"), "-CA", p("ca.crt"), "-CAkey", p("ca_sec1.key"), "-CAserial", p("ca.srl"), "-CAcreateserial",
               "-out", p("rsa.crt"), "-days", "3", "-extfile", p("leaf.ext")});
         // EC leaf issued by the intermediate
         ossl({"ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", p("ec_sec1.key")});
         ossl({"pkcs8", "-topk8", "-nocrypt", "-in", p("ec_sec1.key"), "-out", p("ec.key")});
         ossl({"req", "-new", "-key", p("ec_sec1.key"), "-out", p("ec.csr"), "-subj", "/CN=localhost"});
-        ossl({"x509", "-req", "-sha256", "-in", p("ec.csr"), "-CA", p("inter.crt"), "-CAkey", p("inter_sec1.key"), "-CAcreateserial",
+        ossl({"x509", "-req", "-sha256", "-in", p("ec.csr"), "-CA", p("inter.crt"), "-CAkey", p("inter_sec1.key"), "-CAserial", p("inter.srl"), "-CAcreateserial",
               "-out", p("ec.crt"), "-days", "3", "-extfile", p("leaf.ext")});
         write_text(d / "ec_chain.crt", read_text(d / "ec.crt") + read_text(d / "inter.crt"));
         write_text(d / "ec_chain_reversed.crt", read_text(d / "inter.crt") + read_text(d / "ec.crt"));

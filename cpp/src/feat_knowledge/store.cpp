@@ -14,6 +14,7 @@
 #include <set>
 
 #include "astrala/base/fs.hpp"
+#include "astrala/base/pathsep.hpp"
 #include "astrala/base/ids.hpp"
 #include "astrala/base/text.hpp"
 #include "astrala/db/database.hpp"
@@ -111,7 +112,7 @@ bool among(const R& range, std::string_view v) {
 
 // Path(name).suffix.lower()
 std::string suffix_lower(std::string_view name) {
-    const auto slash = name.rfind('/');
+    const auto slash = astrala::text::last_separator(name);
     const std::string_view base = slash == std::string_view::npos ? name : name.substr(slash + 1);
     const auto dot = base.rfind('.');
     if (dot == std::string_view::npos || dot == 0 || dot + 1 == base.size()) return {};

@@ -280,7 +280,7 @@ Result<Json> run(const Locations& where, const PresetSink& presets, bool dry) {
                 const auto comma = rest.find(',');
                 std::string piece(rest.substr(0, comma));
                 if (key.ends_with("-scaled") && piece.find(':') != std::string::npos) piece = piece.substr(0, piece.rfind(':'));
-                if (piece.starts_with('/') || piece.starts_with('~')) {
+                if (piece.starts_with('/') || piece.starts_with('~') || stdfs::path(piece).is_absolute()) {
                     bool is_copy = false;
                     for (const Json& pair : copied.items()) is_copy = is_copy || pair[1].str() == piece;
                     if (under_old_root(piece, where.home)) {

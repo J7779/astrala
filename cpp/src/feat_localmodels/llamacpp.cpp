@@ -486,16 +486,17 @@ std::vector<LlamaServerInfo> find_servers(const stdfs::path& runtime_in) {
     std::error_code ec;
     auto runtime = stdfs::weakly_canonical(runtime_in, ec);
     if (ec) runtime = runtime_in;
-#if ASTRALA_WINDOWS
-    const std::string marker = (runtime / "llama-").string();
-#else
-    const std::string marker = runtime.string() + "/llama-";
-#endif
+    const std::string marker = runtime.generic_string() + "/llama-";
     const Json reg = read_registry(runtime);
     std::vector<LlamaServerInfo> out;
     const auto rows = ps();
     for (const auto& row : rows) {
-        if (row.cmd.find("--api-key-file") == std::string::npos || row.cmd.find(marker) == std::string::npos) continue;
+#if ASTRALA_WINDOWS   // "\\" and "/" separate folders alike there
+        const std::string cmd = text::replace_all(row.cmd, "\\", "/");
+#else
+        const std::string& cmd = row.cmd;
+#endif
+        if (cmd.find("--api-key-file") == std::string::npos || cmd.find(marker) == std::string::npos) continue;
         if (row.cmd.find("astrala.guardian") != std::string::npos || row.cmd.find("--astrala-guardian") != std::string::npos) continue;
         if (row.cmd.starts_with("/usr/bin/sandbox-exec")) continue;   // the moment before exec: the same pid follows
         if (row.cmd.starts_with(proc::kBubblewrap)) continue;         // Linux: the sandbox's own processes

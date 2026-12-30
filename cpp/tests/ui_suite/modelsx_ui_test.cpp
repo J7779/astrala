@@ -117,7 +117,7 @@ TEST(ui_modelsx_test_arena_battle_and_vote) {
     const std::string after = jstr(b.eval("[...document.querySelectorAll('.mx-arena .mx-side-head')].map((e) => e.innerText).join(' ')"));
     CHECK(after.contains("fake-native") && after.contains("fake-tags"));
     REQUIRE(b.wait_visible(".mx-arena .mx-board table"));
-    CHECK_EQ(b.count(".mx-arena .mx-board tbody tr"), 2);
+    CHECK(uikit::count_is([&] { return b.count(".mx-arena .mx-board tbody tr"); }, 2));
     (void)b.screenshot(shot("modelsx-arena-after-vote.png"));
     CHECK(report(real_errors(b)));
 }

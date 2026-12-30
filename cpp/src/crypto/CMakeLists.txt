@@ -31,6 +31,8 @@ if(TARGET astrala_base)
   set(_crypto_deps base)
 endif()
 astrala_library(crypto SOURCES ${_crypto_sources} DEPS ${_crypto_deps} FRAMEWORKS Security CoreFoundation LIBS ${_crypto_libs})
+# Always optimised: without it one password check (scrypt) takes over 8 seconds, longer than sign-in waits.
+target_compile_options(astrala_crypto PRIVATE $<$<CONFIG:Debug>:-O2>)
 astrala_test(crypto SOURCES ${_crypto_tests})
 target_compile_definitions(test_crypto PRIVATE ASTRALA_CRYPTO_FIXTURES="${CMAKE_SOURCE_DIR}/tests/crypto/fixtures")
 

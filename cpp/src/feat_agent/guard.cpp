@@ -135,7 +135,12 @@ std::string expand_user(std::string_view path) {
         if (h.empty()) return std::string(path);
         return h + std::string(path.substr(1));
     }
+#if ASTRALA_WINDOWS
+    // File names are UTF-16 there: no file has a name that is not valid UTF-8, and fs::path throws on one.
+    return text::repair_utf8(path);
+#else
     return std::string(path);
+#endif
 }
 
 fs::path resolve_path(std::string_view path, std::string_view cwd) {

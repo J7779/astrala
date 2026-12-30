@@ -68,7 +68,15 @@ bool recognise(CGImageRef image, std::string& out) {
     fast.usesLanguageCorrection = YES;
     VNImageRequestHandler* handler = [[VNImageRequestHandler alloc] initWithCGImage:image options:@{}];
     NSError* error = nil;
-    if ([handler performRequests:@[ accurate, fast ] error:&error] != YES) return false;
+    // The accurate level is not available everywhere: in a virtual Mac it fails (measured 2026-12-29, macOS 27.0.1)
+    // while the fast one reads. One working level is enough.
+    if ([handler performRequests:@[ accurate, fast ] error:&error] != YES) {
+        const bool have_fast = [handler performRequests:@[ fast ] error:&error] == YES;
+        const bool have_accurate = !have_fast && [handler performRequests:@[ accurate ] error:&error] == YES;
+        if (!have_fast && !have_accurate) return false;
+        out += observations_text(have_fast ? fast.results : accurate.results);
+        return true;
+    }
     std::string a = observations_text(accurate.results), f = observations_text(fast.results);
     out += letters(f) > letters(a) ? f : a;
     return true;

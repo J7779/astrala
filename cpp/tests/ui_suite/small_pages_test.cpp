@@ -90,7 +90,7 @@ void backup_section(int width, std::string_view scheme) {
     REQUIRE(b.wait_visible("#page-chat:not([hidden])"));
     (void)b.eval("import('/static/js/app.js').then((m) => m.openSettings('dataops'))");
     REQUIRE(b.wait_visible(".dops .dops-card"));
-    CHECK_EQ(b.count_text(".settings-nav", "Backup & restore"), 1);
+    CHECK(uikit::count_is([&] { return b.count_text(".settings-nav", "Backup & restore"); }, 1));
     const auto before = http(srv.port(), "GET", "/api/dataops/backups").json()["backups"].size();
     CHECK(b.click_role("button", "Back up now"));
     CHECK(b.wait_js(std::format("document.querySelectorAll('.dops-row').length > {}", before), 30s));
@@ -108,7 +108,7 @@ void backup_section(int width, std::string_view scheme) {
     CHECK(b.wait_role("dialog", "Restore this backup?", false, {}, 1s));
     (void)b.screenshot(scratch_root() / "shots" / std::format("dataops-preview-{}-{}.png", width, scheme));
     CHECK(b.click_role("button", "Cancel", false, "[role=dialog],[role=alertdialog],dialog"));
-    CHECK_EQ(b.count_role("button", "Export my data (ZIP)"), 1);
+    CHECK(uikit::count_is([&] { return b.count_role("button", "Export my data (ZIP)"); }, 1));
     // the section fits a phone screen: no horizontal overflow
     const auto over = b.eval("(() => { const p = document.querySelector('.settings-pane'); return p.scrollWidth - p.clientWidth; })()").int_or(999);
     CHECK(over <= 1);

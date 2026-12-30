@@ -21,6 +21,7 @@
 #include "astrala/proc/process.hpp"
 #include "dataops.hpp"
 #include "base/mode_check.hpp"
+#include "refusal.hpp"
 #include "test.hpp"
 
 using namespace astrala;
@@ -174,7 +175,7 @@ TEST(attacks_refused_with_python_messages) {
                 if (want["validate"].contains("error") && v.error().message != want["validate"]["error"].str()) {
                     std::println("{} validate:\n  py:  {}\n  c++: {}", name, want["validate"]["error"].str(), v.error().message);
                 }
-                if (name != "badjson.zip") CHECK_EQ(v.error().message, want["validate"]["error"].str());
+                if (name != "badjson.zip") CHECK_EQ(v.error().message, expected_refusal(want["validate"]["error"].str()));
             }
         }
         auto s = stage(file, want["password"].str(), env);
@@ -187,7 +188,7 @@ TEST(attacks_refused_with_python_messages) {
                     std::println("{} stage:\n  py:  {}\n  c++: {}", name, want["stage"]["error"].str(), s.error().message);
                 }
                 if (name == "badjson.zip") CHECK(s.error().message.starts_with("The manifest is not valid JSON ("));
-                else CHECK_EQ(s.error().message, want["stage"]["error"].str());
+                else CHECK_EQ(s.error().message, expected_refusal(want["stage"]["error"].str()));
             }
             CHECK(!restore_left(data));
         }

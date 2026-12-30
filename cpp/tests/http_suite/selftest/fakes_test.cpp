@@ -314,6 +314,9 @@ TEST(fake_sd_cli_writes_pngs_with_its_command_line) {
 }
 
 TEST(run_command_split_keeps_stdout_and_stderr_apart) {
+#if ASTRALA_WINDOWS
+    skip("needs /bin/sh");
+#endif
     auto r = run_command_split({"/bin/sh", "-c", "echo out; echo err >&2; echo \"[$ASTRALA_KIT_STDERR]\"; exit 4"}, {});
     CHECK_EQ(r.returncode, 4);
     CHECK_EQ(r.out, std::string("out\n[]\n"));

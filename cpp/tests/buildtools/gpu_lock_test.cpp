@@ -166,6 +166,7 @@ TEST(gpu_lock_excludes_a_second_holder_and_records_the_holder) {
     });
     std::this_thread::sleep_for(std::chrono::milliseconds(1000));
     const std::string holder = read(lock);
+    if (!contains(holder, " " + me + " gpu_lock_helper_sleep\n")) std::fprintf(stderr, "  the lock file says: %s\n", holder.c_str());
     CHECK(contains(holder, " " + me + " gpu_lock_helper_sleep\n"));
     CHECK(!lock_is_free(lock));
     const auto t0 = std::chrono::steady_clock::now();

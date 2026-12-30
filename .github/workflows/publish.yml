@@ -1,0 +1,70 @@
+# Puts the packages of a finished build on the releases page, under fixed names, so that
+# https://github.com/<owner>/<repo>/releases/latest/download/<file> always gives the newest build that passed its tests.
+# Called by macos.yml, linux.yml and windows.yml after their tests; each replaces only its own files.
+name: Publish
+
+on:
+  workflow_call:
+    inputs:
+      artifacts:
+        description: Name pattern of the artifacts to publish
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # One system at a time: they share the release and its tag.
+    concurrency:
+      group: publish-latest-build
+      cancel-in-progress: false
+      queue: max
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: latest-build
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: ${{ inputs.artifacts }}
+          path: in
+      - name: Name the files after their system
+        run: |
+          mkdir out
+          for dir in in/*/; do
+            name="$(basename "$dir")"
+            for f in "$dir"*.dmg "$dir"*.zip "$dir"*.tar.gz; do
+              [ -f "$f" ] || continue
+              case "$f" in *.tar.gz) ext=tar.gz ;; *) ext="${f##*.}" ;; esac
+              cp "$f" "out/$name.$ext"
+              (cd out && sha256sum "$name.$ext" > "$name.$ext.sha256")
+            done
+          done
+          ls -l out
+          [ -n "$(ls out)" ]
+      - name: Release
+        run: |
+          cat > notes.md <<EOF
+          The newest build of the \`main\` branch that passed its tests, replaced automatically.
+
+          | System | File |
+          | --- | --- |
+          | macOS 27, Apple Silicon | \`Astrala-macos-arm64.dmg\` |
+          | Windows 10 / 11, x86-64 | \`Astrala-windows-x86_64.zip\` |
+          | Linux, x86-64 | \`Astrala-linux-x86_64.tar.gz\` |
+          | Linux, ARM64 | \`Astrala-linux-aarch64.tar.gz\` |
+
+          The builds are not signed, so macOS and Windows ask for confirmation at the first start (see the README).
+          Each file has a \`.sha256\` checksum next to it. Each system is updated when its own build finishes.
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/$TAG" -f sha="$GITHUB_SHA" -F force=true >/dev/null
+            gh release edit "$TAG" --title "Latest build" --notes-file notes.md --latest
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "Latest build" --notes-file notes.md --latest
+          fi
+          gh release upload "$TAG" out/* --clobber

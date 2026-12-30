@@ -26,6 +26,7 @@
 #include "astrala/db/database.hpp"
 #include "astrala/db/schema.hpp"
 #include "astrala/app/store_impl.hpp"
+#include "first_cleanup.hpp"
 #include "internal.hpp"   // feat_auth::detail
 #include "routes.hpp"     // feat_auth::routes
 #include "pages.hpp"
@@ -448,6 +449,7 @@ App::App(AppOptions options) {
         return;
     }
     app_->startup();
+    astrala::testing::wait_first_cleanup(*app_);
 }
 
 App::~App() {

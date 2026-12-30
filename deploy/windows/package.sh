@@ -62,7 +62,10 @@ NAME="Astrala-$VERSION-windows-x86_64"
 echo "Astrala $VERSION (Windows x86-64) -> $OUT/$NAME.zip"
 
 # ---- 1. server, helper, children, tools
+# The engine sources come first: without them CMake configures no astrala-engine target.
+[[ "${ASTRALA_SKIP_ENGINE:-0}" == 1 ]] || "$ROOT/engines/build.sh" fetch
 cmake -S "$ROOT/cpp" -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release -DASTRALA_ENGINE_GPU="${ASTRALA_ENGINE_GPU:-cpu}" \
+  -DASTRALA_ENGINE_JOBS="$JOBS" \
   "${TOOLCHAIN[@]}" >/dev/null
 cmake --build "$BUILD" -j "$JOBS" --target astrala-server template astrala astrala-mcp-stdio \
   astrala-chats-extract astrala-kb-extract astrala-media-probe
@@ -76,8 +79,8 @@ done
 
 # ---- 2. astrala-engine (the tool programs link statically: no DLLs)
 if [[ "${ASTRALA_SKIP_ENGINE:-0}" != 1 ]]; then
-  "$ROOT/engines/build.sh" fetch
-  cmake --build "$BUILD" -j "$JOBS" --target astrala-engine
+  cmake --build "$BUILD" -j 1 --target astrala-engine   # one engine after another, each with $JOBS jobs
+  "$ROOT/engines/build.sh" licenses
   [[ -f "$BUILD/bin/astrala-engine.exe" && -d "$BUILD/bin/astrala-engine.d" ]] \
     || { echo "the build did not produce $BUILD/bin/astrala-engine.exe (+ astrala-engine.d)" >&2; exit 1; }
 fi
@@ -94,7 +97,7 @@ for p in "${HELPERS[@]}"; do cp "$p" "$PKG/Helpers/"; done
 if [[ "${ASTRALA_SKIP_ENGINE:-0}" != 1 ]]; then
   cp "$BUILD/bin/astrala-engine.exe" "$PKG/bin/"
   cp -R "$BUILD/bin/astrala-engine.d" "$PKG/bin/astrala-engine.d"
-  [[ -d "$ROOT/engines/build/licenses" ]] && cp "$ROOT/engines/build/licenses/"* "$PKG/licenses/"
+  cp "$ROOT/engines/build/licenses/"* "$PKG/licenses/"
   cp "$ROOT/engines/MANIFEST.md" "$PKG/licenses/ENGINES.md"
 fi
 [[ -f "$ROOT/LICENSE" ]] && cp "$ROOT/LICENSE" "$PKG/licenses/Astrala-LICENSE.txt"
@@ -110,6 +113,11 @@ if [[ -f "$SYSROOT/share/tessdata/eng.traineddata" ]]; then
 else
   echo "warning: $SYSROOT/share/tessdata/eng.traineddata not found: text recognition will not work" >&2
 fi
+
+# Time zones for schedules (Windows has no zoneinfo folder)
+[[ -f "$SYSROOT/share/zoneinfo/Europe/Berlin" ]] || { echo "package.sh: the CLANG64 tzdata package is needed" >&2; exit 1; }
+cp -RL "$SYSROOT/share/zoneinfo" "$PKG/resources/zoneinfo"
+SHIPPED["share/zoneinfo/Europe/Berlin"]=1
 
 # The DLLs the programs load, found in the CLANG64 runtime folder, recursively. A DLL that is not there is a Windows
 # system DLL (kernel32, ws2_32, ...) and is not shipped. Helpers\template.exe loads them from bin\ via the same names,

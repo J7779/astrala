@@ -3,10 +3,16 @@
 // remember recent folders per account, create folders, read git info; protected paths (system folders, Astrala's
 // data folder) are refused; POSTs need the CSRF token; a task run with a chosen folder is listed under that folder.
 #include "i2_common.hpp"
+#include "programs.hpp"
 
 using namespace i2;
 
 namespace {
+#if ASTRALA_WINDOWS
+const std::string kGitPath = getenv_str("PATH").value_or("");
+#else
+const std::string kGitPath = "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin";
+#endif
 
 struct Route {
     std::string method, path;
@@ -42,7 +48,7 @@ World& W() {
         stdfs::create_directories(w->work / "other");
         write_file(w->work / "repo" / "README.md", "hello");
         const std::vector<std::pair<std::string, std::string>> env{
-            {"PATH", "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin"}, {"HOME", w->work.string()}, {"GIT_CONFIG_NOSYSTEM", "1"}};
+            {"PATH", kGitPath}, {"HOME", w->work.string()}, {"GIT_CONFIG_NOSYSTEM", "1"}};
         auto r = run_command({"git", "init", "-q", "-b", "dev"}, env, w->work / "repo");
         if (r.returncode != 0) throw std::runtime_error("git init failed: " + r.output);
         return w;
@@ -92,14 +98,14 @@ TEST(test_admin_browse_recent_mkdir_info) {
 TEST(test_protected_and_bad_paths_refused) {
     auto& w = W();
     auto& a = *w.sm->admin;
-    REQUIRE(a.r("GET", "/api/codeenv/browse", std::nullopt, {.params = {{"path", "/etc"}}}).status_code == 403);
-    REQUIRE(a.r("POST", "/api/codeenv/recent", J(R"({"path": "/etc"})")).status_code == 403);
+    REQUIRE(a.r("GET", "/api/codeenv/browse", std::nullopt, {.params = {{"path", astrala::testing::kSystemFolder}}}).status_code == 403);
+    REQUIRE(a.r("POST", "/api/codeenv/recent", obj({{"path", astrala::testing::kSystemFolder}})).status_code == 403);
     REQUIRE(a.r("POST", "/api/codeenv/recent", obj({{"path", w.sm->data.string()}})).status_code == 403);   // Astrala's own data folder
     REQUIRE(a.r("POST", "/api/codeenv/recent", obj({{"path", (w.sm->data / "..").string()}})).status_code == 200);   // its parent is a normal folder
-    REQUIRE(a.r("POST", "/api/codeenv/recent", J(R"({"path": "/"})")).status_code == 400);
+    REQUIRE(a.r("POST", "/api/codeenv/recent", obj({{"path", std::string(astrala::testing::kRootFolder)}})).status_code == 400);
     REQUIRE(a.r("POST", "/api/codeenv/recent", J(R"({"path": "relative"})")).status_code == 400);
     REQUIRE(a.r("GET", "/api/codeenv/info", std::nullopt, {.params = {{"path", (w.work / "missing").string()}}}).status_code == 404);
-    REQUIRE(a.r("POST", "/api/codeenv/mkdir", J(R"({"parent": "/etc", "name": "nope"})")).status_code == 403);
+    REQUIRE(a.r("POST", "/api/codeenv/mkdir", obj({{"parent", astrala::testing::kSystemFolder}, {"name", "nope"}})).status_code == 403);
 }
 
 TEST(test_post_needs_csrf) {

@@ -49,6 +49,11 @@ struct Local {
     }
 };
 
+// The runs start a moment after the server answers (503 until then), later on a busy machine.
+void wait_for_runs(Http& c) {
+    (void)wait_for([&] { return c.get("/api/runs").status_code == 200; }, 60);
+}
+
 Http& local() {
     auto& ports = fakes();
     return *fixture<Local>("local", [&] {
@@ -59,6 +64,7 @@ Http& local() {
                 l->srv = std::make_unique<Server>(data, ServerOptions{.env = ENV});
                 l->srv->start();
                 l->c = std::make_unique<Http>(l->srv->base(), HttpOptions{.timeout = 30});
+                wait_for_runs(*l->c);
                 return l;
             }).c;
 }
@@ -282,6 +288,7 @@ TEST(test_restart_marks_running_run_interrupted) {
     std::string rid;
     {
         Http c(srv.base(), {.timeout = 30});
+        wait_for_runs(c);
         rid = id_of(c.post("/api/runs", {.json = J(R"({"prompt": "Write it"})")}).json());
         (void)wait_for([&] { return run_row(c, rid)["status"] == Json("waiting"); }, 20);
     }
@@ -289,6 +296,7 @@ TEST(test_restart_marks_running_run_interrupted) {
     srv.start();
     {
         Http c(srv.base(), {.timeout = 30});
+        wait_for_runs(c);
         const Json row = run_row(c, rid);
         PY_ASSERT(key(row, "status") == Json("failed") && has(key(row, "error").str(), "Interrupted"));
         const auto evs = read_events(c, rid);
@@ -310,6 +318,7 @@ ServerMode& sm() {
                 x->s = std::make_unique<ServerMode>("runs-iso", ports);
                 x->s->server.env() = ENV;
                 x->s->start();
+                (void)wait_for([&] { return x->s->user_a->r("GET", "/api/runs").status_code == 200; }, 60);
                 return x;
             }).s;
 }

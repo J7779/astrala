@@ -412,10 +412,11 @@ std::vector<std::pair<std::string, std::string>> child_env(std::initializer_list
 }
 
 namespace {
-// Splits complete lines (\r or \n) off `buf`; lines over the cap are dropped (audiogen: limit=2**20).
-void drain_lines(std::string& buf, bool& skipping, const std::function<void(std::string_view)>& sink) {
+// Splits complete lines (\r or \n) off `buf`, whose last `added` bytes are new (the rest holds no line end: looking at it
+// again for every read would take quadratic time on a long line); lines over the cap are dropped (audiogen: limit=2**20).
+void drain_lines(std::string& buf, std::size_t added, bool& skipping, const std::function<void(std::string_view)>& sink) {
     std::size_t start = 0;
-    for (std::size_t i = 0; i < buf.size(); ++i) {
+    for (std::size_t i = buf.size() - added; i < buf.size(); ++i) {
         if (buf[i] != '\n' && buf[i] != '\r') continue;
         if (!skipping && sink) sink(std::string_view(buf).substr(start, i - start));
         skipping = false;
@@ -541,8 +542,8 @@ Result<ChildOutcome> run_child(const ChildJob& job, std::stop_token stop) {
             } else {
                 std::string& buf = is_out ? obuf : ebuf;
                 buf.append(chunk.data(), **r);
-                if (is_out) drain_lines(buf, oskip, job.on_line);
-                else drain_lines(buf, eskip, err_line);
+                if (is_out) drain_lines(buf, **r, oskip, job.on_line);
+                else drain_lines(buf, **r, eskip, err_line);
             }
         }
 #else
@@ -567,9 +568,10 @@ Result<ChildOutcome> run_child(const ChildJob& job, std::stop_token stop) {
             const ssize_t r = ::read(fd.get(), chunk.data(), chunk.size());
             if (r > 0) {
                 std::string& buf = is_out ? obuf : ebuf;
-                buf.append(chunk.data(), static_cast<std::size_t>(r));
-                if (is_out) drain_lines(buf, oskip, job.on_line);
-                else drain_lines(buf, eskip, err_line);
+                const auto got = static_cast<std::size_t>(r);
+                buf.append(chunk.data(), got);
+                if (is_out) drain_lines(buf, got, oskip, job.on_line);
+                else drain_lines(buf, got, eskip, err_line);
             } else if (r == 0 || (errno != EAGAIN && errno != EINTR)) {
                 fd = proc::UniqueFd();
             }

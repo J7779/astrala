@@ -20,6 +20,7 @@
 #include <utility>
 #include <vector>
 
+#include "astrala/base/fs.hpp"
 #include "astrala/crypto/codec.hpp"
 #include "astrala/crypto/hash.hpp"
 #include "astrala/crypto/signature.hpp"
@@ -303,7 +304,13 @@ Json wait_state(Client& c, const std::string& want, double timeout = 10.0) {
     }
 }
 
-unsigned mode_of(const stdfs::path& p) { return static_cast<unsigned>(stdfs::status(p).permissions()) & 0777U; }
+unsigned mode_of(const stdfs::path& p) {
+#if ASTRALA_WINDOWS   // the access list read back as mode bits
+    return static_cast<unsigned>(astrala::fs::get_mode(p).value_or(0777)) & 0777U;
+#else
+    return static_cast<unsigned>(stdfs::status(p).permissions()) & 0777U;
+#endif
+}
 
 std::string trim(std::string s) {
     while (!s.empty() && std::isspace(static_cast<unsigned char>(s.back()))) s.pop_back();

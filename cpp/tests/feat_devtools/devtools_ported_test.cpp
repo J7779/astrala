@@ -91,7 +91,9 @@ TEST(devtools_ported_review_binary_whole_file_only) {
     const Json f = (*files)[0];
     CHECK(f["binary"].truthy());
     CHECK(!dt::review_action(db, "owner", "b1", f["path"], Json("reject"), Json(0), Json(), 0, app.data()).has_value());
-    REQUIRE(dt::review_action(db, "owner", "b1", f["path"], Json("reject_file"), Json(), Json(), 0, app.data()).has_value());
+    auto undone = dt::review_action(db, "owner", "b1", f["path"], Json("reject_file"), Json(), Json(), 0, app.data());
+    if (!undone) std::fprintf(stderr, "  reject_file: %s\n", undone.error().message.c_str());
+    REQUIRE(undone.has_value());
     CHECK(slurp(root / "b.bin") == bin);
 }
 

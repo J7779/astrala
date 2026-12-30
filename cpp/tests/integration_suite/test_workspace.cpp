@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "i5_util.hpp"
+#include "programs.hpp"
 
 using namespace astrala::kit;
 using namespace i5;
@@ -228,7 +229,7 @@ TEST(test_skills_and_commands) {
 TEST(test_hooks_admin_only_and_audited) {
     auto& w = W();
     auto& admin = *w.sm->admin;
-    const Json hooks = J(R"([{"event": "pre_tool", "command": ["/usr/bin/true"], "matcher": "run_command"}])");
+    const Json hooks = J(astrala::testing::hook_json(R"([{"event": "pre_tool", "command": ["/usr/bin/true"], "matcher": "run_command"}])"));
     for (Api* who : {w.sm->user_a.get(), w.sm->builder.get()}) {
         PY_ASSERT(who->r("GET", "/api/workspace/hooks").status_code == 403);
         PY_ASSERT(who->r("PUT", "/api/workspace/hooks", obj({{"hooks", hooks}})).status_code == 403);
@@ -241,7 +242,7 @@ TEST(test_hooks_admin_only_and_audited) {
     auto t = admin.r("POST", "/api/workspace/hooks/test", obj({{"id", hid}}));
     PY_ASSERT(t.status_code == 200 && key(t.json(), "code") == Json(0) && key(t.json(), "timed_out") == Json(false));
     const Json rows = key(admin.r("GET", "/api/audit", std::nullopt, {.params = {{"tool", "hook:pre_tool"}}}).json(), "rows");
-    PY_ASSERT(rows.truthy() && key(nth(rows, 0), "source") == Json("hook") && has(to_text(key(rows[0], "arguments")), "/usr/bin/true"));
+    PY_ASSERT(rows.truthy() && key(nth(rows, 0), "source") == Json("hook") && has(to_text(key(rows[0], "arguments")), astrala::testing::hook_json("/usr/bin/true")));
     PY_ASSERT(key(admin.r("PUT", "/api/workspace/hooks", J(R"({"hooks": []})")).json(), "hooks") == J("[]"));
 }
 

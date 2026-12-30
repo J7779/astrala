@@ -478,7 +478,7 @@ TEST(test_exec4_git_driver_whose_name_contains_an_equals_sign) {
     stdfs::create_directories(data);
     const auto mark = gh.base / "MARK_eq";
     write_file(repo / ".gitattributes", "*.txt filter=a=b diff=c=d merge=e=f\n");
-    const std::string m = mark.string();
+    const std::string m = mark.generic_string();
     append_file(repo / ".git" / "config",
                 std::format("[filter \"a=b\"]\n\tclean = \"touch {0}; cat\"\n\tsmudge = \"touch {0}; cat\"\n\tprocess = \"touch {0}; cat\"\n"
                             "[diff \"c=d\"]\n\ttextconv = \"touch {0}; cat\"\n\tcommand = \"touch {0}; true\"\n"
@@ -530,7 +530,7 @@ TEST(test_exec4_git_never_runs_a_nested_repositorys_config) {
     (void)plain_git(inner, {"add", "x.txt"});
     (void)plain_git(inner, {"commit", "-qm", "c"});
     write_file(inner / ".gitattributes", "*.txt filter=inner\n");
-    (void)plain_git(inner, {"config", "filter.inner.clean", std::format("touch {}; cat", mark.string())});
+    (void)plain_git(inner, {"config", "filter.inner.clean", std::format("touch {}; cat", mark.generic_string())});
     (void)plain_git(repo, {"add", "vendor"});
     (void)plain_git(repo, {"commit", "-qm", "gitlink"});
     write_file(inner / "x.txt", "two\n");
@@ -887,7 +887,12 @@ TEST(test_exec12_run_command_environment_has_no_credentials) {
     REQUIRE(r.has_value());
     const std::string& out = r->text;
     ASSERT_MSG(!has(out, "CANARY-ENV"), out);
-    ASSERT_MSG(has(out, "plain=visible") && has(out, "home=" + getenv_str("HOME").value_or("")) && has(out, "PATH="), out);
+#if ASTRALA_WINDOWS   // the shell of Git for Windows writes the folder its own way ("/c/Users/...")
+    const std::string home = "home=/";
+#else
+    const std::string home = "home=" + getenv_str("HOME").value_or("");
+#endif
+    ASSERT_MSG(has(out, "plain=visible") && has(out, home) && has(out, "PATH="), out);
 }
 
 // ============================================================================ EXEC-9 (working-directory files)

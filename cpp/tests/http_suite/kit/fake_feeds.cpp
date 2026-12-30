@@ -27,7 +27,11 @@ std::string platform_key() {
     for (char& c : arch) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
     if (arch == "x86_64" || arch == "amd64") arch = "x64";
     if (arch == "aarch64") arch = "arm64";
+#if ASTRALA_WINDOWS
+    return "windows-" + arch;
+#else
     return "macos-" + arch;
+#endif
 }
 
 // --------------------------------------------------------------------------------------------------- archives

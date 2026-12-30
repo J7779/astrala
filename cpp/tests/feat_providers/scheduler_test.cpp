@@ -20,6 +20,16 @@ std::vector<std::string> actions(const Json& events) {
     return out;
 }
 
+// Waits (10 s at most) for something another thread is about to do, however slow the machine is.
+template <class F>
+bool until(F&& f) {
+    for (int i = 0; i < 2000; ++i) {
+        if (f()) return true;
+        sleep_for(0.005);
+    }
+    return false;
+}
+
 std::shared_ptr<FakeProvider> fake(std::string id = "fake", bool multi = true, double load_time = 0.02) {
     return std::make_shared<FakeProvider>(std::move(id), true, multi, load_time);
 }
@@ -62,22 +72,24 @@ TEST(sched_single_engine_provider_never_holds_two_models_even_with_a_budget) {
 
 TEST(sched_requests_for_different_models_take_turns_in_arrival_order) {
     auto p = fake();
-    p->gen_time = 0.05;
+    p->gen_time = 1.5;   // the first still runs when the last arrives
     auto r = make_manager({p});
     std::mutex mu;
     std::vector<std::string> order;
     {
         std::vector<std::jthread> ts;
-        auto one = [&](std::string tag, std::string model, double delay) {
-            sleep_for(delay);
+        auto one = [&](std::string tag, std::string model) {
             (void)gen(*r.m, model);
             std::lock_guard lock(mu);
             order.push_back(tag);
         };
-        ts.emplace_back(one, "a1", "fake::a", 0.0);
-        ts.emplace_back(one, "b1", "fake::b", 0.03);
-        ts.emplace_back(one, "a2", "fake::a", 0.04);
-        ts.emplace_back(one, "b2", "fake::b", 0.045);
+        ts.emplace_back(one, "a1", "fake::a");
+        CHECK(until([&] { return p->count("gen_start") == 1; }));
+        ts.emplace_back(one, "b1", "fake::b");
+        CHECK(until([&] { return r.m->queued() == 1; }));
+        ts.emplace_back(one, "a2", "fake::a");
+        CHECK(until([&] { return r.m->queued() == 2; }));
+        ts.emplace_back(one, "b2", "fake::b");
     }
     CHECK((order == std::vector<std::string>{"a1", "a2", "b1", "b2"}));
     CHECK_EQ(p->count("load"), 2);
@@ -106,18 +118,18 @@ TEST(sched_a_waiting_model_cannot_be_starved_by_a_busy_one) {
         waited = wall() - t0;
         stop = true;
     }
-    CHECK(waited < 0.6);
+    CHECK(waited < 5.0);   // starved, it would wait for as long as the others go on: for good
     CHECK_EQ(p->max_loaded(), 1U);
 }
 
 TEST(sched_queue_events_report_position_and_loading) {
     auto p = fake();
-    p->gen_time = 0.08;
+    p->gen_time = 1.0;
     auto r = make_manager({p});
     std::vector<Json> told;
     {
         std::jthread first([&] { (void)gen(*r.m, "fake::a"); });
-        sleep_for(0.04);
+        CHECK(until([&] { return p->count("gen_start") == 1; }));
         app::StreamOptions o;
         o.on_wait = [&](const Json& j) { told.push_back(j); };
         (void)gen(*r.m, "fake::b", o);
@@ -136,7 +148,7 @@ TEST(sched_queue_events_report_position_and_loading) {
 
 TEST(sched_concurrency_limit_per_model_and_parallel_slots) {
     auto p = fake();
-    p->gen_time = 0.05;
+    p->gen_time = 0.2;
     p->parallel["a"] = 2;
     auto r = make_manager({p});
     std::atomic<int> peak{0};
@@ -161,7 +173,7 @@ TEST(sched_concurrency_limit_per_model_and_parallel_slots) {
 
 TEST(sched_per_user_cap_lets_other_users_through) {
     auto p = fake();
-    p->gen_time = 0.05;
+    p->gen_time = 1.0;
     p->parallel["a"] = 4;
     fp::SchedulerLimits lim;
     lim.per_user_concurrent = 1;
@@ -170,17 +182,18 @@ TEST(sched_per_user_cap_lets_other_users_through) {
     std::vector<std::string> done;
     {
         std::vector<std::jthread> ts;
-        auto one = [&](std::string user, std::string tag, double delay) {
-            sleep_for(delay);
+        auto one = [&](std::string user, std::string tag) {
             app::StreamOptions o;
             o.user = user;
             (void)gen(*r.m, "fake::a", o);
             std::lock_guard lock(mu);
             done.push_back(tag);
         };
-        ts.emplace_back(one, "u1", "u1-1", 0.0);
-        ts.emplace_back(one, "u1", "u1-2", 0.005);
-        ts.emplace_back(one, "u2", "u2-1", 0.01);
+        ts.emplace_back(one, "u1", "u1-1");
+        CHECK(until([&] { return p->count("gen_start") == 1; }));
+        ts.emplace_back(one, "u1", "u1-2");
+        CHECK(until([&] { return r.m->queued() == 1; }));
+        ts.emplace_back(one, "u2", "u2-1");
     }
     const auto pos = [&](std::string_view t) { return std::ranges::find(done, t) - done.begin(); };
     CHECK(pos("u2-1") < pos("u1-2"));
@@ -188,15 +201,17 @@ TEST(sched_per_user_cap_lets_other_users_through) {
 
 TEST(sched_queue_full_is_refused_not_buffered_forever) {
     auto p = fake();
-    p->gen_time = 0.2;
+    p->gen_time = 1.0;
     fp::SchedulerLimits lim;
     lim.queue_max = 2;
     auto r = make_manager({p}, lim);
     Gen out;
     {
         std::vector<std::jthread> ts;
-        for (int i = 0; i < 3; ++i) ts.emplace_back([&] { (void)gen(*r.m, "fake::a"); });
-        sleep_for(0.05);
+        ts.emplace_back([&] { (void)gen(*r.m, "fake::a"); });
+        CHECK(until([&] { return p->count("gen_start") == 1; }));   // while the model loads, the first is queued too
+        for (int i = 0; i < 2; ++i) ts.emplace_back([&] { (void)gen(*r.m, "fake::a"); });
+        CHECK(until([&] { return r.m->queued() == 2; }));
         out = gen(*r.m, "fake::a");
     }
     REQUIRE(!out.events.empty());
@@ -206,11 +221,11 @@ TEST(sched_queue_full_is_refused_not_buffered_forever) {
 
 TEST(sched_unloads_right_after_the_reply_by_default_policy) {
     auto p = fake();
-    auto r = make_manager({p}, {}, {{"idle_unload_seconds", Json(0.15)}});
+    auto r = make_manager({p}, {}, {{"idle_unload_seconds", Json(1.0)}});
     (void)gen(*r.m, "fake::a");
     CHECK(p->loaded() == std::vector<std::string>{"a"});
     CHECK(r.m->reap().empty());
-    sleep_for(0.2);
+    sleep_for(1.1);
     CHECK(r.m->reap() == std::vector<std::string>{"fake::a"});
     CHECK(p->loaded().empty());
     CHECK(loaded_row(*r.m, "fake::a").is_null());
@@ -268,7 +283,7 @@ TEST(sched_hold_yields_to_a_waiting_model_after_its_time_slice) {
     (void)gen(*r.m, "fake::b");
     const double waited = wall() - t0;
     CHECK(waited > 0.12);
-    CHECK(waited < 1.0);
+    CHECK(waited < 5.0);
     r.m->unhold(hold);
 }
 
@@ -295,7 +310,7 @@ TEST(sched_cancelled_generation_releases_its_slot_and_the_model_still_unloads) {
     {
         std::stop_source cancel;
         std::jthread t([&] { (void)gen(*r.m, "fake::a", {}, cancel.get_token()); });
-        sleep_for(0.1);
+        CHECK(until([&] { return p->count("gen_start") == 1; }));
         CHECK(loaded_row(*r.m, "fake::a")["generating"] == Json(1));
         cancel.request_stop();
     }
@@ -308,19 +323,23 @@ TEST(sched_cancelled_generation_releases_its_slot_and_the_model_still_unloads) {
 }
 
 TEST(sched_cancelled_while_queued_or_loading_does_not_leak) {
-    auto p = fake("fake", true, 0.2);
+    auto p = fake("fake", true, 0.6);
     auto r = make_manager({p}, {}, {{"idle_unload_seconds", Json(0.05)}});
     Gen out;
     {
         std::stop_source cancel;
         std::jthread t([&] { out = gen(*r.m, "fake::a", {}, cancel.get_token()); });
-        sleep_for(0.05);
+        CHECK(until([&] { return r.m->queued() == 1; }));   // it loads
         cancel.request_stop();
     }
     CHECK_EQ(r.m->queued(), 0);
     REQUIRE(!out.events.empty());
     CHECK(out.events[0].kind == app::ProviderEvent::Kind::done);
     CHECK(out.events[0].stats.cancelled);
+    CHECK(until([&] {   // the load goes on to its end
+        const auto slots = static_cast<fp::SchedulerView&>(*r.m).slots();
+        return slots.size() == 1 && slots[0].state == "ready";
+    }));
     sleep_for(0.3);
     CHECK(loaded_row(*r.m, "fake::a")["generating"] == Json(0));
     CHECK(r.m->reap() == std::vector<std::string>{"fake::a"});
@@ -389,18 +408,18 @@ TEST(sched_non_reloading_backends_get_the_context_per_request) {
 
 TEST(sched_polite_preload_never_disturbs_a_model_in_use) {
     auto p = fake();
-    p->gen_time = 0.15;
+    p->gen_time = 1.5;
     auto r = make_manager({p});
     {
         std::jthread t([&] { (void)gen(*r.m, "fake::a"); });
-        sleep_for(0.05);
+        CHECK(until([&] { return p->count("gen_start") == 1; }));
         REQUIRE(r.m->load("fake::b", std::nullopt, "owner", true));
-        sleep_for(0.05);
+        CHECK(until([&] { return r.m->queued() == 0; }));   // dropped by the scheduler's thread
         CHECK(p->loaded() == std::vector<std::string>{"a"});
         CHECK_EQ(r.m->queued(), 0);
     }
     REQUIRE(r.m->load("fake::b", std::nullopt, "owner", true));
-    sleep_for(0.1);
+    CHECK(until([&] { return r.m->status("fake::b")["state"].str() == "ready"; }));
     CHECK(p->loaded() == std::vector<std::string>{"b"});
     CHECK_EQ(r.m->status("fake::b")["state"].str(), std::string("ready"));
 }
@@ -455,7 +474,7 @@ TEST(sched_shutdown_releases_waiters_and_unloads) {
     Gen out;
     {
         std::jthread t([&] { out = gen(*r.m, "fake::a"); });
-        sleep_for(0.05);
+        CHECK(until([&] { return r.m->queued() == 1; }));
         r.m->shutdown();
     }
     REQUIRE(!out.events.empty());
@@ -476,7 +495,7 @@ TEST(sched_status_of_resolves_names) {
 
 TEST(view_slots_limits_generating_and_queue) {
     auto p = fake();
-    p->gen_time = 0.3;
+    p->gen_time = 1.5;
     fp::SchedulerLimits lim;
     lim.queue_max = 9;
     auto r = make_manager({p}, lim, {{"memory_budget_gb", Json(12)}});
@@ -488,7 +507,7 @@ TEST(view_slots_limits_generating_and_queue) {
     {
         std::jthread a([&] { (void)gen(*r.m, "fake::a"); });
         std::jthread b([&] { (void)gen(*r.m, "fake::a"); });   // limit 1 per model: one waits
-        sleep_for(0.15);
+        CHECK(until([&] { return v.generating() == 1 && v.queued() == 1; }));
         CHECK_EQ(v.generating(), 1);
         CHECK_EQ(v.queued(), 1);
         const auto s = v.slots();
@@ -510,14 +529,13 @@ TEST(view_slots_limits_generating_and_queue) {
 
 TEST(view_generating_is_a_count) {
     auto p = fake();
-    p->gen_time = 0.3;
+    p->gen_time = 1.5;
     p->parallel["a"] = 3;
     auto r = make_manager({p});
     {
         std::vector<std::jthread> ts;
         for (int i = 0; i < 3; ++i) ts.emplace_back([&] { (void)gen(*r.m, "fake::a"); });
-        sleep_for(0.2);
-        CHECK_EQ(static_cast<fp::SchedulerView&>(*r.m).generating(), 3);
+        CHECK(until([&] { return static_cast<fp::SchedulerView&>(*r.m).generating() == 3; }));
     }
 }
 
@@ -570,15 +588,14 @@ TEST(view_rerank_unknown_or_unsupported_provider) {
 // side on a model whose limit is one request, but never beside an ordinary request.
 TEST(sched_requests_with_reserved_context_run_side_by_side) {
     auto p = fake();
-    p->gen_time = 0.3;
+    p->gen_time = 1.5;
     auto r = make_manager({p});
     app::StreamOptions shared;
     shared.shared_context = true;
     {
         std::vector<std::jthread> ts;
         for (int i = 0; i < 3; ++i) ts.emplace_back([&] { (void)gen(*r.m, "fake::a", shared); });
-        sleep_for(0.2);
-        CHECK_EQ(r.m->generating(), 3);
+        CHECK(until([&] { return r.m->generating() == 3; }));
     }
     CHECK_EQ(r.m->generating(), 0);
     CHECK_EQ(p->count("load"), 1);
@@ -616,6 +633,6 @@ TEST(sched_an_ordinary_request_waits_for_the_shared_ones_and_is_not_starved) {
         stop = true;
     }
     CHECK_EQ(beside.load(), 1);   // it had the model to itself
-    CHECK(waited < 1.0);
+    CHECK(waited < 5.0);
     CHECK_EQ(r.m->generating(), 0);
 }

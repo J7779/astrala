@@ -48,7 +48,7 @@ Hostile hostile_repo() {
     h.outside = fresh("hostile-tools");
     h.marker = h.outside / "MARKER";
     h.script = marker_script(h.outside, h.marker);
-    const std::string s = h.script.string();
+    const std::string s = h.script.generic_string();   // a backslash is an escape in Git's settings
     // Second file and commit so log/show/diff have history.
     write(h.repo / "b.dat", "binary-ish\n");
     sh_git(h.repo, {"add", "b.dat"});
@@ -67,7 +67,7 @@ Hostile hostile_repo() {
         "[interactive]\n\tdiffFilter = {0}\n[protocol]\n\tallow = always\n[protocol \"ext\"]\n\tallow = always\n"
         "[submodule]\n\trecurse = true\n[submodule \"sub\"]\n\turl = ext::sh -c {0}\n\tupdate = !{0}\n"
         "[safe]\n\tdirectory = *\n[include]\n\tpath = {2}\n",
-        s, (h.outside / "hooks").string(), (h.outside / "included.cfg").string());
+        s, (h.outside / "hooks").generic_string(), (h.outside / "included.cfg").generic_string());
     write(h.repo / ".git/config", cfg);
     write(h.outside / "included.cfg", std::format("[core]\n\tfsmonitor = {0}\n[diff \"inc\"]\n\ttextconv = {0}\n", s));
     write(h.repo / ".gitattributes", "*.txt filter=evil diff=evil merge=evil\n*.dat diff=inc\n");
@@ -123,6 +123,9 @@ TEST(git_environment_equals_python_and_is_scrubbed) {
     std::size_t expected = 0;
     for (const auto& [k, v] : f["env"].members()) {
         if (v.str() == "<inherit>") {
+#if ASTRALA_WINDOWS   // its own names, below
+            if (k != "PATH" && k != "HOME") continue;
+#endif
             if (std::getenv(k.c_str()) != nullptr) {
                 ++expected;
                 CHECK(e.contains(k));
@@ -132,6 +135,13 @@ TEST(git_environment_equals_python_and_is_scrubbed) {
         ++expected;
         CHECK_EQ(e.get(k).value_or("<missing>"), v.str());
     }
+#if ASTRALA_WINDOWS
+    for (const char* k : {"USERPROFILE", "HOMEDRIVE", "HOMEPATH", "TEMP", "TMP", "USERNAME"}) {
+        if (std::getenv(k) == nullptr) continue;
+        ++expected;
+        CHECK(e.contains(k));
+    }
+#endif
     CHECK_EQ(e.size(), expected);   // nothing else: GIT_DIR, GIT_SSH_COMMAND, ... are not passed on
     CHECK(!e.contains("GIT_DIR"));
     CHECK(!e.contains("GIT_SSH_COMMAND"));
@@ -243,8 +253,13 @@ TEST(git_paths_go_after_double_dash_as_literal_pathspecs) {
     const auto repo = make_repo("optpaths");
     const stdfs::path data = fresh("data-unused");
     // Files whose names are options, globs and shell syntax: staged as files, nothing else happens.
-    for (const char* name : {"--output=PWNED", "-p", "*", ":(top)x", "$(touch PWNED2)", ";touch PWNED3"}) write(repo / name, "x\n");
-    for (const char* name : {"--output=PWNED", "-p", "*", ":(top)x", "$(touch PWNED2)", ";touch PWNED3"}) {
+#if ASTRALA_WINDOWS   // no "*" and ":" in a file name there
+    const std::vector<const char*> names{"--output=PWNED", "-p", "$(touch PWNED2)", ";touch PWNED3"};
+#else
+    const std::vector<const char*> names{"--output=PWNED", "-p", "*", ":(top)x", "$(touch PWNED2)", ";touch PWNED3"};
+#endif
+    for (const char* name : names) write(repo / name, "x\n");
+    for (const char* name : names) {
         auto r = git::file_action(repo, Json(Json::Array{Json(name)}), Json("stage"), data);
         CHECK(r.has_value());
         auto d = git::diff(repo, true, std::string(name), data);
@@ -306,6 +321,10 @@ struct FakeGit {
 }   // namespace
 
 TEST(git_timeout_kills_the_whole_process_group) {
+#if ASTRALA_WINDOWS
+    std::fputs("  SKIPPED: the stand-in git is a shell script\n", stderr);
+    return;
+#endif
     const auto repo = make_repo("timeout");
     FakeGit fake("(sleep 1; echo late > \"$(dirname \"$0\")/LATE\") &\nsleep 30");
     CHECK_EQ(git::program(), fake.dir / "git");
@@ -323,6 +342,10 @@ TEST(git_timeout_kills_the_whole_process_group) {
 }
 
 TEST(git_output_is_capped_and_the_writer_killed) {
+#if ASTRALA_WINDOWS
+    std::fputs("  SKIPPED: the stand-in git is a shell script\n", stderr);
+    return;
+#endif
     const auto repo = make_repo("outcap");
     FakeGit fake("(sleep 1; echo late > \"$(dirname \"$0\")/LATE\") &\nexec yes 0123456789");
     git::ExecOptions o;
@@ -339,6 +362,10 @@ TEST(git_output_is_capped_and_the_writer_killed) {
 }
 
 TEST(git_stderr_is_capped_and_errors_are_short) {
+#if ASTRALA_WINDOWS
+    std::fputs("  SKIPPED: the stand-in git is a shell script\n", stderr);
+    return;
+#endif
     const auto repo = make_repo("errcap");
     FakeGit fake("i=0; while [ $i -lt 3000 ]; do echo 'error line error line error line' >&2; i=$((i+1)); done; exit 3");
     git::ExecOptions o;
@@ -355,7 +382,11 @@ TEST(git_missing_program_is_501) {
     const std::string old = p ? p : "";
     const auto empty = fresh("emptybin");
     ::setenv("PATH", empty.string().c_str(), 1);
+#if ASTRALA_WINDOWS
+    const bool has_usr_bin_git = stdfs::exists("C:/Program Files/Git/cmd/git.exe");
+#else
     const bool has_usr_bin_git = ::access("/usr/bin/git", X_OK) == 0;
+#endif
     git::ExecOptions o;
     o.config = git::safe_config();
     auto r = git::exec(repo, {"status"}, o);

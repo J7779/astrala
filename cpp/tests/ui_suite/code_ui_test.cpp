@@ -83,7 +83,7 @@ void pick(Browser& b, const fs::path& folder, std::string_view enter = {}) {
     if (!enter.empty()) {
         CHECK(b.fill(".ce-dialog .ce-filter", enter.substr(0, 3)));
         b.wait_ms(200);
-        CHECK_EQ(b.count(".ce-dialog .ce-item[data-name]"), 1);
+        CHECK(uikit::count_is([&] { return b.count(".ce-dialog .ce-item[data-name]"); }, 1));
         CHECK(b.click(std::format(".ce-dialog .ce-item[data-name='{}']", enter)));
         CHECK(b.wait_js(crumb_js(enter), 8s));
     }
@@ -114,7 +114,7 @@ void folder_picker_and_cwd(int width, std::string_view scheme) {
     CHECK(b.inner_text("#ce-folder").contains("alpha"));
     CHECK(jstr(b.eval("document.querySelector('#ce-folder')?.getAttribute('title')")).contains((work / "alpha").string()));
     CHECK(wait_has_text(b, ".ce-git:not([hidden])", "feature-x", 8s));
-    CHECK_EQ(b.count(".ce-bar .mode-seg"), 1);   // the permission mode sits in the environment bar
+    CHECK(uikit::count_is([&] { return b.count(".ce-bar .mode-seg"); }, 1));   // the permission mode sits in the environment bar
     send(b, "list the files");
     CHECK_EQ(last_body(b)["cwd"].str(), (work / "alpha").string());
     // change the folder mid-task: confirmation, then a visible note, and the next run uses it
@@ -183,7 +183,7 @@ TEST(ui_code_test_embed_agent_chat_and_release) {
     REQUIRE(b.wait_visible("#page-chat:not([hidden]) .chat-layout", 15s));
     CHECK(b.eval(std::format(EMBED, js("position:fixed;inset:0 0 0 80px;z-index:50;display:flex;background:var(--surface)"), js(aid))).truthy());
     REQUIRE(b.wait_visible("#test-host textarea#composer-input", 8s));
-    CHECK_EQ(b.count("#page-chat .chat-layout"), 0);   // one instance, moved
+    CHECK(uikit::count_is([&] { return b.count("#page-chat .chat-layout"); }, 0));   // one instance, moved
     CHECK(b.inner_text("#test-host .agent-chip").contains("Helper Bot"));
     CHECK(b.inner_text("#test-host").contains("Conversations with Helper Bot"));
     CHECK(!b.visible("#test-host #ce-folder"));   // no host tools: no folder chip
@@ -204,7 +204,7 @@ TEST(ui_code_test_embed_agent_chat_and_release) {
     // release: the Code page gets the UI back and still works; the agent's conversation is not a Code task
     (void)b.eval("(async () => { (await import('/static/js/pages/chat.js')).releaseAgentChat(); location.hash = '#/code'; return true; })()");
     REQUIRE(b.wait_visible("#page-chat:not([hidden]) .chat-layout", 8s));
-    CHECK_EQ(b.count("#test-host .chat-layout"), 0);
+    CHECK(uikit::count_is([&] { return b.count("#test-host .chat-layout"); }, 0));
     b.wait_ms(400);
     CHECK(!b.inner_text("#page-chat .side-list").contains("Helper Bot"));
     send(b, "back in code");

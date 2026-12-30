@@ -24,7 +24,9 @@ target_include_directories(test_feat_appmgmt PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}
 get_filename_component(_am_root "${CMAKE_SOURCE_DIR}/.." ABSOLUTE)
 get_filename_component(_am_build_name ${CMAKE_BINARY_DIR} NAME)
 target_compile_definitions(test_feat_appmgmt PRIVATE
+  ASTRALA_AM_FAKE_LLAMA="$<TARGET_FILE:astrala-test-fake-llama>"   # tests/feat_localmodels/fake_llama.cpp
   ASTRALA_APP_ROOT="${_am_root}"
   ASTRALA_APP_FIXTURES="${CMAKE_SOURCE_DIR}/tests/app/fixtures"
   ASTRALA_APP_SCRATCH="${_am_root}/.test-data/cpp-wp23/${_am_build_name}"
   ASTRALA_APPMGMT_FIXTURES="${CMAKE_SOURCE_DIR}/tests/feat_appmgmt/fixtures")
+add_dependencies(test_feat_appmgmt astrala-test-fake-llama)

@@ -353,6 +353,8 @@ TEST(two_downloads_of_one_file_do_not_interleave) {
         std::jthread t1([&] { a = download_file(local_client(), o); });
         std::jthread t2([&] { b = download_file(local_client(), o); });
     }
+    for (const auto* r : {&a, &b})
+        if (!*r) std::fputs(std::format("  {}: {}\n", r->error().code, r->error().message).c_str(), stderr);
     REQUIRE(a.has_value());
     REQUIRE(b.has_value());
     CHECK(a->already_present != b->already_present);   // one fetched it, the other waited and found it

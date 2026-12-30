@@ -9,6 +9,7 @@
 #include "astrala/app/services.hpp"
 #include "astrala/app/tool.hpp"
 #include "astrala/db/database.hpp"
+#include "programs.hpp"
 #include "rig.hpp"
 #include "test.hpp"
 
@@ -86,7 +87,7 @@ TEST(routes_there_are_31_and_each_is_admin_only) {
     REQUIRE(app.ok());
     const auto dir = make_repo("roles");
     for (const auto& r : all_routes()) {
-        const std::string t = subst(r.target, "1", "s1", dir.string()), b = subst(r.body, "1", "s1", dir.string());
+        const std::string t = subst(r.target, "1", "s1", dir.generic_string()), b = subst(r.body, "1", "s1", dir.generic_string());
         CHECK_EQ(app.call("", r.method, t, b).status, 401);
         for (const char* who : {"carol", "dave"}) {
             auto rep = app.call(who, r.method, t, b);
@@ -104,7 +105,7 @@ TEST(routes_ownership_table_two_accounts) {
     DevApp app(people());
     REQUIRE(app.ok());
     const auto repo = make_repo("own-alice");
-    auto added = app.call("alice", "POST", "/api/devtools/roots", std::format(R"({{"path":"{}"}})", repo.string()));
+    auto added = app.call("alice", "POST", "/api/devtools/roots", std::format(R"({{"path":"{}"}})", repo.generic_string()));
     REQUIRE(added.status == 200);
     const std::string rid = std::to_string(added.json()["id"].int_or(0));
     // A conversation of alice's with a checkpoint (the review routes).
@@ -125,8 +126,9 @@ TEST(routes_ownership_table_two_accounts) {
         if (names_sid && rep.status == 404) CHECK_EQ(rep.jstr("detail"), "No such chat");
     }
     // Bob's list does not show alice's folder; alice still has it.
-    CHECK(app.call("bob", "GET", "/api/devtools/roots").body.find(repo.string()) == std::string::npos);
-    CHECK(app.call("alice", "GET", "/api/devtools/roots").body.find(repo.string()) != std::string::npos);
+    const std::string shown = Json(stdfs::path(repo).make_preferred().string()).dump();   // as JSON text
+    CHECK(app.call("bob", "GET", "/api/devtools/roots").body.find(shown) == std::string::npos);
+    CHECK(app.call("alice", "GET", "/api/devtools/roots").body.find(shown) != std::string::npos);
     CHECK_EQ(app.call("alice", "GET", std::format("/api/devtools/git/status?root={}", rid)).status, 200);
     CHECK_EQ(app.call("alice", "GET", std::format("/api/devtools/tree?root={}", rid)).status, 200);
     auto file = app.call("alice", "GET", std::format("/api/devtools/file?root={}&path=a.txt", rid));
@@ -138,7 +140,8 @@ TEST(routes_ownership_table_two_accounts) {
 TEST(routes_folders_refused_at_save_and_at_use) {
     DevApp app(people());
     REQUIRE(app.ok());
-    for (const std::string& bad : {std::string("/"), app.data().string(), (app.data() / "uploads").string(), std::string("/etc"),
+    for (const std::string& bad : {std::string(astrala::testing::kRootFolder), app.data().generic_string(), (app.data() / "uploads").generic_string(),
+                                  std::string(astrala::testing::kSystemFolder),
                                   std::string("relative/x"), std::string(""), std::string("/nonexistent-wp16")}) {
         auto r = app.call("alice", "POST", "/api/devtools/roots", std::format(R"({{"path":"{}"}})", bad));
         CHECK(r.status == 400 || r.status == 403);
@@ -146,11 +149,11 @@ TEST(routes_folders_refused_at_save_and_at_use) {
     }
     // A folder that becomes a protected one after it was saved is refused at use (no fail-open).
     const auto repo = make_repo("swap");
-    auto added = app.call("alice", "POST", "/api/devtools/roots", std::format(R"({{"path":"{}"}})", repo.string()));
+    auto added = app.call("alice", "POST", "/api/devtools/roots", std::format(R"({{"path":"{}"}})", repo.generic_string()));
     REQUIRE(added.status == 200);
     const std::string rid = std::to_string(added.json()["id"].int_or(0));
-    stdfs::remove_all(repo);
-    stdfs::create_symlink(app.data(), repo);   // the saved path now leads into the data folder
+    stdfs::rename(repo, repo.string() + "-away");   // not removed: Git's object files are read-only, which Windows refuses to delete
+    stdfs::create_directory_symlink(app.data(), repo);   // the saved path now leads into the data folder
     for (const char* t : {"/api/devtools/tree?root={}", "/api/devtools/git/status?root={}", "/api/devtools/file?root={}&path=astrala.db"}) {
         auto r = app.call("alice", "GET", std::vformat(t, std::make_format_args(rid)));
         CHECK(r.status >= 400);
@@ -163,7 +166,7 @@ TEST(routes_folders_refused_at_save_and_at_use) {
     CHECK_EQ(app.call("alice", "POST", "/api/devtools/review", R"({"session":"x'; DROP TABLE sessions;--","action":"accept_all"})").status, 404);
     // Paths inside a working folder stay inside.
     const auto repo2 = make_repo("paths");
-    auto a2 = app.call("alice", "POST", "/api/devtools/roots", std::format(R"({{"path":"{}"}})", repo2.string()));
+    auto a2 = app.call("alice", "POST", "/api/devtools/roots", std::format(R"({{"path":"{}"}})", repo2.generic_string()));
     REQUIRE(a2.status == 200);
     const std::string r2 = std::to_string(a2.json()["id"].int_or(0));
     for (const char* p : {"../../../../etc/passwd", "/etc/passwd", "%2e%2e/%2e%2e/etc/passwd"}) {

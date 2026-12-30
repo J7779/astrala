@@ -264,7 +264,11 @@ void add_config_env(proc::Environment& e, const ConfigPairs& pairs) {
 fs::path program() {
     const char* path = std::getenv("PATH");
     if (auto p = proc::resolve_executable("git", proc::Lookup::path_lookup, path ? path : "")) return *p;
+#if ASTRALA_WINDOWS
+    return "C:\\Program Files\\Git\\cmd\\git.exe";   // where Git for Windows installs itself
+#else
     return "/usr/bin/git";
+#endif
 }
 
 void clear_global_cache() {
@@ -546,9 +550,16 @@ Result<std::string> rel_path(const fs::path& root, const Json& p, const fs::path
 // ------------------------------------------------------------------------------------------------ repository
 
 std::optional<fs::path> toplevel(const fs::path& root) {
+#if ASTRALA_WINDOWS
+    // The way up from `root` ("" or "../"), not --show-toplevel: the Git of MSYS2 prints its own paths ("/c/...").
+    auto r = exec(root, {"rev-parse", "--show-cdup"});
+    if (!r || r->code != 0) return std::nullopt;
+    return resolved(resolved(root) / strip(r->out));
+#else
     auto r = exec(root, {"rev-parse", "--show-toplevel"});
     if (!r || r->code != 0) return std::nullopt;
     return resolved(fs::path(strip(r->out)));
+#endif
 }
 
 Result<fs::path> require_repo(const fs::path& root) {

@@ -35,7 +35,7 @@ bool make_certs(const std::filesystem::path& dir) {
                         "/CN=example.com", "-config", d + "/ca.cnf"})
                    .status == 0 &&
            run_program({ssl, "x509", "-req", "-in", d + "/leaf.csr", "-CA", d + "/ca.pem", "-CAkey", d + "/ca.key",
-                        "-CAcreateserial", "-out", d + "/leaf.pem", "-days", "2", "-extfile", d + "/ca.cnf", "-extensions", "leaf"})
+                        "-CAserial", d + "/ca.srl", "-CAcreateserial", "-out", d + "/leaf.pem", "-days", "2", "-extfile", d + "/ca.cnf", "-extensions", "leaf"})
                    .status == 0;
 }
 

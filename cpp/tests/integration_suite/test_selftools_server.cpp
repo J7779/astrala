@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "i5_util.hpp"
+#include "programs.hpp"
 
 #ifndef I5_FAKE_SDCLI
 #error "I5_FAKE_SDCLI is set by tests/integration_suite/i5.cmake"
@@ -43,11 +44,7 @@ std::vector<std::set<std::string>> SEEN;   // the tool names the model was offer
 std::vector<std::pair<std::string, std::string>> image_fake(const stdfs::path& data) {
     const auto engines = data.parent_path() / (data.filename().string() + "-engines");
     stdfs::create_directories(engines);
-    const auto exe = engines / "astrala-engine";
-    std::error_code ec;
-    stdfs::remove(exe, ec);
-    stdfs::copy_file(I5_FAKE_SDCLI, exe);
-    stdfs::permissions(exe, stdfs::perms::owner_all);
+    (void)astrala::testing::copy_program(I5_FAKE_SDCLI, engines / "astrala-engine");
     const std::vector<std::pair<std::string, std::string>> bundle{
         {"unsloth/Qwen-Image-2.1-Turbo-GGUF", "qwen-image-2.1-turbo-Q8_0.gguf"},
         {"Comfy-Org/Qwen-Image-2.1", "vae/qwen_image_2.1_vae_bf16.safetensors"},

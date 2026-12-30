@@ -595,14 +595,18 @@ std::optional<fs::path> resolve_target(std::string_view path, std::string_view c
 
 std::optional<fs::path> folder_of(std::string_view pattern) {
     const std::string p = feat_agent::expand_user(py::strip(pattern));
-    if (p.empty() || p[0] != '/' || p.find('\0') != std::string::npos) return std::nullopt;
+    if (p.empty() || p.find('\0') != std::string::npos || !fs::path(p).is_absolute()) return std::nullopt;
     return feat_agent::resolve_path(p, "/");
 }
 
 bool contains_path(const fs::path& folder, const fs::path& target) {
-    const std::string f = folder.lexically_normal().string(), t = target.lexically_normal().string();
+    std::string f = folder.lexically_normal().generic_string(), t = target.lexically_normal().generic_string();
+#if ASTRALA_WINDOWS
+    f = text::to_lower_ascii(f);   // names differ in more than letter case there
+    t = text::to_lower_ascii(t);
+#endif
     if (t == f) return true;
-    if (f == "/") return t.size() > 1 && t[0] == '/';
+    if (f.ends_with('/')) return t.size() > f.size() && t.starts_with(f);   // a root: "/", "c:/"
     return t.size() > f.size() && t.starts_with(f) && t[f.size()] == '/';
 }
 
@@ -700,8 +704,8 @@ Json suggestions(std::string_view tool, const Json& args_in, std::string_view cw
         const fs::path folder = target->parent_path();
         const fs::path home = feat_agent::resolve_path("~", "/");
         std::size_t parts = 0;
-        for (const auto& part : folder) parts += part.empty() ? 0 : 1;
-        if (folder == fs::path("/") || folder == home || parts < 3) return Json::array();
+        for (const auto& part : folder.relative_path()) parts += part.empty() ? 0 : 1;
+        if (folder == home || parts < 2) return Json::array();   // a root or a folder directly in it: too wide
         add(std::format("Always allow writes in `{}`", folder.string()), folder.string());
         return out;
     }

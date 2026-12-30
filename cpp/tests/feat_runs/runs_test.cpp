@@ -1094,7 +1094,7 @@ TEST(runs_principal_via_is_not_branched_on) {
             if (ext != ".cpp" && ext != ".hpp") continue;
             auto text = fs::read_file(e.path());
             if (!text) continue;
-            const std::string rel = std::filesystem::relative(e.path(), root).string();
+            const std::string rel = std::filesystem::relative(e.path(), root).generic_string();
             for (const auto& line : text::split(*text, "\n")) {
                 auto hit = re->search(line);
                 if (!hit || !*hit) continue;

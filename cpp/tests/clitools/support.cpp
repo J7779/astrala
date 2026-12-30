@@ -49,7 +49,10 @@ std::string beside_test(const char* name) {
 }   // namespace
 std::string cli_bin() { return beside_test("astrala.exe"); }
 std::string bridge_bin() { return beside_test("astrala-mcp-stdio.exe"); }
-std::string server_bin() { return beside_test("astrala-server.exe"); }
+std::string server_bin() {
+    const std::string beside = beside_test("astrala-server.exe");
+    return fs::exists(beside) ? beside : std::string(ASTRALA_CLITOOLS_SERVER);   // the build may put it elsewhere
+}
 #else
 std::string cli_bin() { return ASTRALA_CLITOOLS_CLI; }
 std::string bridge_bin() { return ASTRALA_CLITOOLS_BRIDGE; }
@@ -688,7 +691,7 @@ bool make_certs(const fs::path& dir, std::string_view dns_name) {
                "-subj", "/CN=Astrala NP06 Test CA", "-config", d + "/ca.cnf", "-extensions", "ca"}) &&
            ok({"req", "-newkey", "rsa:2048", "-nodes", "-keyout", d + "/leaf.key", "-out", d + "/leaf.csr", "-subj",
                "/CN=" + std::string(dns_name), "-config", d + "/ca.cnf"}) &&
-           ok({"x509", "-req", "-in", d + "/leaf.csr", "-CA", d + "/ca.pem", "-CAkey", d + "/ca.key", "-CAcreateserial", "-out",
+           ok({"x509", "-req", "-in", d + "/leaf.csr", "-CA", d + "/ca.pem", "-CAkey", d + "/ca.key", "-CAserial", d + "/ca.srl", "-CAcreateserial", "-out",
                d + "/leaf.pem", "-days", "2", "-extfile", d + "/ca.cnf", "-extensions", "leaf"});
 }
 

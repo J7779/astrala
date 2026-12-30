@@ -1,5 +1,6 @@
 // Strict tar / zip extraction: good archives, hostile archives, and a fixed-seed mutation loop (run it under
 // ASan+UBSan: every mutated archive must be refused or extracted inside the folder, never crash).
+#include <cstdio>
 #include <filesystem>
 #include <random>
 
@@ -32,7 +33,9 @@ bool out_empty(const std::string& name) {
 std::string good_tar() {
     return tar_build({{'5', "llama-b1/", "", "", 0755},
                       {'0', "llama-b1/llama-server", "#!/bin/sh\necho version: 1\n", "", 0755},
+#if !ASTRALA_WINDOWS   // symbolic links are refused there (see archive_good_tar_gz)
                       {'2', "llama-b1/libx.dylib", "", "libx.1.dylib", 0777},
+#endif
                       {'0', "llama-b1/libx.1.dylib", "lib", "", 0644},
                       {'1', "llama-b1/copy", "", "llama-b1/libx.1.dylib", 0644}});
 }
@@ -43,15 +46,27 @@ TEST(archive_good_tar_gz) {
     const auto dir = scratch("arch-good");
     write_file(dir / "a.tar.gz", gzip(good_tar()));
     auto r = safe_extract(dir / "a.tar.gz", dir / "out");
+    if (!r) std::fprintf(stderr, "  safe_extract: %s\n", r.error().message.c_str());
     REQUIRE(r.has_value());
-    CHECK_EQ(r->size(), 5u);
     std::error_code ec;
+#if ASTRALA_WINDOWS
+    CHECK_EQ(r->size(), 4u);
+    CHECK(extract_error("link.tar", tar_build({{'0', "a", "x", "", 0644}, {'2', "l", "", "a", 0777}})).find("not unpacked on Windows") !=
+          std::string::npos);
+    CHECK(out_empty("link.tar"));
+#else
+    CHECK_EQ(r->size(), 5u);
+#endif
     CHECK(stdfs::is_regular_file(dir / "out/llama-b1/llama-server", ec));
+#if !ASTRALA_WINDOWS
     CHECK(stdfs::is_symlink(dir / "out/llama-b1/libx.dylib", ec));
+#endif
     CHECK(stdfs::is_regular_file(dir / "out/llama-b1/copy", ec));
     const auto perms = stdfs::status(dir / "out/llama-b1/llama-server").permissions();
     CHECK((perms & stdfs::perms::owner_exec) != stdfs::perms::none);
+#if !ASTRALA_WINDOWS   // there the bits only say whether the file is read-only
     CHECK((stdfs::status(dir / "out/llama-b1/libx.1.dylib").permissions() & stdfs::perms::others_write) == stdfs::perms::none);
+#endif
 }
 
 TEST(archive_good_zip) {

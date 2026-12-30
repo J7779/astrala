@@ -12,10 +12,13 @@ int main() {
     return 77;
 }
 #else
+#include <csignal>
+
 #include "test.hpp"
 #include "uikit.hpp"
 
 int main(int argc, char** argv) {
+    std::signal(SIGPIPE, SIG_IGN);   // a server that closed the connection is a failed write, not the end of the suite
     std::string why;
     if (!uikit::environment_ready(why)) {
         std::fputs(std::format("ui_suite skipped: {}\n", why).c_str(), stderr);

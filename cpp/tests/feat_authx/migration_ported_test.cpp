@@ -56,8 +56,8 @@ TEST(migration_ported_backup_holds_the_original_files) {
 
 TEST(migration_ported_orrery_env_vars_are_honoured) {
     // Only names are resolved here; nothing is created or written in any folder.
-    const std::string old_dir = scratch("orrery-env") + "/old";
-    const std::string new_dir = scratch("orrery-env") + "/new";
+    const std::string old_dir = std::filesystem::path(scratch("orrery-env") + "/old").make_preferred().string();
+    const std::string new_dir = std::filesystem::path(scratch("orrery-env") + "/new").make_preferred().string();
     {
         EnvVar a("ASTRALA_DATA", nullptr);
         EnvVar o("ORRERY_DATA", old_dir.c_str());

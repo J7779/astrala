@@ -747,6 +747,7 @@ Result<int> StudioStore::import_agent_files(const std::string& agents_dir) {
     for (const auto& f : files) {
         std::ifstream in(f, std::ios::binary);
         std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        in.close();   // Windows renames no open file
         auto a = Json::parse(text);
         if (!a || !(*a)["id"].is_string()) continue;
         auto have = db_->one("SELECT id FROM agents WHERE id=?", {(*a)["id"].str()});

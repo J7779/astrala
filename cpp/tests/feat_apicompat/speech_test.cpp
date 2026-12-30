@@ -124,6 +124,10 @@ struct SpeechWorld {
 }   // namespace
 
 TEST(local_stt_runs_whisper_cli_and_tts_is_gone) {
+#if ASTRALA_WINDOWS
+    std::fputs("  SKIPPED: the stand-in engine is a shell script (feat_audio3d runs whisper-cli's stand-in on Windows)\n", stderr);
+    return;
+#endif
     SpeechWorld w;
     REQUIRE(w.app->ok());
     auto st = testing::http_request(w.app->port(), "GET", "/api/media/status");
@@ -177,6 +181,10 @@ TEST(before_start_hook_refuses_a_job) {
 }
 
 TEST(job_time_limit_kills_the_engine_process_group) {
+#if ASTRALA_WINDOWS
+    std::fputs("  SKIPPED: the stand-in engine is a shell script (feat_audio3d runs whisper-cli's stand-in on Windows)\n", stderr);
+    return;
+#endif
     SpeechWorld w;
     REQUIRE(w.app->ok());
     REQUIRE(w.app->services().settings().update_settings(Json::object({{"generation_max_seconds_audio", 2}})).has_value());

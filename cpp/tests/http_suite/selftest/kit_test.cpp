@@ -67,7 +67,11 @@ TEST(server_starts_answers_and_leaves_nothing_behind) {
     CHECK_EQ(r.status_code, 200);
     CHECK(path_exists(srv.log()));
     const int rc = srv.stop();
+#if ASTRALA_WINDOWS   // no SIGTERM to handle: stopping ends the program
+    CHECK_EQ(rc, -SIGTERM);
+#else
     CHECK_EQ(rc, 0);
+#endif
     CHECK(!srv.running());
     CHECK(!port_open(srv.port()));
     CHECK(srv.leftovers().empty());

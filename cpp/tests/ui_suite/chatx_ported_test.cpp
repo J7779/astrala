@@ -155,11 +155,11 @@ void canvas_sandbox_and_renderers(int width, std::string_view scheme) {
     (void)b.eval("localStorage.setItem('x', 'parent-secret'); 1");
     REQUIRE(b.wait_js("!!document.querySelector(\"body[data-ready='1']\")", 10s));
     REQUIRE(b.wait_visible("[data-cx-preview]"));
-    CHECK_EQ(b.count("[data-cx-preview]"), 4);   // html, svg, mermaid, latex; not python
+    CHECK(uikit::count_is([&] { return b.count("[data-cx-preview]"); }, 4));   // html, svg, mermaid, latex; not python
     CHECK(b.click("#add"));                       // a re-render: buttons come back, never doubled
     b.wait_ms(200);
-    CHECK_EQ(b.count("[data-cx-preview]"), 4);
-    CHECK_EQ(b.count("pre.code .cx-preview-btn"), 4);
+    CHECK(uikit::count_is([&] { return b.count("[data-cx-preview]"); }, 4));
+    CHECK(uikit::count_is([&] { return b.count("pre.code .cx-preview-btn"); }, 4));
 
     auto nth = [](int i) { return std::format("document.querySelectorAll('[data-cx-preview]')[{}]", i); };
     CHECK(b.click_js(nth(0)));
@@ -238,7 +238,7 @@ void compare_and_council(int width, std::string_view scheme) {
     CHECK(b.click_role("button", "Run", true, "#page-compare"));
     CHECK(b.wait_visible("#page-compare .cx-council-card", 60s));
     CHECK(b.wait_visible("#page-compare .cx-actions .btn.filled", 60s));   // Run is back: finished
-    CHECK_EQ(b.count("#page-compare .cx-answer"), 2);
+    CHECK(uikit::count_is([&] { return b.count("#page-compare .cx-answer"); }, 2));
     const std::string a0 = S(b.eval("document.querySelectorAll('#page-compare .cx-answer')[0].innerText"));
     std::string a1 = S(b.eval("document.querySelectorAll('#page-compare .cx-answer')[1].innerText"));
     std::ranges::transform(a1, a1.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
@@ -260,7 +260,7 @@ void compare_and_council(int width, std::string_view scheme) {
     CHECK(run.contains("council"));
     CHECK(b.click("[data-uitest=run]"));
     CHECK(b.wait_visible("#page-compare .cx-answer.best"));
-    CHECK_EQ(b.count("#page-compare .cx-council-card"), 1);
+    CHECK(uikit::count_is([&] { return b.count("#page-compare .cx-council-card"); }, 1));
     const auto errors = b.errors();
     report(errors);
     CHECK(errors.empty());
@@ -292,7 +292,7 @@ TEST(ui_chatx__prompt_library_from_host) {
     CHECK(b.click_role("button", "Insert", false, ".dialog.cx-prompt-fill"));
     CHECK(b.wait_js("document.querySelector('#inserted').innerText.includes('good morning')", 5s));
     CHECK_EQ(b.inner_text("#inserted"), std::string("Translate good morning into French."));
-    CHECK_EQ(b.count(".dialog.cx-prompts"), 0);
+    CHECK(uikit::count_is([&] { return b.count(".dialog.cx-prompts"); }, 0));
     const auto errors = b.errors();
     report(errors);
     CHECK(errors.empty());

@@ -533,7 +533,9 @@ inline std::string beside_test(const char* name) {
 #if ASTRALA_WINDOWS
 inline std::string fake_hub_program() { return beside_test("astrala-test-netclient-hub.exe"); }
 inline std::string tls_server_program() {   // "" when the build has no tls library
-    return std::string_view(ASTRALA_NC_TLS_SERVER).empty() ? std::string() : beside_test("astrala-test-tls-server.exe");
+    if (std::string_view(ASTRALA_NC_TLS_SERVER).empty()) return {};
+    const std::string beside = beside_test("astrala-test-tls-server.exe");
+    return std::filesystem::exists(beside) ? beside : std::string(ASTRALA_NC_TLS_SERVER);   // the build may put it elsewhere
 }
 #else
 inline std::string fake_hub_program() { return ASTRALA_NC_FAKE_HUB; }
