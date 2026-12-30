@@ -7,7 +7,7 @@ using namespace i1;
 
 namespace {
 
-constexpr std::string_view kVersion = "3.0.0";   // astrala.__version__
+constexpr std::string_view kVersion = "4.0.0";   // astrala.__version__
 constexpr std::string_view AB32 = "abababababababababababababababababababababababababababababababab";   // "ab" * 32
 constexpr std::string_view NOT_SET_UP = "Update checks are not set up for this build.";   // appupdate.NOT_SET_UP
 

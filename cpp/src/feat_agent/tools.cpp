@@ -602,7 +602,7 @@ Result<app::ToolResult> run_command(const Json& args, const ToolEnv& env) {
 
 netclient::ClientOptions client_options(const ToolEnv& env) {
     netclient::ClientOptions o;
-    o.user_agent = "Mozilla/5.0 (Macintosh) Astrala/3.0";
+    o.user_agent = "Mozilla/5.0 (Macintosh) Astrala/4.0";
     o.resolver = env.resolver;
     if (env.net_test) o.test = *env.net_test;
     return o;
@@ -638,7 +638,7 @@ Result<app::ToolResult> web_fetch(const Json& args, const ToolEnv& env) {
     limit = std::clamp<std::int64_t>(limit, kFetchMinChars, kFetchMaxChars);
     netclient::Request req;
     req.url = url;
-    req.headers = {{"User-Agent", "Mozilla/5.0 (Macintosh) Astrala/3.0"},
+    req.headers = {{"User-Agent", "Mozilla/5.0 (Macintosh) Astrala/4.0"},
                    {"Accept", "text/html,text/plain,application/json;q=0.9,*/*;q=0.5"}};
     netclient::Limits lim;
     lim.total_timeout = kFetchTimeout;

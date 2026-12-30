@@ -95,7 +95,7 @@ Result<netclient::Policy> endpoint_policy(std::string_view base_url) {
 Result<std::shared_ptr<const netclient::Client>> endpoint_client(std::string_view base_url, netclient::ClientOptions options) {
     auto p = endpoint_policy(base_url);
     if (!p) return std::unexpected(p.error());
-    if (options.user_agent == netclient::kDefaultUserAgent) options.user_agent = "Astrala/3";
+    if (options.user_agent == netclient::kDefaultUserAgent) options.user_agent = "Astrala/4";
     return std::shared_ptr<const netclient::Client>(std::make_shared<netclient::Client>(std::move(*p), std::move(options)));
 }
 

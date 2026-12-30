@@ -41,7 +41,7 @@ TEST(health_and_ready) {
     CHECK_EQ(h.header("x-frame-options"), std::string("DENY"));
     auto r = app.get("/readyz");
     CHECK_EQ(r.status, 200);
-    CHECK_EQ(r.body, std::string(R"({"ok":true,"version":"3.0.0"})"));
+    CHECK_EQ(r.body, std::string(R"({"ok":true,"version":"4.0.0"})"));
 }
 
 TEST(status_shape_local_owner) {
@@ -51,7 +51,7 @@ TEST(status_shape_local_owner) {
     CHECK_EQ(r.status, 200);
     const Json j = r.json();
     CHECK_EQ(j["mode"].str(), std::string("local"));
-    CHECK_EQ(j["version"].str(), std::string("3.0.0"));
+    CHECK_EQ(j["version"].str(), std::string("4.0.0"));
     CHECK(j["features"]["loaded"].is_array());
     CHECK(j.contains("downloads_active"));
     CHECK_EQ(r.header("cache-control"), std::string("no-store"));

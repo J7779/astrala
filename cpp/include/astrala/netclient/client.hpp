@@ -30,7 +30,7 @@ inline constexpr std::size_t kMaxHeaderCount = 256;                    // respon
 inline constexpr std::size_t kMaxRequestHeaderBytes = 64 * 1024;       // all request headers together
 inline constexpr int kDefaultMaxRedirects = 5;                         // netguard.safe_fetch
 inline constexpr int kMaxRedirectsCeiling = 20;
-inline constexpr std::string_view kDefaultUserAgent = "Astrala/3 (+web fetch)";   // netguard.USER_AGENT
+inline constexpr std::string_view kDefaultUserAgent = "Astrala/4 (+web fetch)";   // netguard.USER_AGENT
 
 struct Header {
     std::string name;    // responses: lower case

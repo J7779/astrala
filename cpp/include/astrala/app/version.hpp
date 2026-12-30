@@ -6,7 +6,7 @@
 
 namespace astrala::app {
 
-inline constexpr std::string_view kVersion = "3.0.0";
+inline constexpr std::string_view kVersion = "4.0.0";
 inline constexpr std::string_view kAppName = "Astrala";
 inline constexpr std::string_view kTagline = "Local models, charted by starlight";
 // server.py DEFAULT_MODEL: what /api/status reports when the model manager names none.

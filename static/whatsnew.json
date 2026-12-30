@@ -1,5 +1,5 @@
 {
-  "version": "3.0.0",
+  "version": "4.0.0",
   "items": [
     {"icon": "toggle_on", "title": "Simpler, with an Advanced mode", "text": "Pages and settings now start with what you use most. Advanced mode in Settings brings back every control. New models such as Muse Glimmer 1.5 are better supported."},
     {"icon": "near_me", "title": "Navigation that scales", "text": "Pin and reorder destinations; the rest live under More. Press g then a letter to jump (g c Code, g a Agents, g m Models)."},
