@@ -89,7 +89,11 @@ void rail_more_sheet(int width, int height) {
     REQUIRE(site().ok);
     Browser b;
     REQUIRE(open_page(b, base() + "/?nosplash", width, height));
-    b.wait_ms(400);
+    // the side bar has its final buttons: they have not changed for a second
+    REQUIRE(b.wait_js("(() => { const s = [...document.querySelectorAll('.rail-items .rail-item')].map((a) => a.hidden + a.className).join();"
+                      " const seen = window.__railSeen ||= { s: '', at: 0 };"
+                      " if (s !== seen.s) { seen.s = s; seen.at = performance.now(); }"
+                      " return !!document.querySelector('.rail-items.ready') && performance.now() - seen.at > 1000; })()"));
     const auto eligible = strings(b.eval("[...document.querySelectorAll('.rail-items .rail-item[data-page]')].filter(a => !a.hidden).map(a => a.dataset.page)"));
     const auto shown = strings(b.eval("[...document.querySelectorAll('.rail-items .rail-item[data-page]')].filter(a => !a.hidden && !a.classList.contains('ovf')).map(a => a.dataset.page)"));
     const bool more_visible = b.visible("#rail-more");

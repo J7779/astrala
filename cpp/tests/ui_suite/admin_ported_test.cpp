@@ -62,6 +62,20 @@ void open_settings(Browser& b, std::string_view section) {
     (void)b.wait_visible(".settings-nav");
 }
 
+// Admin has a button in the side bar, or a tile in the More sheet when there are many destinations. Just after a sign-in
+// the side bar can still move it from one to the other, so a click that found nothing is tried the other way.
+bool open_admin(Browser& b) {
+    for (int i = 0; i < 6; ++i) {
+        if (b.visible(".rail-item[data-page=\"admin\"]")) {
+            (void)b.click(".rail-item[data-page=\"admin\"]", "", 2s);
+        } else if (b.visible("a.nav-tile[href=\"#/admin\"]") || b.click("#rail-more", "", 2s)) {
+            (void)b.click("a.nav-tile[href=\"#/admin\"]", "", 2s);
+        }
+        if (b.wait_js("location.hash === '#/admin'", 2s)) return true;
+    }
+    return false;
+}
+
 bool wait_has(Browser& b, std::string_view css, std::string_view text, std::chrono::milliseconds timeout = 15s) {
     return b.wait_js(std::format("[...document.querySelectorAll({})].some((e) => e.offsetParent && e.innerText.includes({}))", js(css), js(text)), timeout);
 }
@@ -79,12 +93,7 @@ TEST(ui_admin__admin_manages_invitations_roles_quotas_and_disabling) {
     Browser b;
     REQUIRE(b.ok() && b.new_page({.width = 1280, .height = 800}));
     REQUIRE(sign_in(b, sm.base(), "admin@example.com", kAdminPw));
-    if (b.visible(".rail-item[data-page=\"admin\"]")) {
-        CHECK(b.click(".rail-item[data-page=\"admin\"]"));
-    } else {   // with many destinations Admin lives in the More sheet
-        CHECK(b.click("#rail-more"));
-        CHECK(b.click("a.nav-tile[href=\"#/admin\"]"));
-    }
+    CHECK(open_admin(b));
     REQUIRE(b.wait_visible(".admin-user[data-email=\"user-a@example.com\"]"));
     // the admin cannot change their own role or disable themselves from here
     CHECK(b.eval("document.querySelector('.admin-user[data-email=\"admin@example.com\"] select').disabled").bool_or(false));
