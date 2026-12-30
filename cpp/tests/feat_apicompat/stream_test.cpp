@@ -149,7 +149,7 @@ TEST(first_frame_arrives_while_the_model_is_still_generating) {
         REQUIRE(w.app->ok());
         StreamClient c(w.app->port(), path, chat("slow please", path));
         CHECK(c.read_until("first"));
-        CHECK_EQ(w.models->waiting.load(), 1);   // the model has not finished
+        CHECK(World::eventually([&] { return w.models->waiting.load() == 1; }));   // the model has not finished
         CHECK(c.got().find("text/event-stream") != std::string::npos);
         w.models->release();
         const std::string_view last = std::string_view(path) == "/v1/chat/completions" ? "data: [DONE]"
@@ -272,7 +272,7 @@ TEST(ollama_streams_arrive_line_by_line_and_stop_on_disconnect) {
         REQUIRE(w.app->ok());
         StreamClient c(w.app->port(), path, chat("slow please", path));
         CHECK(c.read_until("first"));
-        CHECK_EQ(w.models->waiting.load(), 1);   // the model has not finished
+        CHECK(World::eventually([&] { return w.models->waiting.load() == 1; }));   // the model has not finished
         CHECK(c.got().find("application/x-ndjson") != std::string::npos);
         w.models->release();
         CHECK(c.read_until("\"done\": true"));

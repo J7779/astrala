@@ -187,7 +187,8 @@ TEST(one_heavy_job_at_a_time_fifo_and_cancel) {
     const std::string b1 = speech_job(h, "bob", "second");
     const std::string b2 = speech_job(h, "bob", "third");
     const std::string a4 = speech_job(h, "alice", "fourth");
-    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    for (int i = 0; i < 1000 && h.engines->running.load() == 0; ++i) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));   // time in which a second job must not start
     CHECK_EQ(h.engines->running.load(), 1);
     CHECK_EQ(h.get("alice", "/api/audiogen/jobs/" + a1).json()["status"].str(), "running");
     // Cancel a queued job (owner) and let the admin cancel another account's queued job.
