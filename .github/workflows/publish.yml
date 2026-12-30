@@ -32,17 +32,18 @@ jobs:
         with:
           pattern: ${{ inputs.artifacts }}
           path: in
+          merge-multiple: true
+      # Astrala-4.0.0-linux-x86_64.tar.gz becomes Astrala-linux-x86_64.tar.gz; the macOS image names no system itself.
       - name: Name the files after their system
         run: |
           mkdir out
-          for dir in in/*/; do
-            name="$(basename "$dir")"
-            for f in "$dir"*.dmg "$dir"*.zip "$dir"*.tar.gz; do
-              [ -f "$f" ] || continue
-              case "$f" in *.tar.gz) ext=tar.gz ;; *) ext="${f##*.}" ;; esac
-              cp "$f" "out/$name.$ext"
-              (cd out && sha256sum "$name.$ext" > "$name.$ext.sha256")
-            done
+          find in -type f \( -name '*.dmg' -o -name '*.zip' -o -name '*.tar.gz' \) | while read -r f; do
+            case "$f" in
+              *.dmg) name=Astrala-macos-arm64.dmg ;;
+              *) name="$(basename "$f" | sed -E 's/^Astrala-.*-(linux|windows)-/Astrala-\1-/')" ;;
+            esac
+            cp "$f" "out/$name"
+            (cd out && sha256sum "$name" > "$name.sha256")
           done
           ls -l out
           [ -n "$(ls out)" ]
