@@ -14,6 +14,7 @@
 #include <stdexcept>
 #include <thread>
 
+#include "astrala/app/version.hpp"
 #include "astrala/base/fs.hpp"
 #include "astrala/db/database.hpp"
 #include "astrala/db/schema.hpp"
@@ -237,7 +238,13 @@ TEST(hostile_archives_through_the_streaming_route) {
         } else if (want["stage"].contains("error")) {
             CHECK_EQ(pv.status, 400);
             if (name == "badjson.zip") CHECK(pv.jstr("detail").starts_with("The manifest is not valid JSON ("));
-            else CHECK_EQ(pv.jstr("detail"), expected_refusal(want["stage"]["error"].str()));
+            else {
+                std::string refusal = expected_refusal(want["stage"]["error"].str());
+                constexpr std::string_view recorded = "newer than 3.0.0.";   // the version the messages were recorded with
+                if (refusal.ends_with(recorded))
+                    refusal.replace(refusal.size() - recorded.size(), recorded.size(), std::format("newer than {}.", app::kVersion));
+                CHECK_EQ(pv.jstr("detail"), refusal);
+            }
         } else {
             CHECK(pv.status == 400 || pv.status == 500);   // Python raised a non-backup exception (enc_flip_n)
             CHECK(pv.status == 400);                        // C++ refuses it as damaged

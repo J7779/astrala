@@ -74,7 +74,7 @@ struct Progress {
 struct Env {
     stdfs::path data;                      // the data folder
     std::int64_t schema_version = 3;       // len(db.MIGRATIONS)
-    std::string app_version = "3.0.0";     // astrala.__version__
+    std::string app_version;               // app::kVersion
 };
 
 // BackupError(message) as an Error.
